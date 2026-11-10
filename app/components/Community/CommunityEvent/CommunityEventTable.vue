@@ -135,18 +135,8 @@ const totalPages = computed(() => {
 	return Math.ceil(Number(_total.value) / Number(pageCount.value));
 });
 
-// Builds the link for a challenge/participant row, swapping /projects/ -> /scientific/
-// and tagging the URL with ?from=projects when navigation originated from the projects section.
 function getChallengeLink(challengePath: string) {
-	const currentPath = route.path.replace('/projects/', '/scientific/');
-
-	const fromProjects = route.path.includes('/projects/');
-
-	if (fromProjects) {
-		return `${currentPath}/${challengePath}?from=projects`;
-	}
-
-	return `${currentPath}/${challengePath}`;
+	return `${route.path}/${challengePath}`;
 }
 
 // Function for selecting/deselecting a single element

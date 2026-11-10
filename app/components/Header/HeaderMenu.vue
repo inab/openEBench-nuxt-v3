@@ -15,10 +15,13 @@
 					</div>
 					<nav class="flex-grow">
 						<div class="nav-mobile">
+							<span v-if="currentSection" class="mobile-current-section">{{ currentSection }}</span>
 							<button
 								id="navbar-toggle"
 								class="navbar-burger flex items-center text-blue-600 p-3"
 								:class="[toggleMenu ? 'active' : 'collapsing']"
+								:aria-expanded="toggleMenu"
+								aria-label="Toggle navigation"
 								@click="handleToggleMenu"
 							>
 								<span></span>
@@ -32,6 +35,7 @@
 											to="/benchmarking"
 											class="nav-link flex md:inline-flex items-center hover:bg-gray-50"
 											:class="{ active: isActive('/benchmarking') }"
+											:aria-current="isActive('/benchmarking') ? 'page' : undefined"
 											@click="closeMenu"
 										>
 											<span>Benchmarking</span>
@@ -42,6 +46,7 @@
 											to="/projects"
 											class="nav-link flex md:inline-flex items-center hover:bg-gray-50"
 											:class="{ active: isActive('/projects') }"
+											:aria-current="isActive('/projects') ? 'page' : undefined"
 											@click="closeMenu"
 										>
 											<span>Projects</span>
@@ -52,6 +57,7 @@
 											to="/tool"
 											class="nav-link flex md:inline-flex items-center hover:bg-gray-50"
 											:class="{ active: isActive('/tool') }"
+											:aria-current="isActive('/tool') ? 'page' : undefined"
 											@click="closeMenu"
 										>
 											<span>Tools</span>
@@ -66,6 +72,8 @@
 											role="button"
 											data-bs-toggle="dropdown"
 											aria-expanded="false"
+											:class="{ active: isActive('/observatory') }"
+											:aria-current="isActive('/observatory') ? 'location' : undefined"
 										>
 											<span>SW Observatory</span>
 											<UIcon
@@ -92,8 +100,8 @@
 									</li>
 									<li>
 										<NuxtLink
-											to="https://openebench.readthedocs.io/en/latest/introduction/1_overview.html"
-											target="blanck"
+											to="https://openebench.readthedocs.io/en/latest/index.html"
+											target="_blank"
 											class="nav-link flex md:inline-flex items-center hover:bg-gray-50 space-x-2"
 											@click="closeMenu"
 										>
@@ -111,6 +119,7 @@
 											data-bs-toggle="dropdown"
 											aria-expanded="false"
 											:class="{ active: isActiveAbout }"
+											:aria-current="isActiveAbout ? 'location' : undefined"
 										>
 											<span>About</span>
 											<UIcon
@@ -175,6 +184,8 @@
 											role="button"
 											data-bs-toggle="dropdown"
 											aria-expanded="false"
+											:class="{ active: isActive('/dashboard') || isActive('/profile') }"
+											:aria-current="isActive('/dashboard') ? 'location' : undefined"
 										>
 											<UIcon name="i-heroicons-user-circle-solid" class="w-5 h-5" />
 											<span>{{ getUserNameIcon() }}</span>
@@ -206,6 +217,11 @@
 														<NuxtLink
 															:to="item.href"
 															class="flex items-center w-full h-full"
+															:aria-current="
+																item.href === '/dashboard' && isActive('/dashboard')
+																	? 'page'
+																	: undefined
+															"
 															@click="closeMenu"
 														>
 															<div class="menu-login-item w-100">
@@ -373,12 +389,23 @@ const handleToggleMenu = () => {
 };
 
 const isActive = (path: string) => {
-	return route.path === path || route.path.startsWith(path);
+	return route.path === path || route.path.startsWith(`${path}/`);
 };
 
 const isActiveAbout = computed(() => {
 	const aboutPaths = ['/publications', '/collaboration', '/team'];
-	return aboutPaths.includes(route.path);
+	return aboutPaths.some(isActive);
+});
+
+const currentSection = computed(() => {
+	if (isActive('/dashboard')) return 'Dashboard';
+	if (isActive('/profile')) return 'Profile';
+	if (isActive('/benchmarking')) return 'Benchmarking';
+	if (isActive('/projects')) return 'Projects';
+	if (isActive('/tool')) return 'Tools';
+	if (isActive('/observatory')) return 'SW Observatory';
+	if (isActiveAbout.value) return 'About';
+	return '';
 });
 
 function handleLogin() {
@@ -443,10 +470,14 @@ function closeMenu() {
 
 		&:hover {
 			color: #0b579f;
+			box-shadow: inset 0 -2px 0 #9ab8d4;
 		}
 
 		&.active {
 			color: #0b579f;
+			font-weight: 600;
+			background-color: #edf4fa;
+			border-radius: 0.4rem;
 		}
 	}
 
@@ -458,6 +489,15 @@ function closeMenu() {
 		background: transparent;
 		height: 55px;
 		width: 70px;
+	}
+
+	.mobile-current-section {
+		position: fixed;
+		top: 20px;
+		right: 75px;
+		color: #0b579f;
+		font-size: 0.8rem;
+		font-weight: 700;
 	}
 
 	nav {

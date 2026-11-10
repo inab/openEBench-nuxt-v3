@@ -12,7 +12,7 @@
 			<div v-else>
 				<CommunityInfo :community="summaryObj" :community-references="communityReferences" />
 				<div class="community-tabs md:flex">
-					<UTabs :items="tabsItems" class="w-full">
+					<UTabs :items="tabsItems" :default-value="route.query.event ? '1' : '0'" class="w-full">
 						<template #default="slotProps">
 							<div class="flex items-center gap-2 relative truncate">
 								<span class="">{{ slotProps.item.label }}</span>
@@ -88,7 +88,10 @@ function isTabSelected(slot: object): boolean {
 const communityId = route.params.id as string;
 
 const { data: community, pending } = await useAsyncData(`project-community-${communityId}`, () =>
-	communityStore.requestCommunityData(communityId)
+	communityStore.requestCommunityData(
+		communityId,
+		typeof route.query.event === 'string' ? route.query.event : undefined
+	)
 );
 
 const summaryObj = communityStore.getCommunityData;

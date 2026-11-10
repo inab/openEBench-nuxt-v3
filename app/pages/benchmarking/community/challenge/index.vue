@@ -11,17 +11,11 @@
 			</div>
 			<div class="benchmarking-challenge__body">
 				<div v-if="chatAvailable" class="chatAvailable">
-					<div
-						v-for="(item, index) in items"
-						:key="index"
-						class="benchmarking-challenge__body_dec text-gray-500 text-sm"
-					>
-						<div v-if="index == tab && item">
-							<ChartDescriptionCard
-								:type="item.visualization?.type ?? ''"
-								:label="challenge.challenge_label"
-							/>
-						</div>
+					<div v-if="itemSelected" class="benchmarking-challenge__body_dec text-gray-500 text-sm">
+						<ChartDescriptionCard
+							:type="itemSelected.visualization?.type ?? ''"
+							:label="challenge.challenge_label"
+						/>
 					</div>
 				</div>
 				<div v-else class="empty-state-container">
@@ -35,7 +29,7 @@
 						Choose the metrics you want to visualize in the diagram:
 					</h2>
 					<div class="benchmarking-challenge__body__content__graphs">
-						<CustomTabs :data="items" :metrics="metrics" />
+						<CustomTabs :data="items" :metrics="metrics" @change="itemSelected = $event" />
 					</div>
 				</div>
 			</div>
@@ -72,7 +66,6 @@ const datasets = ref<ChallengeDataset[]>([]);
 const participants = ref<ChallengeParticipant[]>([]);
 const metrics = ref<GraphMetric[]>([]);
 const challenge = ref<ChallengeInfo>({ _id: '', acronym: '', name: '', challenge_label: '' });
-const tab = ref(0);
 const itemSelected = ref<GraphData | null>(null);
 const items = ref<GraphData[]>([]);
 
@@ -152,7 +145,9 @@ const currentEvent = computed(() => {
 
 const communityAcronym = computed(() => (community.value as { acronym?: string } | null)?.acronym);
 
-const fromProjects = computed(() => route.query.from === 'projects');
+const fromProjects = computed(
+	() => route.path.startsWith('/projects/') || route.query.from === 'projects'
+);
 
 const routeArray = computed(() => {
 	if (fromProjects.value) {

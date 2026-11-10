@@ -65,7 +65,7 @@ import type {
 const METRIC_ID_KEY = 'level_2:metric_id';
 
 const route = useRoute();
-const challengeId = route.params.id;
+const challengeId = route.params.challenge ?? route.params.id;
 const communityStore = useCommunity();
 const communityId: string = route.params.community as string;
 const eventsObj: EventWithChallenges[] = communityStore.getEvents;
@@ -254,7 +254,9 @@ const currentEvent = computed(() => {
 	return selectedEvent as EventWithChallenges;
 });
 
-const fromProjects = computed(() => route.query.from === 'projects');
+const fromProjects = computed(
+	() => route.path.startsWith('/projects/') || route.query.from === 'projects'
+);
 
 const routeArray = computed(() => {
 	if (fromProjects.value) {
@@ -273,7 +275,7 @@ const routeArray = computed(() => {
 			{
 				label: 'Challenge ' + challenge.value.acronym + ' ' + challengeId,
 				isActualRoute: false,
-				route: `/scientific/${communityId}/${challengeId}?from=projects`,
+				route: `/projects/${communityId}/${challengeId}`,
 			},
 			{
 				label: 'Participants',

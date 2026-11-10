@@ -58,14 +58,12 @@
 
 		<!-- Widgets -->
 		<div class="custom-tabs-content mt-4">
-			<div
-				v-for="(item, index) in props.data"
-				:key="index"
-				:class="[item.key == selected?.key ? 'visible' : 'no-visible']"
-			>
-				<div>
-					<LoaderChartWidgets :data="item" :metrics="props.metrics" />
-				</div>
+			<div v-for="item in props.data" v-show="item.key === selected?.key" :key="item.key">
+				<LoaderChartWidgets
+					v-if="visitedKeys.has(item.key)"
+					:data="item"
+					:metrics="props.metrics"
+				/>
 			</div>
 		</div>
 	</div>
@@ -73,13 +71,14 @@
 
 <script setup lang="ts">
 import LoaderChartWidgets from '@/components/Widgets/LoaderChartWidgets.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, nextTick, watch } from 'vue';
 import type { GraphData, GraphMetric } from '~~/types/pages-types';
 
 const props = defineProps<{
 	data: GraphData[];
 	metrics: GraphMetric[];
 }>();
+const emit = defineEmits<{ change: [item: GraphData] }>();
 
 const formatName = (text: string | undefined, type?: string) => {
 	if (typeof text === 'string' && text.startsWith('Dataset_participant:3D:2022-12-17_')) {
@@ -112,6 +111,15 @@ const paginatedData = computed(() => {
 });
 
 const selected = ref(props.data[0] ? props.data[0] : null);
+const visitedKeys = ref(new Set(selected.value ? [selected.value.key] : []));
+
+watch(selected, async (item) => {
+	if (!item) return;
+	visitedKeys.value.add(item.key);
+	emit('change', item);
+	await nextTick();
+	window.dispatchEvent(new Event('resize'));
+});
 </script>
 
 <style lang="scss" scoped>

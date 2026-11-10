@@ -51,9 +51,12 @@
 				</div>
 				<!-- Current Event -->
 				<div class="community-card__item__body__footer">
-					<button class="text-primaryOeb-500 hover:bg-primaryOeb-50 rounded p-2 cursor-pointer">
-						<NuxtLink :to="to" class="text-primaryOeb-500"> Current Event </NuxtLink>
-					</button>
+					<NuxtLink
+						:to="to"
+						class="text-primaryOeb-500 hover:bg-primaryOeb-50 rounded p-2 cursor-pointer"
+					>
+						{{ actionLabel }}
+					</NuxtLink>
 
 					<!-- Dropdown -->
 					<div class="dropdown community-card__item__dropdown">
@@ -99,7 +102,10 @@ const props = defineProps<{
 	referenceTools: Array<unknown>;
 	summary: string;
 	to: string;
+	actionLabel?: string;
 }>();
+
+const actionLabel = computed(() => props.actionLabel ?? 'Current Event');
 
 const itemsCommunityLinks = (props.links ?? []).filter((item) => item.comment !== '@logo');
 
@@ -169,13 +175,12 @@ const eventsChipLink = computed(() => {
 		line-height: 22px;
 
 		&__header {
-			flex: 2;
 			text-decoration: none;
 			border: none;
 			line-height: 1.375rem;
 			letter-spacing: 0.0071428571em;
 			font-weight: 550;
-			padding-bottom: 30px;
+			padding-bottom: 16px;
 
 			div {
 				border: none;
@@ -185,8 +190,9 @@ const eventsChipLink = computed(() => {
 		&__content {
 			&__wrapper {
 				display: flex;
+				flex-wrap: wrap;
 				gap: 10px;
-				padding-bottom: 35px;
+				padding-bottom: 16px;
 
 				a {
 					height: 28px;
@@ -212,6 +218,7 @@ const eventsChipLink = computed(() => {
 			display: flex;
 			justify-content: space-between;
 			align-items: end;
+			margin-top: auto;
 
 			a {
 				text-decoration: none;

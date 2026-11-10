@@ -59,7 +59,7 @@
 			/>
 			<div v-else-if="projects?.length" class="row g-4">
 				<div
-					v-for="project in projects"
+					v-for="project in sortedProjects"
 					:key="project._id"
 					class="col-sm-6 col-md-4 col-lg-3 community-card-item"
 				>
@@ -74,6 +74,7 @@
 						:benchmarking-events="[]"
 						:reference-tools="[]"
 						:to="`/projects/${project._id}`"
+						action-label="View project"
 					/>
 				</div>
 			</div>
@@ -87,6 +88,7 @@ import CommunityCard from '@/components/Cards/CommunityCard/CommunityCard.vue';
 import BreadcrumbsBar from '@/components/Common/BreadcrumbsBar.vue';
 import noDataAvailable from '@/layouts/noDataAvailableCard.vue';
 import { useCommunities } from '~~/stores/communities';
+import { sortByName } from '~/utils/sortByName';
 
 const communitiesStore = useCommunities();
 
@@ -105,6 +107,7 @@ const { data: projects, status } = useAsyncData('projects', async () => {
 
 	return communitiesStore.requestCommunitiesData('projects');
 });
+const sortedProjects = computed(() => sortByName(projects.value ?? []));
 </script>
 
 <style scoped lang="scss">

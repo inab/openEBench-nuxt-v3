@@ -67,8 +67,8 @@
 			/>
 			<div v-else-if="communities?.length" class="row g-4">
 				<div
-					v-for="(community, index) in communities"
-					:key="index"
+					v-for="community in sortedCommunities"
+					:key="community._id"
 					class="col-sm-6 col-md-4 col-lg-3 community-card-item"
 				>
 					<CommunityCard
@@ -97,6 +97,7 @@ import BreadcrumbsBar from '@/components/Common/BreadcrumbsBar.vue';
 import noDataAvailable from '@/layouts/noDataAvailableCard.vue';
 import { useCommunities } from '~~/stores/communities';
 import type { LinkItem } from '~~/types/pages-types';
+import { sortByName } from '~/utils/sortByName';
 
 interface BenchmarkCommunity {
 	_id: string;
@@ -111,6 +112,7 @@ interface BenchmarkCommunity {
 
 const communitiesStore = useCommunities();
 const communities = ref<BenchmarkCommunity[] | null>(null);
+const sortedCommunities = computed(() => sortByName(communities.value ?? []));
 const statusRef = ref('pending');
 
 const HEADER_ITEM = [

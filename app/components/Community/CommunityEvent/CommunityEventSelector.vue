@@ -56,6 +56,7 @@ const props = defineProps<{
 }>();
 
 const router = useRouter();
+const route = useRoute();
 const communityStore = useCommunity();
 const currentEvent = computed(() => props.currentEvent ?? {});
 const eventItems = computed(() =>
@@ -82,8 +83,8 @@ async function handleChangeEvent(eventId: string) {
 
 	communityStore.setCurrentEvent(event);
 	await router.push({
-		path: `/benchmarking/${props.communityId}`,
-		query: { event: event._id },
+		path: route.path,
+		query: { ...route.query, event: event._id },
 		replace: true,
 	});
 

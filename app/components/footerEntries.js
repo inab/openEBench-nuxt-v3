@@ -16,7 +16,7 @@ const footerEntries = [
 	{
 		title: 'Docs',
 		title_hide: 'Project Docs',
-		href: 'https://openebench.readthedocs.io/en/latest/introduction/1_overview.html',
+		href: 'https://openebench.readthedocs.io/en/latest/index.html',
 		external: true,
 	},
 ];
