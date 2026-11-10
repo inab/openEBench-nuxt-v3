@@ -1,13 +1,13 @@
 <template>
-	<div class="container px-5 my-5">
+	<div class="container px-2 px-md-5 my-5">
 		<UAccordion
 			:items="items"
 			class="metadata-accordion"
 			:ui="{
-				root: 'flex w-full flex-col shadow-md',
-				item: 'w-full',
+				root: 'flex w-full flex-col',
+				item: 'metadata-panel w-full',
 				trigger:
-					'group flex w-full items-center gap-1.5 rounded-none border-b border-gray-200 bg-transparent p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-primaryOeb-500',
+					'group flex w-full items-center gap-1.5 bg-transparent p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-primaryOeb-500',
 				content: 'pt-1.5 pb-3 text-sm text-gray-500',
 			}"
 		>
@@ -17,6 +17,7 @@
 			<template #trailing="{ index, open }">
 				<div class="ms-auto flex shrink-0 items-center gap-2">
 					<PanelHeader
+						class="metadata-panel-status"
 						:fields="metadataFields[metadataKeys[index] as keyof typeof metadataFields]"
 						:field-names="
 							metadataFieldNames[metadataKeys[index] as keyof typeof metadataFieldNames]
@@ -79,7 +80,7 @@
 						</MetaField>
 					</div>
 
-					<div class="mt-4 row mx-0 align-items-start">
+					<div class="mt-4 row mx-0 align-items-center">
 						<!-- Description -->
 						<MetaTextArea
 							title="Description"
@@ -89,11 +90,7 @@
 						>
 						</MetaTextArea>
 						<!-- Alert -->
-						<div
-							v-if="toolMetadata.description.length > 1"
-							class="offset-1 col-3"
-							style="padding-top: 32px"
-						>
+						<div v-if="toolMetadata.description.length > 1" class="col-4">
 							<UAlert
 								:ui="{
 									root: 'bg-[#DBEAFE] text-gray-900 ring-1 ring-blue-200',
@@ -164,7 +161,7 @@
 						</div>
 					</div>
 					<!-- Registries / Package managers -->
-					<div class="mt-5 ml-0.5 row">
+					<div class="mt-5 row mx-0 align-items-start">
 						<MetaRegistriesCombo
 							title="Registries / Package managers"
 							field="registries"
@@ -183,7 +180,7 @@
 						/>
 					</div>
 					<!-- Source Code -->
-					<div class="mt-5 ml-0.5 d-flex">
+					<div class="mt-5 row mx-0">
 						<MetaFieldURLField
 							title="Source Code"
 							:value="toolMetadata.src"
@@ -196,7 +193,7 @@
 					</div>
 
 					<!-- Other Download Link -->
-					<div class="mt-5 ml-0.5 d-flex">
+					<div class="mt-5 row mx-0">
 						<MetaFieldURLField
 							title="Other Download Link"
 							:value="toolMetadata.links"
@@ -209,7 +206,7 @@
 					</div>
 
 					<!-- Registration not mandatory -->
-					<div class="mt-5 ml-0.5 d-flex">
+					<div class="mt-5 row mx-0">
 						<MetaCheckbox
 							:item="toolMetadata.registration_not_mandatory"
 							label="Registration is NOT mandatory to use the software or obtain a working version of it."
@@ -221,7 +218,7 @@
 					</div>
 
 					<!-- Availility as library or API -->
-					<div class="mt-5 ml-0.5 d-flex">
+					<div class="mt-5 row mx-0">
 						<MetaCheckbox
 							v-if="toolMetadata.type != 'lib' && toolMetadata.type != 'api'"
 							:item="toolMetadata.api_lib"
@@ -359,14 +356,14 @@
 
 				<!-- Content 6. Reproducibility -->
 				<div v-if="item.label == '6. Reproducibility'" class="p-4">
-					<div class="mt-2 d-flex flex-row justify-space-between">
+					<div class="mt-2 row g-4">
 						<!-- Dependencies -->
 						<MetaFieldSimpleField
 							title="Dependencies"
 							:value="toolMetadata.dependencies"
 							field="dependencies"
 							value-type=""
-							n-cols="col-5"
+							n-cols="col-md-6"
 						/>
 
 						<!-- Operating System -->
@@ -375,8 +372,7 @@
 							:value="toolMetadata.os"
 							field="os"
 							value-type=""
-							n-cols="col-5"
-							class="mr-auto"
+							n-cols="col-md-6"
 						/>
 					</div>
 				</div>
@@ -405,15 +401,43 @@
 			</template>
 		</UAccordion>
 		<!-- Buttons -->
-		<div class="flex justify-between mt-5">
-			<UButton variant="ghost" color="error" @click="stepperStore.cancelSteps"> Cancel </UButton>
+		<UAlert
+			v-if="submissionError"
+			color="error"
+			variant="soft"
+			:description="submissionError"
+			class="mt-4"
+		/>
+		<div class="flex justify-between mt-4">
+			<UButton
+				variant="ghost"
+				color="error"
+				:disabled="isSubmitting"
+				@click="stepperStore.cancelSteps"
+			>
+				Cancel
+			</UButton>
 			<div class="text-right">
-				<UButton class="mr-2" color="neutral" variant="ghost" size="md" @click="goBack">
+				<UButton
+					class="mr-2"
+					color="neutral"
+					variant="ghost"
+					size="md"
+					:disabled="isSubmitting"
+					@click="goBack"
+				>
 					Back
 				</UButton>
 
-				<UButton class="bg-primaryOeb-500" variant="solid" size="md" @click="submitMetadata">
-					Continue
+				<UButton
+					class="bg-primaryOeb-500"
+					variant="solid"
+					size="md"
+					:loading="isSubmitting"
+					:disabled="isSubmitting"
+					@click="submitMetadata"
+				>
+					{{ isSubmitting ? 'Preparing results…' : 'Continue' }}
 				</UButton>
 			</div>
 		</div>
@@ -458,6 +482,8 @@ const items = [
 	{ label: '7. Recognition' },
 ];
 const versionControl = ref(false);
+const isSubmitting = ref(false);
+const submissionError = ref('');
 const registries = [
 	'Conda',
 	'DockerHub',
@@ -552,12 +578,31 @@ const initialVersionControl = () => {
 	return false;
 };
 
-const submitMetadata = () => {
-	metadataStore.submitVersionControl(versionControl.value);
-	resultsStore.evaluateToolByMetadata(toolMetadata.value);
-	metadataStore.transformToJSONLD();
-	metadataStore.transformToCFF();
-	stepperStore.completeStep(2);
+const submitMetadata = async () => {
+	if (isSubmitting.value) return;
+	isSubmitting.value = true;
+	submissionError.value = '';
+	try {
+		metadataStore.submitVersionControl(versionControl.value);
+		const results = await Promise.allSettled([
+			resultsStore.evaluateToolByMetadata(toolMetadata.value),
+			metadataStore.transformToJSONLD(),
+			metadataStore.transformToCFF(),
+		]);
+		const errors = results.filter((result) => result.status === 'rejected');
+		if (errors.length) {
+			for (const error of errors)
+				console.error('Failed to prepare evaluation results:', error.reason);
+			submissionError.value = 'Results could not be prepared. Check the metadata and try again.';
+			return;
+		}
+		stepperStore.completeStep(2);
+	} catch (error) {
+		console.error('Failed to prepare evaluation results:', error);
+		submissionError.value = 'Results could not be prepared. Check the metadata and try again.';
+	} finally {
+		isSubmitting.value = false;
+	}
 };
 
 const goBack = () => {
@@ -571,3 +616,67 @@ const nameTextClass = () => {
 	return ['text-body', 'mt-2'];
 };
 </script>
+
+<style scoped>
+.metadata-accordion :deep(.metadata-panel) {
+	border: 1px solid #d1d5db;
+	border-radius: 0.5rem;
+	margin-bottom: 0.5rem;
+	transition:
+		margin 180ms ease,
+		border-color 180ms ease,
+		box-shadow 180ms ease,
+		border-radius 180ms ease;
+}
+
+.metadata-accordion :deep(.metadata-panel[data-state='open']) {
+	margin-block: 0.75rem;
+	border-color: #9ca3af;
+	background: white;
+	overflow: hidden;
+}
+
+.metadata-accordion :deep(.metadata-panel[data-state='open'] [data-slot='header']) {
+	border-bottom: 1px solid #e5e7eb;
+}
+
+.metadata-accordion :deep(button[data-slot='base'][aria-haspopup='listbox']) {
+	min-height: 2.5rem;
+	padding-inline: 0.75rem;
+}
+
+.metadata-accordion :deep(input[data-slot='base']) {
+	min-height: 2.375rem;
+}
+
+.metadata-accordion :deep(.floatingLabel) {
+	z-index: 1;
+}
+
+@media (max-width: 991px) {
+	.metadata-accordion :deep(.row > [class*='col-']) {
+		flex: 0 0 100%;
+		max-width: 100%;
+		margin-left: 0;
+	}
+
+	.metadata-accordion :deep(.row) {
+		row-gap: 1rem;
+	}
+
+	.metadata-accordion :deep(.relative.w-full:has(> button[class*='right-'])) {
+		padding-right: 3rem;
+	}
+
+	.metadata-accordion :deep(.relative.w-full > button[class*='right-']) {
+		right: 0;
+		margin: 0;
+	}
+}
+
+@media (max-width: 767px) {
+	.metadata-panel-status {
+		display: none;
+	}
+}
+</style>

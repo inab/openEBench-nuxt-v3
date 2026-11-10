@@ -15,8 +15,9 @@
 				v-model="selectVocabulary"
 				:items="acceptedVocabularies"
 				placeholder=""
-				class="border rounded-md w-full peer"
+				class="w-full peer"
 				:class="selectClasses"
+				@update:model-value="changeValue"
 			>
 			</USelectMenu>
 		</div>
@@ -39,25 +40,26 @@
 				v-model="model"
 				:items="comboboxItems"
 				placeholder=""
-				class="border rounded-md px-0 w-full peer"
+				class="w-full peer"
 				:class="{ 'border-primaryOeb-500 ring-1 ring-primaryOeb-500': isFocusedSelect }"
 				@update:model-value="changeValue"
 			>
 			</USelectMenu>
 		</div>
 		<div v-if="!customVocabulary" class="col-5 ml-1">
-			<UInput
-				v-model="modelURI"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="relative border-1 rounded-md px-0 text-sm"
-				:class="{
-					'border-red-500 ring-red-500': uriErrorMessage, // If error → Red
-					' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-						!uriErrorMessage, // If NO error → Blue
-				}"
-				@update:model-value="onURIChange"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="modelURI"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full relative border-1 rounded-md px-0 text-sm"
+					:class="{
+						'border-red-500 ring-red-500': uriErrorMessage, // If error → Red
+						' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+							!uriErrorMessage, // If NO error → Blue
+					}"
+					@update:model-value="onURIChange"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -74,7 +76,7 @@
 				>
 					<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
 				</UButton>
-			</UInput>
+			</div>
 
 			<span class="text-xs ps-1 mt-2" :class="{ 'text-red-500': uriErrorMessage }">
 				{{ uriErrorMessage }}
@@ -84,34 +86,37 @@
 		<!-- --------------------------- -->
 		<!-- If vocabulary is CUSTOM -->
 		<div v-if="customVocabulary" class="col-4">
-			<UInput
-				v-model="model"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="model"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+					@update:model-value="changeValue"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
 				>
 					<span class="inline-flex bg-white px-1">{{ textLabel }}</span>
 				</label>
-			</UInput>
+			</div>
 		</div>
 		<div v-if="customVocabulary" class="col-5 ml-1">
-			<UInput
-				v-model="modelURI"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				:disabled="!customVocabulary"
-				class="border-1 rounded-md px-0 text-sm"
-				:class="{
-					'border-red-500 ring-red-500': uriErrorMessage, // If error → Red
-					' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-						!uriErrorMessage, // If NO error → Blue
-				}"
-				@update:model-value="onURIChange"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="modelURI"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					:disabled="!customVocabulary"
+					class="w-full border-1 rounded-md px-0 text-sm"
+					:class="{
+						'border-red-500 ring-red-500': uriErrorMessage, // If error → Red
+						' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+							!uriErrorMessage, // If NO error → Blue
+					}"
+					@update:model-value="onURIChange"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -128,7 +133,7 @@
 				>
 					<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
 				</UButton>
-			</UInput>
+			</div>
 
 			<span class="text-xs ps-1 mt-2" :class="{ 'text-red-500': uriErrorMessage }">
 				{{ uriErrorMessage }}

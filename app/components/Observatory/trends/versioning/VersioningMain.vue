@@ -16,7 +16,17 @@
 			<div v-if="isSemanticVersioningLoading">
 				<USkeleton class="h-52 mb-3 mx-10" />
 			</div>
-			<VersioningPlot v-else :labels="dataVersioningLabels" :values="dataVersioningValues" />
+			<VersioningPlot
+				v-else-if="dataVersioningLabels.length && dataVersioningValues.length"
+				:labels="dataVersioningLabels"
+				:values="dataVersioningValues"
+			/>
+			<UAlert
+				v-else
+				color="neutral"
+				variant="soft"
+				description="Versioning data is currently unavailable."
+			/>
 		</div>
 		<p class="mt-4 mb-2 ml-8">
 			<span class="text-sm highlight"> Software using semantic versioning</span>
@@ -57,8 +67,8 @@ const dialogItems = [embedCodes.versioningPie];
 // Computed Properties
 const current_collection = computed(() => observatoryStore.currentCollection);
 
-const dataVersioningLabels = computed(() => store.SemanticVersioning.data.labels);
-const dataVersioningValues = computed(() => store.SemanticVersioning.data.values || []);
+const dataVersioningLabels = computed(() => store.SemanticVersioning?.data?.labels ?? []);
+const dataVersioningValues = computed(() => store.SemanticVersioning?.data?.values ?? []);
 
 // Loading States
 const isSemanticVersioningLoading = computed(() => store.Loaded.semanticVersioning);
@@ -84,10 +94,12 @@ onBeforeMount(async () => {
 	font-weight: 500;
 }
 
-.copy-icon {
+.relative > .copy-icon {
 	position: absolute;
-	top: 5px;
-	right: 10px;
+	top: 0;
+	right: 0;
+	z-index: 1;
+	margin: 0;
 }
 
 .flex .icon {

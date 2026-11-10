@@ -17,27 +17,28 @@
 				:items="categoryItems"
 				:label="vocabularyLabel"
 				placeholder=""
-				class="border rounded-md px-0 w-full peer"
+				class="w-full peer"
 				:class="{ 'border-primaryOeb-500 ring-1 ring-primaryOeb-500': isFocusedSelect }"
-				@change="changeValue"
+				@update:model-value="changeValue"
 			>
 			</USelectMenu>
 		</div>
 
 		<!-- URL -->
 		<div class="col-7">
-			<UInput
-				v-model="model"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm"
-				:class="{
-					'border-red-500 ring-red-500': urlErrorMessage, // If error → Red
-					' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-						!urlErrorMessage, // If NO error → Blue
-				}"
-				@update:model-value="onInputChange"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="model"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm"
+					:class="{
+						'border-red-500 ring-red-500': urlErrorMessage, // If error → Red
+						' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+							!urlErrorMessage, // If NO error → Blue
+					}"
+					@update:model-value="onInputChange"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -55,7 +56,7 @@
 				>
 					<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
 				</UButton>
-			</UInput>
+			</div>
 
 			<span class="text-xs ps-1 mt-2" :class="{ 'text-red-500': urlErrorMessage }">
 				{{ urlErrorMessage }}
@@ -72,7 +73,7 @@ const metadataStore = useMetadataStore();
 const props = defineProps<{
 	item: { type: string; url: string };
 	field: string;
-	id: string;
+	id: number;
 	index: number;
 	vocabularyLabel: string;
 	typeLabel: string;

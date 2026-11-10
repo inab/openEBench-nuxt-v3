@@ -1,11 +1,10 @@
 <template>
-	<div class="row mx-1 mt-2">
+	<div class="mt-3 ms-1">
 		<USelectMenu
 			v-model="selectedType"
 			:items="typeItems"
 			:multiple="false"
-			class="mt-2 border-1 rounded-md px-3 focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500"
-			bordered="false"
+			class="w-full"
 			@update:model-value="changeValue"
 		>
 			<template #default="{ modelValue }">
@@ -68,23 +67,3 @@ const formatOption = (option) => {
 	return option ? String(option).toUpperCase() : '';
 };
 </script>
-
-<style scoped>
-/* Usamos una regla más específica para el dropdown del select */
-:deep(.u-select-dropdown) {
-	border: none !important;
-	box-shadow: none !important;
-	padding: 0 !important;
-}
-
-/* Asegúrate de que el select también no tenga borde si es necesario */
-:deep(.u-select) {
-	border: none !important;
-}
-
-.text-body-2 {
-	font-size: 0.875rem;
-	line-height: 1.25rem;
-	color: var(--color-gray-500);
-}
-</style>

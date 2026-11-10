@@ -1,17 +1,18 @@
 <template>
-	<div class="row mx-1 mt-2">
+	<div class="mt-3 ms-1">
 		<UInputMenu
 			v-model="selectedVersion"
 			v-model:search-term="searchQuery"
+			mode="autocomplete"
 			:items="versions"
 			persistent-hint
-			class="text-body-2 mt-2 border-1 rounded-md px-0 focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500"
+			class="w-full text-body-2"
 			:input-class="inputClass"
 			@blur="handleBlur"
 			@keypress.enter="addValueIfNotExists"
 		/>
-		<span class="text-xs ps-1 mt-2">Select/introduce the version this metadata applies to</span>
-		<span v-if="errorMessage" class="text-red-500 text-xs ps-1 mt-2">{{ errorMessage }}</span>
+		<span class="block text-xs mt-2">Select/introduce the version this metadata applies to</span>
+		<span v-if="errorMessage" class="block text-red-500 text-xs mt-2">{{ errorMessage }}</span>
 	</div>
 </template>
 

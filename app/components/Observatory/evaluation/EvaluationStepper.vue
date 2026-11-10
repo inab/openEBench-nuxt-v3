@@ -87,7 +87,7 @@
 						<div>
 							<ResultsTabs />
 						</div>
-						<div class="buttons mt-2 ml-5">
+						<div class="buttons mt-2 mx-5">
 							<UButton
 								v-if="index === stepperStore.steps.length - 1"
 								variant="ghost"
@@ -158,6 +158,8 @@ storeToRefs(stepperStore);
 }
 .buttons {
 	display: flex;
+	justify-content: space-between;
+	align-items: center;
 }
 .step-content {
 	margin-top: 1rem;

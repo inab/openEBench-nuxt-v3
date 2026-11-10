@@ -15,28 +15,29 @@
 				v-model="modelType"
 				:items="types"
 				placeholder=""
-				class="border rounded-md px-0 w-full peer"
+				class="w-full peer"
 				:class="{ 'border-primaryOeb-500 ring-1 ring-primaryOeb-500': isFocusedSelect }"
-				@change="changeValue"
+				@update:model-value="changeValue"
 			/>
 		</div>
-		<div class="col-8">
-			<UInput
-				v-model="modelName"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-				@input="changeValue"
-			>
+		<div class="col-7">
+			<div class="relative w-full">
+				<UInput
+					v-model="modelName"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+					@input="changeValue"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
 				>
 					<span class="inline-flex bg-white px-1">Name</span>
 				</label>
-			</UInput>
+			</div>
 		</div>
-		<div class="col-1">
+		<div class="col-2">
 			<UTooltip
 				text="Remove entry"
 				:ui="{
@@ -46,7 +47,8 @@
 				<UButton
 					color="neutral"
 					variant="ghost"
-					class="p-1.5 mx-3 rounded-full"
+					class="p-1.5 rounded-full"
+					aria-label="Remove author"
 					@click="emitRemove"
 				>
 					<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
@@ -55,20 +57,21 @@
 		</div>
 	</div>
 	<div class="row mb-5">
-		<div class="col-3"></div>
+		<div class="col-3 author-indent"></div>
 		<div class="col-5 mt-2">
-			<UInput
-				v-model="modelEmail"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm"
-				:class="{
-					'border-red-500 ring-red-500': emailErrorMessage, // If error → Red
-					' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-						!emailErrorMessage, // If NO error → Blue
-				}"
-				@update:model-value="onEmailChange"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="modelEmail"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm"
+					:class="{
+						'border-red-500 ring-red-500': emailErrorMessage, // If error → Red
+						' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+							!emailErrorMessage, // If NO error → Blue
+					}"
+					@update:model-value="onEmailChange"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -77,16 +80,16 @@
 						>Email</span
 					>
 				</label>
-			</UInput>
+			</div>
 		</div>
-		<div class="col-2">
+		<div class="col-4">
 			<UCheckbox
 				v-model="modelMaintainer"
 				size="xl"
 				label="Maintainer"
 				color="primary"
-				class="mt-3 mx-4 animated-checkbox"
-				@change="changeValue"
+				class="mt-3 animated-checkbox"
+				@update:model-value="changeValue"
 			/>
 		</div>
 	</div>
@@ -168,5 +171,11 @@ const emitRemove = () => {
 .floatingLabel {
 	z-index: 1;
 	transition: all 0.2s ease-in-out;
+}
+
+@media (max-width: 991px) {
+	.author-indent {
+		display: none;
+	}
 }
 </style>

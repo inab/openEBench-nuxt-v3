@@ -30,7 +30,7 @@ const metadataStore = useMetadataStore();
 const props = defineProps<{
 	title: string;
 	field: string;
-	value: { id: string; term: { name: string; url: string } }[];
+	value: { id: number; term: { name: string; url: string } }[];
 	increasable: boolean;
 }>();
 
@@ -46,7 +46,7 @@ const addEntry = () => {
 	// do you want to add the empty value or do you want to add the new value?
 	const payload = {
 		field: props.field,
-		value: '',
+		value: { name: '', url: '' },
 	};
 	metadataStore.addEntry(payload);
 };

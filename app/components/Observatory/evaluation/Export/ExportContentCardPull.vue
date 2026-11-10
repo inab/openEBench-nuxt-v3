@@ -1,12 +1,10 @@
 <template>
-	<div class="container px-5 mb-4">
+	<div class="container px-2 sm:px-5 mb-4">
 		<div class="row">
-			<UAlert color="neutral" variant="outline" class="py-4 bg-white">
+			<UAlert color="neutral" variant="outline" class="export-card py-4 bg-white">
 				<template #leading>
-					<div
-						class="bg-gray-100 w-16 h-16 rounded-full flex justify-center flex-wrap content-center"
-					>
-						<UIcon :name="getFromBoxStatic('icon')" class="w-10 h-10 text-gray-400" />
+					<div class="bg-gray-100 w-12 h-12 shrink-0 rounded-full flex items-center justify-center">
+						<UIcon :name="getFromBoxStatic('icon')" class="w-6 h-6 text-gray-400" />
 					</div>
 				</template>
 
@@ -20,46 +18,33 @@
 					<!-- Expad -->
 					<div class="row">
 						<!--  -->
-						<UAccordion :items="ExpandITEM" :ui="{ trailingIcon: 'hidden' }">
-							<template #default="{ open }">
-								<UButton
-									color="neutral"
-									variant="ghost"
-									class="hover:bg-white font-normal ps-0 rounded-none"
+						<UAccordion :items="ExpandITEM" :ui="{ trigger: 'gap-3 font-normal' }">
+							<template #default>
+								<!-- eslint-disable vue/no-v-html -- content sanitized with DOMPurify -->
+								<span
+									class="text-left text-xs text-gray-700"
+									v-html="sanitizeHtml(getFromBoxStatic('description'))"
 								>
-									<!-- eslint-disable vue/no-v-html -- content sanitized with DOMPurify -->
-									<span
-										class="text-left text-xs text-gray-700"
-										v-html="sanitizeHtml(getFromBoxStatic('description'))"
-									>
-									</span>
-									<!-- eslint-enable vue/no-v-html -->
-
-									<template #trailing>
-										<UIcon
-											name="i-heroicons-chevron-down-20-solid"
-											class="transform transition-transform duration-200 h-16 w-16 text-primaryOeb-500"
-											:class="[open && 'rotate-180']"
-										/>
-									</template>
-								</UButton>
+								</span>
+								<!-- eslint-enable vue/no-v-html -->
 							</template>
 
 							<template #details>
-								<div class="row me-3">
+								<div class="row me-3 gy-3">
 									<div class="col-12 my-3 text-sm leading-4 text-gray-900">Enter details:</div>
-									<div class="col-3">
-										<UInput
-											v-model="owner"
-											placeholder=""
-											:ui="{ base: 'peer' }"
-											class="border-1 rounded-md px-0 text-sm"
-											:class="{
-												'border-red-500 ring-red-500': !owner, // If error → Red
-												' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-													owner, // If NO error → Blue
-											}"
-										>
+									<div class="col-12 col-md-3">
+										<div class="relative w-full">
+											<UInput
+												v-model="owner"
+												placeholder=""
+												:ui="{ base: 'peer' }"
+												class="w-full border-1 rounded-md px-0 text-sm"
+												:class="{
+													'border-red-500 ring-red-500': !owner, // If error → Red
+													' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+														owner, // If NO error → Blue
+												}"
+											/>
 											<!-- Floating Label -->
 											<label
 												class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -68,20 +53,21 @@
 													>Owner</span
 												>
 											</label>
-										</UInput>
+										</div>
 									</div>
-									<div class="col-3">
-										<UInput
-											v-model="repo"
-											placeholder=""
-											:ui="{ base: 'peer' }"
-											class="border-1 rounded-md px-0 text-sm"
-											:class="{
-												'border-red-500 ring-red-500': !repo, // If error → Red
-												' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-													repo, // If NO error → Blue
-											}"
-										>
+									<div class="col-12 col-md-3">
+										<div class="relative w-full">
+											<UInput
+												v-model="repo"
+												placeholder=""
+												:ui="{ base: 'peer' }"
+												class="w-full border-1 rounded-md px-0 text-sm"
+												:class="{
+													'border-red-500 ring-red-500': !repo, // If error → Red
+													' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+														repo, // If NO error → Blue
+												}"
+											/>
 											<!-- Floating Label -->
 											<label
 												class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -90,20 +76,21 @@
 													>Repository</span
 												>
 											</label>
-										</UInput>
+										</div>
 									</div>
-									<div class="col-2">
-										<UInput
-											v-model="branch"
-											placeholder=""
-											:ui="{ base: 'peer' }"
-											class="border-1 rounded-md px-0 text-sm"
-											:class="{
-												'border-red-500 ring-red-500': !branch, // If error → Red
-												' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-													branch, // If NO error → Blue
-											}"
-										>
+									<div class="col-12 col-md-2">
+										<div class="relative w-full">
+											<UInput
+												v-model="branch"
+												placeholder=""
+												:ui="{ base: 'peer' }"
+												class="w-full border-1 rounded-md px-0 text-sm"
+												:class="{
+													'border-red-500 ring-red-500': !branch, // If error → Red
+													' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+														branch, // If NO error → Blue
+												}"
+											/>
 											<!-- Floating Label -->
 											<label
 												class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -112,20 +99,21 @@
 													>Target branch</span
 												>
 											</label>
-										</UInput>
+										</div>
 									</div>
-									<div class="col-4">
-										<UInput
-											v-model="filename"
-											placeholder=""
-											:ui="{ base: 'peer' }"
-											class="border-1 rounded-md px-0 text-sm"
-											:class="{
-												'border-red-500 ring-red-500': !filename, // If error → Red
-												' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-													filename, // If NO error → Blue
-											}"
-										>
+									<div class="col-12 col-md-4">
+										<div class="relative w-full">
+											<UInput
+												v-model="filename"
+												placeholder=""
+												:ui="{ base: 'peer' }"
+												class="w-full border-1 rounded-md px-0 text-sm"
+												:class="{
+													'border-red-500 ring-red-500': !filename, // If error → Red
+													' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+														filename, // If NO error → Blue
+												}"
+											/>
 											<!-- Floating Label -->
 											<label
 												class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -136,7 +124,7 @@
 													>File name</span
 												>
 											</label>
-										</UInput>
+										</div>
 									</div>
 								</div>
 								<div class="row me-3">

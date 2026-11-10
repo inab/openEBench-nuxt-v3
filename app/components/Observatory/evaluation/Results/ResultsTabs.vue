@@ -1,5 +1,5 @@
 <template>
-	<div class="container px-5 my-5">
+	<div class="container px-2 sm:px-5 my-5">
 		<UTabs :items="items" class="w-full">
 			<template #content="{ item }">
 				<div v-if="item.component === 'FAIRresults'">
@@ -36,3 +36,9 @@ const items = [
 	},
 ];
 </script>
+
+<style scoped>
+:deep(.export-card [data-slot='wrapper']) {
+	min-width: 0;
+}
+</style>

@@ -1,33 +1,37 @@
 <template>
 	<div class="row me-2 mt-3">
-		<div class="col-6">
+		<div class="col-md-5">
+			<label class="block text-xs mb-1">License</label>
 			<USelectMenu
 				v-model="selectLicense"
 				:items="SPDXLicenses"
 				search-input
 				placeholder="License"
-				class="border-1 rounded-md px-0 peer focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500"
+				class="w-full"
 				@update:model-value="changeValueName"
 			>
 			</USelectMenu>
 		</div>
-		<div class="col-6">
-			<UInput
-				v-model="URL"
-				placeholder="URL"
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500"
-				@input="changeValue"
-			>
+		<div class="col-md-7">
+			<label class="block text-xs mb-1">URL</label>
+			<div class="flex items-center gap-2 w-full">
+				<UInput
+					v-model="URL"
+					placeholder="URL"
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500"
+					@input="changeValue"
+				/>
 				<UButton
 					color="neutral"
 					variant="ghost"
-					class="p-1.5 mx-4 absolute right-[-55px] top-0.5 rounded-full"
+					aria-label="Remove license"
+					class="p-1.5 shrink-0 rounded-full"
 					@click="emitRemove"
 				>
 					<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
 				</UButton>
-			</UInput>
+			</div>
 		</div>
 	</div>
 </template>
@@ -44,11 +48,11 @@ const props = defineProps<{
 	field: string;
 	item: { name: string; url: string };
 	index: number;
-	id: string;
+	id: number;
 }>();
 
 onMounted(() => {
-	findMatchingLicense(selectLicense.value);
+	if (selectLicense.value) findMatchingLicense(selectLicense.value);
 });
 
 // Reactive variables
@@ -63,6 +67,14 @@ const SPDXLicenses = computed<string[]>(() => metadataStore.getSPDXLicenses);
 const findMatchingLicense = async (license: string) => {
 	try {
 		const response = await metadataStore.GET_URL('api/spdx/SPDXLicenses/match/' + license);
+		if (
+			!response ||
+			typeof response !== 'object' ||
+			!('match' in response) ||
+			typeof response.match !== 'string'
+		) {
+			throw new Error('Invalid SPDX license match response');
+		}
 		if (response.match === '') {
 			selectLicense.value = license;
 		} else {
@@ -86,6 +98,14 @@ const changeValueName = async () => {
 			const response = await metadataStore.GET_URL(
 				'api/spdx/SPDXLicenses/url/' + selectLicense.value
 			);
+			if (
+				!response ||
+				typeof response !== 'object' ||
+				!('URL' in response) ||
+				typeof response.URL !== 'string'
+			) {
+				throw new Error('Invalid SPDX license URL response');
+			}
 			URL.value = response.URL;
 		} catch (error) {
 			console.error('Error fetching license URL:', error);
@@ -111,7 +131,6 @@ const changeValue = () => {
 		index: props.index,
 		value: newValue,
 	};
-	console.log(payload);
 	metadataStore.changeEntry(payload);
 };
 

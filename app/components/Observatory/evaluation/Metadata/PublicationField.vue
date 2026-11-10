@@ -1,87 +1,92 @@
 <template>
 	<div class="row mx-1 mt-2 mb-4">
 		<div class="col-10">
-			<UInput
-				v-model="title"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-				@input="changeValue"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="title"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+					@input="changeValue"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
 				>
 					<span class="inline-flex bg-white px-1">Title</span>
 				</label>
-			</UInput>
+			</div>
 		</div>
 		<div class="col-2 mt">
-			<UInput
-				v-model="year"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-				@input="changeValue"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="year"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+					@input="changeValue"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
 				>
 					<span class="inline-flex bg-white px-1">Year</span>
 				</label>
-			</UInput>
+			</div>
 		</div>
 	</div>
 
 	<div class="row mx-1">
 		<div class="col-6">
-			<UInput
-				v-model="doi"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-				@input="changeValue"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="doi"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+					@input="changeValue"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
 				>
 					<span class="inline-flex bg-white px-1">DOI</span>
 				</label>
-			</UInput>
+			</div>
 		</div>
 		<div class="col-3">
-			<UInput
-				v-model="pmid"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-				@input="changeValue"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="pmid"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+					@input="changeValue"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
 				>
 					<span class="inline-flex bg-white px-1">PMID</span>
 				</label>
-			</UInput>
+			</div>
 		</div>
 		<div class="col-3">
-			<UInput
-				v-model="pmcid"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-				@input="changeValue"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="pmcid"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+					@input="changeValue"
+				/>
 				<!-- Floating Label -->
 				<label
 					class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
 				>
 					<span class="inline-flex bg-white px-1">PMCID</span>
 				</label>
-			</UInput>
+			</div>
 		</div>
 	</div>
 </template>

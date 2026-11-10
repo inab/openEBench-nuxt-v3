@@ -1,5 +1,5 @@
 <template>
-	<div class="my-5 px-5">
+	<div class="my-5 px-2 sm:px-5">
 		<div class="row">
 			<h5>What is a Citation File?</h5>
 			<p class="text-sm">

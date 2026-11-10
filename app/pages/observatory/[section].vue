@@ -99,7 +99,7 @@ const breadcrumbs = ref([
 
 .custom-tabs {
 	display: grid;
-	grid-template-columns: repeat(5, 1fr);
+	grid-template-columns: repeat(5, minmax(max-content, 1fr));
 	position: relative;
 	background-color: #f3f4f6;
 	border-radius: 0.5rem;
@@ -107,6 +107,7 @@ const breadcrumbs = ref([
 	height: 2.5rem;
 	align-items: center;
 	width: 100%;
+	overflow-x: auto;
 	margin-bottom: 0.5rem;
 }
 

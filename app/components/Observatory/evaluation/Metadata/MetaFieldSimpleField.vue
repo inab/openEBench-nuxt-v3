@@ -17,16 +17,27 @@
 			</UButton>
 		</div>
 
-		<div v-for="(item, index) in value as any[]" :key="item.id" class="row">
-			<FormField
-				:id="item.id"
-				:item="item.term"
-				:index="index"
-				:field="field"
-				:label="label"
-				class="mt-2 ml-3"
-				@remove="removeEntry(index)"
-			/>
+		<p v-if="value.length > 4" class="ms-3 text-xs text-gray-500">
+			{{ value.length }} entries. Scroll to see all.
+		</p>
+		<div
+			v-if="value.length"
+			class="entries-list"
+			role="region"
+			:aria-label="`${title} entries`"
+			tabindex="0"
+		>
+			<div v-for="(item, index) in value" :key="item.id" class="row">
+				<FormField
+					:id="item.id"
+					:item="item.term"
+					:index="index"
+					:field="field"
+					:label="label"
+					class="mt-2 ml-3"
+					@remove="removeEntry(index)"
+				/>
+			</div>
 		</div>
 	</div>
 </template>
@@ -44,7 +55,7 @@ const props = withDefaults(
 		field: string;
 		valueType: string;
 		label?: string;
-		value: string[];
+		value: { id: number; term: string }[];
 		increasable?: boolean;
 	}>(),
 	{
@@ -74,5 +85,11 @@ const removeEntry = (index: number) => {
 #title {
 	font-size: 1rem;
 	color: #0b579f;
+}
+.entries-list {
+	max-height: 16rem;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding-right: 0.5rem;
 }
 </style>

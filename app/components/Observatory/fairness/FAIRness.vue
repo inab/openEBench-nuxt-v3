@@ -51,9 +51,16 @@
 
 			<!-- Accordion - How to read this page -->
 			<div class="px-5">
-				<UAccordion color="white" variant="ghost" class="" :items="items">
-					<!-- @vue-expect-error legacy slot, never rendered by Nuxt UI 4 -->
-					<template #item>
+				<UAccordion
+					:items="items"
+					:ui="{
+						item: 'border-y border-gray-200',
+						trigger: 'text-gray-600 hover:text-gray-800',
+						leadingIcon: 'text-gray-400',
+						trailingIcon: 'ms-1 text-gray-400',
+					}"
+				>
+					<template #content>
 						<div class="mx-2.5">
 							<UDivider />
 							<ul class="list-disc pl-5 space-y-2 text-xs mt-2 text-slate-800">
@@ -77,6 +84,7 @@
 										href="https://openebench.bsc.es/observatory/Evaluation"
 										class="text-primary underline"
 										target="_blank"
+										rel="noopener noreferrer"
 										>FAIRsoft Evaluator</a
 									>
 									to analyze a specific software or get improvement suggestions.
@@ -485,8 +493,6 @@ const items = [
 		label: 'How to read this page',
 		icon: 'i-material-symbols-info-rounded',
 		defaultOpen: false,
-		content:
-			'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed neque elit, tristique placerat feugiat ac, facilisis vitae arcu. Proin eget egestas augue. Praesent ut sem nec arcu pellentesque aliquet. Duis dapibus diam vel metus tempus vulputate.',
 	},
 ];
 

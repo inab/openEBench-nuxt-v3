@@ -1,6 +1,9 @@
 <template>
 	<div class="container mx-auto p-4">
 		<UTabs :items="items" class="w-full">
+			<template #leading="{ item }">
+				<UIcon :name="item.icon" class="size-4" />
+			</template>
 			<template #content="{ item: tab }">
 				<UCard
 					:ui="{
@@ -9,16 +12,6 @@
 						header: 'py-3',
 					}"
 				>
-					<!-- Icon -->
-					<template #icon="{ item, selected }">
-						<span class="text-primaryOeb-500">{{ item.label }}</span>
-						<UIcon
-							:name="item.icon"
-							class="w-4 h-4 flex-shrink-0 me-2"
-							:class="[selected && 'text-primaryOeb-500 bg-primaryOeb-500 dark:text-primary-400']"
-						/>
-					</template>
-
 					<!-- Header -->
 					<template #header>
 						<p class="mt-1 text-sm dark:text-gray-400">

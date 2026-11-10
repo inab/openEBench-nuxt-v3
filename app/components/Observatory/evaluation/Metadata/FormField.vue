@@ -1,23 +1,24 @@
 <template>
 	<div class="row mx-1 mt-2">
-		<UInput
-			v-model="model"
-			placeholder=""
-			:ui="{ base: 'peer' }"
-			class="focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-			:class="['border-1 rounded-md px-0', ...textClass]"
-			@input="changeValue"
-		>
+		<div class="flex items-start gap-2 w-full">
+			<UInput
+				v-model="model"
+				placeholder=""
+				:ui="{ base: 'peer' }"
+				class="w-full focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+				:class="['border-1 rounded-md px-0', ...textClass]"
+				@input="changeValue"
+			/>
 			<UButton
 				v-if="increasable"
 				color="neutral"
 				variant="ghost"
-				class="p-1.5 mx-3 absolute right-[-55px] top-0.5 rounded-full"
+				class="p-1.5 shrink-0 rounded-full"
 				@click="emitRemove"
 			>
 				<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
 			</UButton>
-		</UInput>
+		</div>
 	</div>
 </template>
 <script setup lang="ts">

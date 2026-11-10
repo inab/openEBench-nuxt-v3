@@ -37,7 +37,7 @@ const props = defineProps<{
 	title: string;
 	nCols: string;
 	field: string;
-	value: { id: string; term: { type: string; url: string } }[];
+	value: { id: number; term: { type: string; url: string } }[];
 	increasable?: boolean;
 }>();
 

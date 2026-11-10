@@ -1,17 +1,18 @@
 <template>
 	<div class="row mx-0 mt-3 ms-1">
-		<UInput
-			v-model="localValue"
-			placeholder=""
-			:ui="{ base: 'peer' }"
-			class="border-1 rounded-md px-0 text-sm"
-			:class="{
-				'border-red-500 ring-red-500': urlErrorMessage, // If error → Red
-				' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-					!urlErrorMessage, // If NO error → Blue
-			}"
-			@update:model-value="onURLChange"
-		>
+		<div class="relative w-full">
+			<UInput
+				v-model="localValue"
+				placeholder=""
+				:ui="{ base: 'peer' }"
+				class="w-full border-1 rounded-md px-0 text-sm"
+				:class="{
+					'border-red-500 ring-red-500': urlErrorMessage, // If error → Red
+					' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+						!urlErrorMessage, // If NO error → Blue
+				}"
+				@update:model-value="onURLChange"
+			/>
 			<!-- Floating Label -->
 			<label
 				class="pointer-events-none absolute left-0 -top-2.5 text-(--ui-text-dimmed) text-xs px-1.5 transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-placeholder-shown:text-sm peer-placeholder-shown:text-(--ui-text-dimmed) peer-placeholder-shown:top-1.5"
@@ -29,7 +30,7 @@
 			>
 				<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
 			</UButton>
-		</UInput>
+		</div>
 	</div>
 </template>
 

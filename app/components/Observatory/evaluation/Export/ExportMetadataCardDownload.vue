@@ -1,12 +1,10 @@
 <template>
-	<div class="container px-5 mb-4">
+	<div class="container px-2 sm:px-5 mb-4">
 		<div class="row">
-			<UAlert color="neutral" variant="outline" class="py-4 bg-white">
+			<UAlert color="neutral" variant="outline" class="export-card py-4 bg-white">
 				<template #leading>
-					<div
-						class="bg-gray-100 w-16 h-16 rounded-full flex justify-center flex-wrap content-center"
-					>
-						<UIcon :name="alert.icon" class="w-10 h-10 text-gray-400" />
+					<div class="bg-gray-100 w-12 h-12 shrink-0 rounded-full flex items-center justify-center">
+						<UIcon :name="alert.icon" class="w-6 h-6 text-gray-400" />
 					</div>
 				</template>
 				<template #title>
@@ -15,11 +13,11 @@
 				<template #description>
 					<USeparator class="mb-4" />
 
-					<div class="row">
-						<div class="col-10">
+					<div class="flex flex-wrap items-start gap-3">
+						<div class="min-w-0 basis-full sm:basis-0 flex-1">
 							{{ alert.description }}
 						</div>
-						<div class="col-2">
+						<div class="shrink-0">
 							<UButton class="bg-primaryOeb-600 px-3" @click="download()">
 								{{ alert.iconText }}</UButton
 							>

@@ -121,23 +121,18 @@ export const useResultStore = defineStore('result', {
 			const URL = '/api/fair/evaluate';
 			this.setLoading({ evaluation: true });
 
-			const payload = {
-				request_url: URL,
-				data: {
-					tool_metadata: toolMetadata,
-				},
-			};
-
-			console.log(toolMetadata);
-			console.log(payload);
-
-			const result = await this.POST_DATA(payload);
-
-			console.log(result);
-			console.debug(result);
-
-			this.setFAIRIndicatorsToolResult(result);
-			this.setLoading({ evaluation: false });
+			try {
+				const payload = {
+					request_url: URL,
+					data: {
+						tool_metadata: toolMetadata,
+					},
+				};
+				const result = await this.POST_DATA(payload);
+				this.setFAIRIndicatorsToolResult(result);
+			} finally {
+				this.setLoading({ evaluation: false });
+			}
 		},
 
 		async getFAIRIndicatorsControlScores() {

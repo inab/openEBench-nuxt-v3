@@ -6,7 +6,7 @@
 				v-model="selectVocabulary"
 				:items="acceptedVocabularies"
 				:label="vocabularyLabel"
-				class="border-1 rounded-md px-0"
+				class="w-full"
 			>
 			</USelectMenu>
 		</div>
@@ -27,7 +27,7 @@
 				v-model="model"
 				:items="comboboxItemsFormat"
 				placeholder=""
-				class="border rounded-md px-0 w-full peer"
+				class="w-full peer"
 				:class="{ 'border-primaryOeb-500 ring-1 ring-primaryOeb-500': isFocusedSelect }"
 			>
 			</USelectMenu>
@@ -39,18 +39,19 @@
 			>
 				URL
 			</span>
-			<UInput
-				v-model="modelURI"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="relative border-1 rounded-md px-0 text-sm"
-				:class="{
-					'border-red-500 ring-red-500': uriErrorMessage, // If error → Red
-					' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-						!uriErrorMessage, // If NO error → Blue
-				}"
-				@update:model-value="onURLChange"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="modelURI"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full relative border-1 rounded-md px-0 text-sm"
+					:class="{
+						'border-red-500 ring-red-500': uriErrorMessage, // If error → Red
+						' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+							!uriErrorMessage, // If NO error → Blue
+					}"
+					@update:model-value="onURLChange"
+				/>
 				<UButton
 					color="neutral"
 					variant="ghost"
@@ -59,7 +60,7 @@
 				>
 					<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
 				</UButton>
-			</UInput>
+			</div>
 			<span class="text-xs ps-1 mt-2" :class="{ 'text-red-500': uriErrorMessage }">
 				{{ uriErrorMessage }}
 			</span>
@@ -74,7 +75,7 @@
 				v-model="model"
 				placeholder=""
 				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
+				class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
 			>
 			</UInput>
 		</div>
@@ -85,18 +86,19 @@
 			>
 				URL
 			</span>
-			<UInput
-				v-model="modelURI"
-				placeholder=""
-				:ui="{ base: 'peer' }"
-				class="border-1 rounded-md px-0 text-sm"
-				:class="{
-					'border-red-500 ring-red-500': uriErrorMessage, // If error → Red
-					' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
-						!uriErrorMessage, // If NO error → Blue
-				}"
-				@update:model-value="onURLChange"
-			>
+			<div class="relative w-full">
+				<UInput
+					v-model="modelURI"
+					placeholder=""
+					:ui="{ base: 'peer' }"
+					class="w-full border-1 rounded-md px-0 text-sm"
+					:class="{
+						'border-red-500 ring-red-500': uriErrorMessage, // If error → Red
+						' focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500':
+							!uriErrorMessage, // If NO error → Blue
+					}"
+					@update:model-value="onURLChange"
+				/>
 				<UButton
 					color="neutral"
 					variant="ghost"
@@ -105,7 +107,7 @@
 				>
 					<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
 				</UButton>
-			</UInput>
+			</div>
 			<span class="text-xs ps-1 mt-2" :class="{ 'text-red-500': uriErrorMessage }">
 				{{ uriErrorMessage }}
 			</span>

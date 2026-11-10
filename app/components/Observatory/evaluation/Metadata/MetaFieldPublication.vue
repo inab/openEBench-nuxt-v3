@@ -17,8 +17,8 @@
 			</UButton>
 		</div>
 
-		<div v-for="(item, index) in value as any[]" :key="item.id" class="row">
-			<div class="col-11">
+		<div v-for="(item, index) in value as any[]" :key="item.id" class="flex items-start gap-2">
+			<div class="min-w-0 flex-1">
 				<PublicationField
 					:id="item.id"
 					:item="item.term"
@@ -27,10 +27,11 @@
 					class="mt-2 ml-3"
 				/>
 			</div>
-			<div class="col-1">
+			<div class="shrink-0">
 				<UButton
 					color="neutral"
 					variant="ghost"
+					aria-label="Remove publication"
 					class="p-1.5 top-0.5 rounded-full"
 					@click="removeEntry(index)"
 				>
@@ -65,7 +66,7 @@ const props = withDefaults(
 const addEntry = () => {
 	const payload = {
 		field: props.field,
-		value: '',
+		value: { title: '', year: '', doi: '', pmid: '', pmcid: '' },
 	};
 	metadataStore.addEntry(payload);
 };
