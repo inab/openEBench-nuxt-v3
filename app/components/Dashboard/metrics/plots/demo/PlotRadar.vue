@@ -17,12 +17,12 @@
 			</div>
 			<div v-else>
 				<div class="row">
-					<div class="col-8">
+					<div class="col-12 col-lg-8">
 						<widget-element :key="widgetKey" :data="preparedBar" :type="type"></widget-element>
 					</div>
-					<div class="col-4">
+					<div class="col-12 col-lg-4">
 						<UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-							<UFormGroup
+							<UFormField
 								v-for="participant in state.challenge_participants"
 								:key="participant.id"
 								name="tool"
@@ -60,7 +60,7 @@
 										/>
 									</div>
 								</div>
-							</UFormGroup>
+							</UFormField>
 							<div v-if="hasDataError" class="w-100">
 								<div class="alert alert-danger" role="alert">
 									{{ hasDataErrorMessage }}
@@ -81,6 +81,7 @@
 import { onMounted, ref } from 'vue';
 import { array, object, safeParse } from 'valibot';
 import type { FormSubmitEvent } from '#ui/types';
+import { buildRadarPlotData } from '~/utils/playgroundPlotData';
 
 import demo_bar from './templates/RADARPLOT.json';
 const isLoadingGraphBar = ref(true);
@@ -98,7 +99,6 @@ interface RadarFormParticipant {
 	error: string;
 }
 const preparedBar = ref('');
-const initialValues = ref<RadarPlotParticipant[]>([]);
 const type = ref<string>('radar-plot');
 const hasDataError = ref(false);
 const hasDataErrorMessage = ref('');
@@ -138,7 +138,6 @@ function getPreparedData() {
 		prepared.inline_data.challenge_participants.push(preparedParticipant);
 	}
 
-	initialValues.value = JSON.parse(JSON.stringify(prepared.inline_data.challenge_participants));
 	state.value.challenge_participants = prepared.inline_data.challenge_participants.map(
 		(participant) => ({
 			...participant,
@@ -146,16 +145,13 @@ function getPreparedData() {
 			error: String(participant.error ?? ''),
 		})
 	);
-	preparedBar.value = JSON.stringify(prepared);
+	regeneratePlot(prepared.inline_data.challenge_participants);
 }
 
 function regeneratePlot(newData: RadarPlotParticipant[]) {
-	const preparedObj = JSON.parse(preparedBar.value);
-	if (preparedObj.inline_data) {
-		preparedObj.inline_data.challenge_participants = newData;
-		preparedBar.value = JSON.stringify(preparedObj);
-	}
-
+	preparedBar.value = JSON.stringify(
+		buildRadarPlotData(demo_bar._id, demo_bar.name, demo_bar.visualization.dates, newData)
+	);
 	widgetKey.value++;
 }
 
@@ -186,7 +182,9 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
 			};
 		});
 
-		if (hasDataError.value) {
+		if (data.some((item) => item.value === null || !Number.isFinite(item.error))) {
+			hasDataError.value = true;
+			hasDataErrorMessage.value = 'Enter a valid number for each value and error.';
 			return;
 		}
 		regeneratePlot(data);

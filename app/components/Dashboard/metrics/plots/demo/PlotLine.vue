@@ -17,12 +17,12 @@
 			</div>
 			<div v-else>
 				<div class="row">
-					<div class="col-8">
+					<div class="col-12 col-lg-8">
 						<widget-element :key="widgetKey" :data="preparedBar" :type="type"></widget-element>
 					</div>
-					<div class="col-4">
+					<div class="col-12 col-lg-4">
 						<UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-							<UFormGroup
+							<UFormField
 								v-for="participant in state.challenge_participants"
 								:key="participant.name"
 								name="tool"
@@ -63,7 +63,7 @@
 										</div>
 									</div>
 								</div>
-							</UFormGroup>
+							</UFormField>
 							<div v-if="hasDataError" class="w-100">
 								<div class="alert alert-danger" role="alert">
 									{{ hasDataErrorMessage }}
@@ -84,6 +84,7 @@
 import { onMounted, ref } from 'vue';
 import { array, object, safeParse } from 'valibot';
 import type { FormSubmitEvent } from '#ui/types';
+import { buildLinePlotData } from '~/utils/playgroundPlotData';
 
 import demo_bar from './templates/LINEPLOT.json';
 const isLoadingGraphBar = ref(true);
@@ -93,14 +94,13 @@ interface LinePlotParticipant {
 	metric_id: string;
 	x_value: number[];
 	y_value: number[];
-	t_error: unknown;
+	t_error: number[];
 }
 interface LineFormParticipant extends Omit<LinePlotParticipant, 'x_value' | 'y_value'> {
 	x_value: string[];
 	y_value: string[];
 }
 const preparedBar = ref('');
-const initialValues = ref<LinePlotParticipant[]>([]);
 const type = ref<string>('line-plot');
 const hasDataError = ref(false);
 const hasDataErrorMessage = ref('');
@@ -144,7 +144,6 @@ function getPreparedData() {
 		}
 	);
 
-	initialValues.value = JSON.parse(JSON.stringify(prepared.inline_data.challenge_participants));
 	state.value.challenge_participants = prepared.inline_data.challenge_participants.map(
 		(participant) => ({
 			...participant,
@@ -152,16 +151,20 @@ function getPreparedData() {
 			y_value: participant.y_value.map((y) => String(y)),
 		})
 	);
-	preparedBar.value = JSON.stringify(prepared);
+	regeneratePlot(prepared.inline_data.challenge_participants);
 }
 
 function regeneratePlot(newData: LinePlotParticipant[]) {
-	const preparedObj = JSON.parse(preparedBar.value);
-	if (preparedObj.inline_data) {
-		preparedObj.inline_data.challenge_participants = newData;
-		preparedBar.value = JSON.stringify(preparedObj);
-	}
-
+	const visualization = demo_bar.inline_data.visualization;
+	preparedBar.value = JSON.stringify(
+		buildLinePlotData(
+			demo_bar._id,
+			demo_bar.dates,
+			visualization.x_axis,
+			visualization.y_axis,
+			newData
+		)
+	);
 	widgetKey.value++;
 }
 
@@ -187,7 +190,13 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
 			};
 		});
 
-		if (hasDataError.value) {
+		if (
+			data.some((item) =>
+				[...item.x_value, ...item.y_value].some((value) => !Number.isFinite(value))
+			)
+		) {
+			hasDataError.value = true;
+			hasDataErrorMessage.value = 'Enter a valid number for each X and Y value.';
 			return;
 		}
 		regeneratePlot(data);

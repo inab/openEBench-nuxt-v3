@@ -17,12 +17,12 @@
 			</div>
 			<div v-else>
 				<div class="row">
-					<div class="col-8">
+					<div class="col-12 col-lg-8">
 						<widget-element :key="widgetKey" :data="preparedBar" :type="type"></widget-element>
 					</div>
-					<div class="col-4">
+					<div class="col-12 col-lg-4">
 						<UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-							<UFormGroup
+							<UFormField
 								v-for="participant in state.challenge_participants"
 								:key="participant.tool_id"
 								name="tool"
@@ -40,7 +40,7 @@
 										/>
 									</div>
 								</div>
-							</UFormGroup>
+							</UFormField>
 							<div class="form-footer pt-3 d-flex justify-content-end">
 								<UButton class="" type="submit"> Generate plot </UButton>
 							</div>

@@ -16,12 +16,12 @@
 			</div>
 			<div v-else>
 				<div class="row">
-					<div class="col-8">
+					<div class="col-12 col-lg-8">
 						<widget-element :key="widgetKey" :data="preparedBar" :type="type"></widget-element>
 					</div>
-					<div class="col-4">
+					<div class="col-12 col-lg-4">
 						<UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmit">
-							<UFormGroup
+							<UFormField
 								v-for="participant in state.challenge_participants"
 								:key="participant.name"
 								name="tool"
@@ -88,7 +88,7 @@
 										/>
 									</div>
 								</div>
-							</UFormGroup>
+							</UFormField>
 							<div v-if="hasDataError" class="w-100">
 								<div class="alert alert-danger" role="alert">
 									{{ hasDataErrorMessage }}
