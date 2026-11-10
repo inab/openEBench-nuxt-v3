@@ -63,6 +63,12 @@
 				td: 'px-2.5 py-2.5 text-sm',
 			}"
 		>
+			<template #loading>
+				<TableLoading label="contacts" />
+			</template>
+			<template #empty>
+				<div class="py-6 text-center text-sm text-gray-500">No contacts found.</div>
+			</template>
 			<template #email-cell="{ row }">
 				<template v-if="row.original.email.length > 0">
 					<div v-for="(email, index) in row.original.email" :key="index" class="d-flex">
@@ -142,6 +148,7 @@ import type { Community } from '~~/types/communities';
 import type { Contact } from '~~/types/contact';
 import { useUser } from '~~/stores/user.ts';
 import ContactModal from '@/components/Dashboard/contacts/ContactModal.vue';
+import TableLoading from '@/components/Dashboard/entries/TableLoading.vue';
 
 interface CommunityOption {
 	id: string;

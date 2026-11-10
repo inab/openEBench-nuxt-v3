@@ -177,7 +177,7 @@
 								</div>
 							</div>
 							<div v-if="metricObj.representation_hints" class="w-100">
-								<UFormGroup label="Representation hints">
+								<UFormField label="Representation hints">
 									<div class="form-text">
 										<div v-if="metricObj.representation_hints.visualization" class="d-flex">
 											Usually found in:
@@ -186,7 +186,7 @@
 												to="/dashboard/metrics/plots?plot=bar"
 												class="btn custom-btn btn-primary mb-2 small ml-5"
 											>
-												View Box Plot
+												View Bar Plot
 											</NuxtLink>
 										</div>
 										<div v-else-if="metricObj.representation_hints.optimization" class="d-flex">
@@ -200,7 +200,7 @@
 											</NuxtLink>
 										</div>
 									</div>
-								</UFormGroup>
+								</UFormField>
 							</div>
 						</div>
 					</div>

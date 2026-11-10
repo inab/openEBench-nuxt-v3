@@ -13,6 +13,9 @@
 				}"
 				@select="(_e: Event, row: any) => row.toggleSelected()"
 			>
+				<template #empty>
+					<div class="py-6 text-center text-sm text-gray-500">No metrics found.</div>
+				</template>
 				<template #select-cell="{ row }">
 					<UCheckbox
 						:model-value="row.getIsSelected()"

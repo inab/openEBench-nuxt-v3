@@ -36,7 +36,9 @@
 				</div>
 			</div>
 			<div class="w-100">
+				<UAlert v-if="eventError" color="error" variant="soft" :description="eventError" />
 				<CommunityEvent
+					v-else
 					:id="eventId"
 					:community-id="communityId"
 					:event-obj="communityDataEvent"
@@ -45,6 +47,7 @@
 					:is-view="isView"
 					:challenges="eventChallenge"
 					:is-loadin-challenges="isLoadinChallenges"
+					:challenges-error="challengesError"
 					:tab-index="tabIndex"
 					:event-contacts="eventContacts"
 				/>
@@ -75,6 +78,8 @@ const { data, status } = useAuth();
 const route = useRoute();
 const isLoadingData = ref(true);
 const isLoadinChallenges = ref(true);
+const eventError = ref('');
+const challengesError = ref('');
 const tabIndex: Ref<string> = ref(route.query.challenges ? '1' : '0');
 const eventContacts = ref();
 
@@ -126,6 +131,9 @@ const fetchUserCommunitiesEvents = async (token: string): Promise<void> => {
 			}
 		);
 
+		if (!response.ok) {
+			throw new Error(`Failed to load event (HTTP ${response.status})`);
+		}
 		const data = await response.json();
 		communityDataEvent.value = data;
 		isLoadingData.value = false;
@@ -135,6 +143,8 @@ const fetchUserCommunitiesEvents = async (token: string): Promise<void> => {
 		await fetchCommunityContacts(token, String(eventId));
 	} catch (error) {
 		console.error('Error fetching communities data: ', error);
+		eventError.value = 'The event could not be loaded. Please try again later.';
+		isLoadingData.value = false;
 	}
 };
 
@@ -145,19 +155,26 @@ const fetchCommunityEventsChallenges = async (
 	try {
 		const eventChallengeResponse = await userStore.fetchCommunitiesChallenge(token, event);
 		const data = await eventChallengeResponse;
-		isLoadinChallenges.value = false;
 		return data;
 	} catch (error) {
 		console.error('Error fetching challenges data: ', error);
+		challengesError.value = 'Challenges could not be loaded. Please try again later.';
+	} finally {
+		isLoadinChallenges.value = false;
 	}
 };
 
 const routeArray = ref([
 	{ label: 'Dashboard', isActualRoute: false, route: '/dashboard' },
 	{
+		label: 'Projects & Communities',
+		isActualRoute: false,
+		route: '/dashboard/projects_communities',
+	},
+	{
 		label: `Community ${communityId}`,
 		isActualRoute: false,
-		route: `/dashboard/projects_communities/${communityId}`,
+		route: `/dashboard/projects_communities/${communityId}?events=true`,
 	},
 	{
 		label: `Event ${eventId}`,

@@ -10,6 +10,9 @@
 					td: 'px-3 py-3 text-sm',
 				}"
 			>
+				<template #empty>
+					<div class="py-6 text-center text-sm text-gray-500">No metrics selected.</div>
+				</template>
 				<template #view-cell="{ row }">
 					<div class="action-btn-group">
 						<button

@@ -3,6 +3,7 @@ import type { Community } from '~~/types/communities';
 import type { Event } from '~~/types/events';
 import type { Challenge } from '~~/types/challenge';
 import { privileges } from '~~/constants/privileges';
+import { fetchPublishedIds } from '~~/app/utils/dashboardPublishedIds';
 
 interface CommunityRole {
 	role: string;
@@ -56,7 +57,7 @@ function isCommunityLink(value: unknown): value is CommunityLink {
 function isEvent(value: unknown): value is Event {
 	return (
 		isRecord(value) &&
-		typeof value._id === 'number' &&
+		(typeof value._id === 'string' || typeof value._id === 'number') &&
 		typeof value.community_id === 'string' &&
 		(value.bench_contact_ids === undefined ||
 			(Array.isArray(value.bench_contact_ids) &&
@@ -67,12 +68,47 @@ function isEvent(value: unknown): value is Event {
 function isChallenge(value: unknown): value is Challenge {
 	return (
 		isRecord(value) &&
-		typeof value._id === 'number' &&
+		(typeof value._id === 'string' || typeof value._id === 'number') &&
 		typeof value.benchmarking_event_id === 'string' &&
 		(value.challenge_contact_ids === undefined ||
 			(Array.isArray(value.challenge_contact_ids) &&
 				value.challenge_contact_ids.every((contact) => typeof contact === 'string')))
 	);
+}
+
+async function fetchMissingStagedRecords<T extends { _id: string | number }>(
+	token: string,
+	resource: 'BenchmarkingEvent' | 'Challenge',
+	publishedIds: string[],
+	staged: T[],
+	isMatchingRecord: (value: unknown) => value is T
+): Promise<T[]> {
+	const runtimeConfig = useRuntimeConfig();
+	const knownIds = new Set(staged.map((record) => String(record._id)));
+	const missingIds = [...new Set(publishedIds)].filter((id) => !knownIds.has(id));
+	const missing = await Promise.all(
+		missingIds.map(async (id) => {
+			const response = await fetch(
+				`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/${resource}/${encodeURIComponent(id)}`,
+				{
+					method: 'GET',
+					headers: {
+						Authorization: `Bearer ${token}`,
+						Accept: 'application/json',
+					},
+				}
+			);
+			if (!response.ok) {
+				throw new Error(`Failed to load ${resource} ${id} (HTTP ${response.status})`);
+			}
+			const record: unknown = await response.json();
+			if (!isMatchingRecord(record) || String(record._id) !== id) {
+				throw new Error(`Invalid ${resource} response for ${id}`);
+			}
+			return record;
+		})
+	);
+	return [...staged, ...missing];
 }
 
 export const useUser = defineStore('user', {
@@ -209,12 +245,23 @@ export const useUser = defineStore('user', {
 				}
 			);
 
+			if (!response.ok) {
+				throw new Error(`Failed to load events (HTTP ${response.status})`);
+			}
 			const payload: unknown = await response.json();
 			if (!Array.isArray(payload)) {
-				return [];
+				throw new Error('Invalid events response: expected an array');
 			}
 			let data = payload.filter(
 				(event: unknown): event is Event => isEvent(event) && event.community_id === community
+			);
+			const publishedIds = await fetchPublishedIds(community, 'event');
+			data = await fetchMissingStagedRecords(
+				token,
+				'BenchmarkingEvent',
+				publishedIds,
+				data,
+				(value): value is Event => isEvent(value) && value.community_id === community
 			);
 			data = this.formatCommunityEventData(data);
 			data = this.setCommunityEventPrivileges(data);
@@ -239,13 +286,24 @@ export const useUser = defineStore('user', {
 				}
 			);
 
+			if (!response.ok) {
+				throw new Error(`Failed to load challenges (HTTP ${response.status})`);
+			}
 			const payload: unknown = await response.json();
 			if (!Array.isArray(payload)) {
-				return [];
+				throw new Error('Invalid challenges response: expected an array');
 			}
 			let data = payload.filter(
 				(challenge: unknown): challenge is Challenge =>
 					isChallenge(challenge) && challenge.benchmarking_event_id === event
+			);
+			const publishedIds = await fetchPublishedIds(event, 'challenge');
+			data = await fetchMissingStagedRecords(
+				token,
+				'Challenge',
+				publishedIds,
+				data,
+				(value): value is Challenge => isChallenge(value) && value.benchmarking_event_id === event
 			);
 			data = this.formatCommunityChallengeData(data);
 			data = this.setCommunityChallengePrivileges(data);

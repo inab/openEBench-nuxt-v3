@@ -3,7 +3,9 @@
 		<div class="w-100 pt-5">
 			<CustomSubtitle text="List of current challenge metrics" size="17px" />
 		</div>
+		<TableLoading v-if="loadingMetrics" label="metrics" />
 		<UTable
+			v-else
 			:columns="columns"
 			:loading="loadingMetrics"
 			:data="rows"
@@ -13,6 +15,9 @@
 				td: 'px-3 py-3 text-sm',
 			}"
 		>
+			<template #empty>
+				<div class="py-6 text-center text-sm text-gray-500">No challenge metrics found.</div>
+			</template>
 			<template #category-cell="{ row }">
 				<div class="d-flex category-col">
 					<span v-if="row.original.category === 'assessment'">
@@ -29,17 +34,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps } from 'vue';
+import { defineProps } from 'vue';
 import type { ChallengeMetricCategory } from '~~/types/challenge_metric';
 import CustomSubtitle from '@/components/Common/CustomSubtitle.vue';
+import TableLoading from '@/components/Dashboard/entries/TableLoading.vue';
 
 const props = defineProps<{
 	metricsList: ChallengeMetricCategory[];
 	loadingMetrics: boolean;
 }>();
 
-const page = ref(1);
-const pageCount = 5;
 const columns = [
 	{
 		accessorKey: 'category',
@@ -60,7 +64,7 @@ const columns = [
 ];
 
 const rows = computed(() => {
-	const newMetricsList = props.metricsList.flatMap((metricGroup) =>
+	return props.metricsList.flatMap((metricGroup) =>
 		metricGroup.metrics.map((metric) => ({
 			metrics_id: metric.metrics_id,
 			tool_id: metric.tool_id,
@@ -68,7 +72,6 @@ const rows = computed(() => {
 			description: metricGroup.description,
 		}))
 	);
-	return newMetricsList.slice((page.value - 1) * pageCount, page.value * pageCount);
 });
 </script>
 

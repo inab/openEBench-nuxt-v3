@@ -51,7 +51,9 @@
 						class="input-search"
 					/>
 				</div>
+				<TableLoading v-if="isLoadingData" label="projects and communities" />
 				<UTable
+					v-else
 					:columns="columns"
 					:loading="isLoadingData"
 					:data="filteredRows"
@@ -61,6 +63,11 @@
 						td: 'px-2.5 py-2.5 text-sm',
 					}"
 				>
+					<template #empty>
+						<div class="py-6 text-center text-sm text-gray-500">
+							No projects or communities found.
+						</div>
+					</template>
 					<template #logos-cell="{ row }">
 						<div class="user-communities__body__table__logo">
 							<img :src="row.original.logo" alt="Community logo" class="" />
@@ -75,23 +82,22 @@
 					<template #actions-cell="{ row }">
 						<div class="action-btn-group">
 							<NuxtLink
-								:to="`/benchmarking/${row.original._id}`"
+								:to="`/${row.original._metadata ? 'projects' : 'benchmarking'}/${row.original._id}`"
 								class="btn-custom-badget text-sm"
 								title="Visit community"
 							>
 								<font-awesome-icon :icon="['far', 'eye']" />
 								Visit
 							</NuxtLink>
-							<div v-if="row.original.actions">
-								<NuxtLink
-									:to="getCommunityEditLink(row.original)"
-									class="btn-custom-badget text-sm"
-									title="Edit community"
-								>
-									<font-awesome-icon :icon="['fas', 'pencil']" />
-									Edit
-								</NuxtLink>
-							</div>
+							<NuxtLink
+								v-if="row.original.actions"
+								:to="getCommunityEditLink(row.original)"
+								class="btn-custom-badget text-sm"
+								title="Edit entry"
+							>
+								<font-awesome-icon :icon="['fas', 'pencil']" />
+								Edit
+							</NuxtLink>
 							<template v-if="!row.original._metadata">
 								<NuxtLink
 									:to="getCommunityEditLink(row.original, true)"
@@ -180,7 +186,7 @@
 					</template>
 				</UTable>
 				<div
-					v-if="filteredRows.length > 0"
+					v-if="!isLoadingData && filteredRows.length > 0"
 					class="flex flex-wrap justify-between items-center pt-2"
 				>
 					<div>
@@ -210,6 +216,7 @@
 import { ref, computed } from 'vue';
 import { useUser } from '~~/stores/user.ts';
 import { CommunityStatusLabels } from '~~/constants/community_const';
+import TableLoading from './TableLoading.vue';
 import Multiselect from 'vue-multiselect';
 import type { Community, CommunityMetadata } from '~~/types/communities';
 
@@ -420,6 +427,7 @@ function getCommunityEditLink(row: { _id: string }, isEvent: boolean = false) {
 
 .action-btn-group {
 	display: flex;
+	align-items: center;
 	gap: 10px;
 }
 </style>

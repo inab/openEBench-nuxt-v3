@@ -327,7 +327,7 @@
 							<ChallengeMetrics
 								:metric-data="metricData"
 								:is-loading-data="isLoadingData"
-								:challenge-id="String(challengeObj._id)"
+								:add-metric-path="`/dashboard/projects_communities/${communityId}/events/${eventId}/challenges/${id}/metrics/add`"
 							/>
 						</div>
 					</CustomTabBody>

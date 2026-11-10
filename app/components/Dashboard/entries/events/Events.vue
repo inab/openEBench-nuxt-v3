@@ -12,7 +12,9 @@
 						class="input-search"
 					/>
 				</div>
+				<TableLoading v-if="isLoadingData" label="events" />
 				<UTable
+					v-else
 					:columns="columns"
 					:loading="isLoadingData"
 					:data="filteredRows"
@@ -116,6 +118,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useUser } from '~~/stores/user.ts';
+import TableLoading from '../TableLoading.vue';
 
 defineProps<{
 	isLoadingData: boolean;

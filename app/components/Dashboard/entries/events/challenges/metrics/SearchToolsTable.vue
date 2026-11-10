@@ -14,6 +14,12 @@
 				}"
 				@select="(_e: Event, row: any) => row.toggleSelected()"
 			>
+				<template #loading>
+					<TableLoading label="tools" />
+				</template>
+				<template #empty>
+					<div class="py-6 text-center text-sm text-gray-500">No tools found.</div>
+				</template>
 				<template #select-cell="{ row }">
 					<UCheckbox
 						:model-value="row.getIsSelected()"
@@ -40,6 +46,7 @@
 <script setup lang="ts">
 import { ref, defineProps, computed, defineEmits, onMounted } from 'vue';
 import { useMetrics } from '~~/stores/metrics.ts';
+import TableLoading from '@/components/Dashboard/entries/TableLoading.vue';
 import type { Challenge } from '~~/types/challenge';
 import type {
 	Tool,

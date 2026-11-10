@@ -21,7 +21,7 @@ export interface ChallengeMetrics {
 }
 
 export interface Challenge {
-	_id: number;
+	_id: string | number;
 	name?: string;
 	acronym?: string;
 	_schema?: string;

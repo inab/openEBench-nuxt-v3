@@ -52,9 +52,7 @@ const breadcrumbs = computed<Breadcrumb[]>(() => {
 	const fullPath = route.fullPath.split('/');
 
 	if (props.breadcrumbsArray) {
-		const newRoute = props.breadcrumbsArray;
-		newRoute.unshift({ label: '', isActualRoute: false });
-		return newRoute;
+		return [{ label: '', isActualRoute: false }, ...props.breadcrumbsArray];
 	} else {
 		return fullPath.map((path: string, index: number) => {
 			let routeName = route.name;

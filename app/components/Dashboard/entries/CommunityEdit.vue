@@ -11,7 +11,10 @@
 					</div>
 				</h2>
 				<div class="w-100 d-flex justify-content-end">
-					<NuxtLink class="btn-primary hover_effect header-button" :to="'/benchmarking/' + id">
+					<NuxtLink
+						class="btn-primary hover_effect header-button"
+						:to="`${communityData._metadata ? '/projects/' : '/benchmarking/'}${id}`"
+					>
 						{{ labelButton }}
 					</NuxtLink>
 				</div>
@@ -215,10 +218,12 @@
 										<div class="form-card__row__box">
 											<div class="col-12">
 												<label for="description">Description</label>
-												<ckeditor
+												<textarea
+													id="description"
 													v-model="communityData.description"
-													:editor="ClassicEditor"
-													:config="config"
+													class="form-control"
+													rows="6"
+													:disabled="!commmunityPrivileges.community.update || isView"
 												/>
 											</div>
 										</div>
@@ -431,10 +436,20 @@
 								<EventsList
 									:events="events"
 									:is-loading-data="isLoadingEvents"
+									:error="eventsError"
 									:commmunity-privileges="commmunityPrivileges"
 									:community-id="id"
 								/>
 							</div>
+						</div>
+						<div v-if="selectedTab == '2' && communityObj?._metadata">
+							<ProjectSummaryEditor
+								:id="id"
+								:metadata="communityObj._metadata"
+								:token="token ?? ''"
+								:can-edit="commmunityPrivileges.community.update && !isView"
+								@saved="emit('summarySaved', $event)"
+							/>
 						</div>
 						<div v-if="selectedTab == '3'">
 							<div>
@@ -499,42 +514,13 @@ import { object, string, array, safeParse } from 'valibot';
 import CustomBorder from '@/components/Common/CustomBorder.vue';
 import CustomTab from '@/components/Common/CustomTab.vue';
 import CustomTabBody from '@/components/Common/CustomTabBody.vue';
-import TurndownService from 'turndown';
 import CommunityConsent from '@/components/Dashboard/entries/CommunityConsent.vue';
-
-import {
-	ClassicEditor,
-	Essentials,
-	Paragraph,
-	Bold,
-	Italic,
-	Underline,
-	Strikethrough,
-	Code,
-	Indent,
-	IndentBlock,
-	List,
-	Link,
-	Table,
-	TableToolbar,
-	BlockQuote,
-	CodeBlock,
-	HorizontalLine,
-	SpecialCharacters,
-	SpecialCharactersEssentials,
-	Heading,
-	SourceEditing,
-} from 'ckeditor5';
-import { Ckeditor } from '@ckeditor/ckeditor5-vue';
-
-import 'ckeditor5/ckeditor5.css';
-const turndownService = new TurndownService();
+import ProjectSummaryEditor from '@/components/Dashboard/entries/ProjectSummaryEditor.vue';
 
 const router = useRouter();
 const runtimeConfig = useRuntimeConfig();
 const { data } = useAuth();
 const token = ref(data.value?.accessToken);
-const hasSetConsentTab = ref(false);
 
 const userStore = useUser();
 
@@ -557,8 +543,13 @@ const props = defineProps<{
 	isView: boolean;
 	events: Array<OebEvent>;
 	isLoadingEvents: boolean;
+	eventsError?: string;
 	privilegesType: string;
 	tabIndex: string;
+}>();
+
+const emit = defineEmits<{
+	summarySaved: [summary: string];
 }>();
 
 interface CommunityFormState {
@@ -628,68 +619,29 @@ const rolesObj = ref([
 	{ label: 'Contributor', value: 'contributor' },
 ]);
 
-const config = computed(() => {
-	return {
-		licenseKey: 'GPL',
-		plugins: [
-			Essentials,
-			Paragraph,
-			Bold,
-			Italic,
-			Underline,
-			Strikethrough,
-			Code,
-			Indent,
-			IndentBlock,
-			List,
-			Link,
-			Table,
-			TableToolbar,
-			BlockQuote,
-			CodeBlock,
-			HorizontalLine,
-			SpecialCharacters,
-			SpecialCharactersEssentials,
-			Heading,
-			SourceEditing,
-		],
-		toolbar: [
-			'undo',
-			'redo',
-			'|',
-			'heading',
-			'|',
-			'sourceEditing',
-			'|',
-			'bold',
-			'italic',
-			'underline',
-			'strikethrough',
-			'code',
-			'|',
-			'bulletedList',
-			'numberedList',
-			'bulletedList ',
-			'|',
-			'link',
-			'insertTable',
-			'blockQuote',
-			'codeBlock',
-			'horizontalLine',
-			'formatPainter',
-			'specialCharacters',
-		],
-	};
+const items = computed(() => {
+	const tabs = [
+		{
+			key: 'main',
+			label: 'Community Data',
+			icon: 'i-heroicons-document-chart-bar',
+			index: 0,
+		},
+	];
+	if (props.communityObj && !props.communityObj._metadata) {
+		tabs.push({ key: 'events', label: 'Events', icon: 'i-heroicons-calendar', index: 1 });
+	} else if (props.communityObj?._metadata) {
+		tabs.push({ key: 'summary', label: 'Summary', icon: 'i-heroicons-document-text', index: 2 });
+	}
+	if (
+		userPrivileges.value.some(
+			(privilege) => privilege.role === 'admin' || privilege.role === 'owner'
+		)
+	) {
+		tabs.push({ key: 'terms', label: 'Terms of use', icon: 'i-heroicons-megaphone', index: 3 });
+	}
+	return tabs;
 });
-
-const items = ref([
-	{
-		key: 'main',
-		label: 'Community Data',
-		icon: 'i-heroicons-document-chart-bar',
-		index: 0,
-	},
-]);
 
 const getErrors = computed(() => errors.value.join(', '));
 const userPrivileges = computed(() => userStore.getUserCommunitiesRoles);
@@ -811,8 +763,6 @@ async function updateCommunity() {
 	const cleanKeywords = deleteEmptyElements(localKeywords.value);
 	const cleanContacts = deleteEmptyContact(localContacts.value);
 
-	const markdownDescription = turndownService.turndown(state.value.description ?? '');
-
 	const body: CommunityRequestBody = {
 		_id: props.communityObj?._id,
 		_schema: state.value._schema,
@@ -822,7 +772,7 @@ async function updateCommunity() {
 		community_contact_ids: cleanContacts.map((element) => {
 			return element.id;
 		}),
-		description: markdownDescription,
+		description: state.value.description ?? '',
 	};
 
 	if (cleanKeywords.length > 0) {
@@ -922,25 +872,6 @@ function validateRequiredFields(data: Record<string, unknown>): string[] {
 		);
 	}
 	return errorMessages;
-}
-
-function consentTab(userPrivileges?: { value?: { role: string }[] }) {
-	if (!userPrivileges?.value || !Array.isArray(items.value)) return;
-
-	const canConsent = userPrivileges.value.find(
-		(privilege) => privilege.role === 'admin' || privilege.role === 'owner'
-	);
-
-	const existItem = items.value.find((item) => item.index === 3);
-
-	if (canConsent && !existItem) {
-		items.value.push({
-			key: 'terms',
-			label: 'Terms of use',
-			icon: 'i-heroicons-megaphone',
-			index: 3,
-		});
-	}
 }
 
 function onChangeStatus(newStatus: string) {
@@ -1094,36 +1025,15 @@ watchEffect(() => {
 	state.value = communityData.value;
 
 	if (!community._metadata) {
-		items.value.push({
-			key: 'events',
-			label: 'Events',
-			icon: 'i-heroicons-calendar',
-			index: 1,
-		});
 		state.value.type = 'Community';
 		labelTitle.value = 'Edit Community';
 		labelButton.value = 'View Community';
 		labelType.value = 'Community';
 	} else {
-		items.value.push({
-			key: 'summary',
-			label: 'Summary',
-			icon: 'i-heroicons-squares-2x2-16-solid',
-			index: 2,
-		});
 		state.value.type = 'Project';
 		labelTitle.value = 'Edit Project';
 		labelButton.value = 'View Project';
 		labelType.value = 'Project';
-	}
-
-	if (!hasSetConsentTab.value) {
-		if (userPrivileges.value.length === 0) {
-			userStore.setUserCommunitiesRoles(data.value?.oeb_roles as string[] | undefined);
-		} else {
-			consentTab(userPrivileges);
-		}
-		hasSetConsentTab.value = true;
 	}
 });
 </script>

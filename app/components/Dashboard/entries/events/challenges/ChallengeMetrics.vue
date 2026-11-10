@@ -2,14 +2,17 @@
 	<div class="challenge-metrics">
 		<CustomSubtitle text="Challenge Metric" />
 		<div class="d-flex justify-end pt-2">
-			<NuxtLink class="btn-primary hover_effect" :to="`${to}/metrics/add`">
+			<NuxtLink class="btn-primary hover_effect" :to="addMetricPath">
 				<UIcon name="i-heroicons-plus" />
 				Add aggregation metric
 			</NuxtLink>
 		</div>
 		<div class="challenge-metrics-categories">
+			<p v-if="!isLoadingData && !metricData.length" class="py-4 text-sm text-gray-500">
+				No metrics have been added to this challenge.
+			</p>
 			<div
-				v-for="(metric, index) in metrics_by_categories"
+				v-for="(metric, index) in metricData"
 				:key="index"
 				class="challenge-metrics-categories__category"
 			>
@@ -26,18 +29,21 @@
 							<div
 								class="challenge-metrics-categories__category__name__title flex items-end text-primaryOeb-500"
 							>
-								Metric Type: {{ index }}
+								Metric Type: {{ metric.category }}
 							</div>
 						</div>
 					</template>
 					<div class="challenge-metrics-categories__category__description">
-						{{ metric[0]?.description }}
+						{{ metric.description }}
 					</div>
+					<p v-if="!metric.metrics?.length" class="text-sm text-gray-500">
+						No metrics in this category.
+					</p>
 					<div class="challenge-metrics-categories__category__metrics row">
 						<div
-							v-for="(m, i) in metric[0]?.metrics"
+							v-for="(m, i) in metric.metrics"
 							:key="i"
-							class="col-6 challenge-metrics-categories__category__metric"
+							class="col-12 col-md-6 challenge-metric-item"
 						>
 							<ChallengeMetric :metric="m" :is-loading-data="isLoadingData" />
 						</div>
@@ -49,33 +55,15 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, computed } from 'vue';
 import ChallengeMetric from '@/components/Dashboard/entries/events/challenges/ChallengeMetric.vue';
 import CustomSubtitle from '@/components/Common/CustomSubtitle.vue';
-import { useMetrics } from '~~/stores/metrics.ts';
 import type { ChallengeMetrics as ChallengeMetricsType } from '~~/types/challenge';
 
-const props = defineProps<{
+defineProps<{
 	metricData: ChallengeMetricsType[];
 	isLoadingData: boolean;
-	challengeId: string;
+	addMetricPath: string;
 }>();
-
-useAuth();
-useMetrics();
-const to = props.challengeId;
-
-const metrics_by_categories = computed(() => {
-	return props.metricData.reduce(
-		(acc, metric) => {
-			if (metric.category === 'aggregation') {
-				(acc[metric.category] ??= []).push(metric);
-			}
-			return acc;
-		},
-		{} as Record<string, ChallengeMetricsType[]>
-	);
-});
 </script>
 
 <style scoped lang="scss">
@@ -91,15 +79,13 @@ const metrics_by_categories = computed(() => {
 			margin-bottom: 10px;
 			text-transform: capitalize;
 		}
-		&__metrics {
-			&__metric {
-				margin-bottom: 10px;
-			}
-		}
 		&__name {
 			font-size: 15px;
 			span {
 				font-weight: bold;
+			}
+			.challenge-metric-item {
+				margin-bottom: 1rem;
 			}
 			&__title {
 				font-size: 15px;

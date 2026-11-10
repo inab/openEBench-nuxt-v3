@@ -11,8 +11,10 @@
 					:is-view="isView ? true : false"
 					:events="communityEvents"
 					:is-loading-events="isLoadingEvents"
+					:events-error="eventsError"
 					:privileges-type="privilegesType"
 					:tab-index="tabIndex"
+					@summary-saved="updateProjectSummary"
 				/>
 			</div>
 		</div>
@@ -47,6 +49,7 @@ const token = data.value?.accessToken as string;
 const userStore = useUser();
 const routeName = ref<string>('');
 const isLoadingEvents = ref<boolean>(true);
+const eventsError = ref('');
 
 const isView = computed(() => {
 	if (userPrivileges.value.length === 0) return true;
@@ -69,6 +72,16 @@ if (userPrivileges.value.length == 0) {
 }
 
 const communityData = ref<CommunityObject | null>(null);
+
+function updateProjectSummary(summary: string) {
+	if (communityData.value?._metadata) {
+		communityData.value._metadata = {
+			...communityData.value._metadata,
+			project_summary: summary,
+			'project:summary': `data:text/markdown;charset=utf-8,${encodeURIComponent(summary)}`,
+		};
+	}
+}
 
 const communityPrivileges = computed(() => {
 	const isAdmin = userPrivileges.value.filter((privilege) => privilege.role === 'admin');
@@ -119,6 +132,9 @@ const fetchUserCommunity = async (token: string): Promise<void> => {
 			}
 		);
 
+		if (!response.ok) {
+			throw new Error(`Failed to load community (HTTP ${response.status})`);
+		}
 		const data = await response.json();
 		if (data._metadata && data._metadata['project:summary']) {
 			const decodedSummary = await decodeDataUrlText(data._metadata['project:summary']);
@@ -127,12 +143,15 @@ const fetchUserCommunity = async (token: string): Promise<void> => {
 
 		communityData.value = data;
 		loadingData.value = false;
-		routeName.value = `Community ${communityData.value?.acronym}`;
+		routeName.value = `${data._metadata ? 'Project' : 'Community'} ${data.acronym}`;
 
 		const eventResponse = await fetchUserCommunitiesEvents(token, String(data._id));
 		communityEvents.value = eventResponse ?? [];
 	} catch (error) {
 		console.error('Error fetching communities data:', error);
+		eventsError.value = 'The community and its events could not be loaded. Please try again later.';
+		loadingData.value = false;
+		isLoadingEvents.value = false;
 	}
 };
 
@@ -142,30 +161,12 @@ const fetchUserCommunitiesEvents = async (
 ): Promise<Event[] | undefined> => {
 	try {
 		const communityEventResponse = await userStore.fetchCommunitiesEvents(token, communityId);
-		const data = await communityEventResponse;
-		data.map((item) => {
-			if (Array.isArray(item.bench_contact)) {
-				return {
-					...item,
-					bench_contact: item.bench_contact.map((contact) => {
-						if (typeof contact === 'object' && contact !== null) {
-							return {
-								...contact,
-								id: contact.id ? contact.id.replace(/\./g, ' ').split(':')[1] || '' : '',
-								name: contact.name ? contact.name.replace(/\./g, ' ') : '',
-							};
-						}
-						return contact;
-					}),
-				};
-			}
-			return item;
-		});
-
-		isLoadingEvents.value = false;
-		return data;
+		return communityEventResponse;
 	} catch (error) {
 		console.error('Error fetching communities events data:', error);
+		eventsError.value = 'Events could not be loaded. Please try again later.';
+	} finally {
+		isLoadingEvents.value = false;
 	}
 };
 

@@ -22,7 +22,7 @@ import { computed } from 'vue';
 
 const props = defineProps<{
 	items: Array<{ id?: string | number; index: string | number; icon: string; label: string }>;
-	selected: string;
+	selected: string | number;
 }>();
 
 const selectTab = computed(() => props.selected);

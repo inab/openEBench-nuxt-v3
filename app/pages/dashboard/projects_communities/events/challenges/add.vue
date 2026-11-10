@@ -74,19 +74,19 @@ const challengePrivileges = computed(() => {
 const routeArray = ref([
 	{ label: 'Dashboard', isActualRoute: false, route: '/dashboard' },
 	{
-		label: 'Entries',
+		label: 'Projects & Communities',
 		isActualRoute: false,
 		route: '/dashboard/projects_communities',
 	},
 	{
-		label: `Communitiy ${communityId}`,
+		label: `Community ${communityId}`,
 		isActualRoute: false,
-		route: `/dashboard/projects_communities/${communityId}`,
+		route: `/dashboard/projects_communities/${communityId}?events=true`,
 	},
 	{
-		label: `events ${eventId}`,
+		label: `Event ${eventId}`,
 		isActualRoute: false,
-		route: `/dashboard/projects_communities/${communityId}/events/${eventId}`,
+		route: `/dashboard/projects_communities/${communityId}/events/${eventId}?challenges=true`,
 	},
 	{
 		label: 'New Challenge',

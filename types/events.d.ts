@@ -13,7 +13,7 @@ export interface EventColumnsDashboard {
 }
 
 export interface Event {
-	_id: number;
+	_id: string | number;
 	name?: string;
 	url?: string;
 	community_id: string;

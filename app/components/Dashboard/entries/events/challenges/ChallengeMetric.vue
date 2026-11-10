@@ -1,7 +1,14 @@
 <template>
 	<div class="challenge-metric">
-		<UAccordion color="primary" variant="soft" size="sm" :items="accordionItems">
-			<template #header="{ item }">
+		<UAccordion
+			:items="accordionItems"
+			:ui="{
+				item: 'border border-gray-300 rounded-md',
+				trigger: 'px-4 py-3 hover:bg-gray-50',
+				content: 'p-3',
+			}"
+		>
+			<template #default="{ item }">
 				<div class="flex flex-col">
 					<span class="font-bold">Metric: {{ item.metrics_id }}</span>
 					<span class="text-sm">Tool: {{ item.tool_id }}</span>

@@ -284,7 +284,14 @@
 						</div>
 						<div v-else-if="selectedTab == '1'">
 							<div>
+								<UAlert
+									v-if="challengesError"
+									color="error"
+									variant="soft"
+									:description="challengesError"
+								/>
 								<EventChallengesList
+									v-else
 									:challenges="challenges"
 									:is-loading-challenges="isLoadinChallenges"
 									:commmunity-privileges="eventPrivileges"
@@ -347,6 +354,7 @@ const props = defineProps<{
 	eventPrivileges: CommunityPrivilegeActions;
 	challenges: Array<Challenge>;
 	isLoadinChallenges: boolean;
+	challengesError?: string;
 	tabIndex: string;
 	eventContacts: Array<{ orcid: string; role: string }>;
 }>();
@@ -671,7 +679,7 @@ async function updateBenchmarkingEvent() {
 			errors.value = [];
 			const msg = "We've saved your event changes.";
 			await showOkMessage(msg).then(() => {
-				router.push('/dashboard/projects_communities/${state.value.community_id}?events=true');
+				router.push(`/dashboard/projects_communities/${state.value.community_id}?events=true`);
 			});
 		} else {
 			const responseData = JSON.parse(data.body);
@@ -713,7 +721,7 @@ const checkEmptyReferences = computed(() => {
 });
 
 function goBack() {
-	router.push(`/dashboard/projects_communities/${state.value.community_id}`);
+	router.push(`/dashboard/projects_communities/${state.value.community_id}?events=true`);
 }
 
 function deleteEmptyElements(array: string[]): string[] {

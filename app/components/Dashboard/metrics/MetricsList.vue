@@ -25,6 +25,12 @@
 			}"
 			@update:sort="handleUpdateSort"
 		>
+			<template #loading>
+				<TableLoading label="metrics" />
+			</template>
+			<template #empty>
+				<div class="py-6 text-center text-sm text-gray-500">No metrics found.</div>
+			</template>
 			<template #view-cell="{ row }">
 				<div class="action-btn-group">
 					<button
@@ -80,6 +86,7 @@
 import type { Metric } from '~~/types/challenge_metric';
 import { ref, computed } from 'vue';
 import MetricModal from '@/components/Dashboard/metrics/MetricModal.vue';
+import TableLoading from '@/components/Dashboard/entries/TableLoading.vue';
 
 const props = defineProps<{
 	metricRows: Metric[];

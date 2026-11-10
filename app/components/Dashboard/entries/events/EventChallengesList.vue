@@ -9,7 +9,9 @@
 				Create New Challenge
 			</NuxtLink>
 		</div>
+		<TableLoading v-if="isLoadingChallenges" label="challenges" />
 		<UTable
+			v-else
 			:columns="columns"
 			:loading="isLoadingChallenges"
 			:data="filteredRows"
@@ -19,17 +21,20 @@
 				td: 'px-3 py-3 text-sm',
 			}"
 		>
+			<template #empty>
+				<div class="py-6 text-center text-sm text-gray-500">
+					No challenges found for this event.
+				</div>
+			</template>
 			<template #dates-cell="{ row }">
 				<div>
 					<div class="w-100">
 						<div class="w-100">
-							Benchmark start: {{ formatClientDate(row.original.dates?.benchmark_start) }}
+							Challenge start:
+							{{ formatClientDate(row.original.dates?.challenge_start) }}
 						</div>
-						<div
-							v-if="row.original.dates?.benchmark_stop && row.original.dates?.benchmark_stop != ''"
-							class="w-100"
-						>
-							Benchmark end: {{ formatClientDate(row.original.dates?.benchmark_stop) }}
+						<div v-if="row.original.dates?.challenge_stop" class="w-100">
+							Challenge end: {{ formatClientDate(row.original.dates?.challenge_stop) }}
 						</div>
 					</div>
 				</div>
@@ -84,7 +89,7 @@
 				</button>
 			</template>
 		</UTable>
-		<div class="flex flex-wrap justify-between items-center pt-2">
+		<div v-if="!isLoadingChallenges" class="flex flex-wrap justify-between items-center pt-2">
 			<div>
 				<span class="text-sm leading-5">
 					Showing
@@ -110,6 +115,7 @@
 import { computed, ref } from 'vue';
 import type { CommunityPrivilegeActions } from '~~/types/communities';
 import type { Challenge } from '~~/types/challenge';
+import TableLoading from '../TableLoading.vue';
 
 const lang = import.meta.client ? window.navigator.language : 'en';
 
@@ -137,10 +143,10 @@ const columns = [
 const page = ref<number>(1);
 const pageCount = ref<number>(10);
 const search = ref<string>('');
-const pageFrom = computed(() => (Number(page.value) - 1) * Number(pageCount.value) + 1);
-const pageTo = computed(() =>
-	Math.min(Number(page.value) * Number(pageCount.value), Number(totalPages.value))
+const pageFrom = computed(() =>
+	_total.value ? (Number(page.value) - 1) * Number(pageCount.value) + 1 : 0
 );
+const pageTo = computed(() => Math.min(Number(page.value) * Number(pageCount.value), _total.value));
 
 const filteredData = computed(() => {
 	if (!props.challenges) return [];
@@ -161,12 +167,9 @@ const filteredRows = computed(() =>
 	)
 );
 
-const totalPages = computed(() => {
-	return Math.ceil(Number(_total.value) / Number(pageCount.value));
-});
-
 function formatClientDate(date?: string) {
 	const formattedDate = new Date(date ?? NaN);
+	if (Number.isNaN(formattedDate.getTime())) return 'Not available';
 	return formattedDate.toLocaleDateString(lang, {
 		day: '2-digit',
 		month: '2-digit',
