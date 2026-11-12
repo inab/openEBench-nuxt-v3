@@ -56,7 +56,6 @@ describe('Dashboard Add entry', () => {
 
 	it('should initialize routeArray correctly', () => {
 		const expectedRoutes = [
-			{ label: '', isActualRoute: false },
 			{ label: 'Dashboard', isActualRoute: false, route: '/dashboard' },
 			{
 				label: 'Projects & communities',

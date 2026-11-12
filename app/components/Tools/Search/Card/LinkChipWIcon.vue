@@ -18,7 +18,7 @@
 		:class="{ 'link-chip--small': !big }"
 		@click="openLink"
 	>
-		<UIcon :name="iconName" class="size-3" />
+		<UIcon :name="icon" class="size-3" />
 	</button>
 </template>
 

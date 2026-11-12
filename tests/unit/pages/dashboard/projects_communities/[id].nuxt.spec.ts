@@ -81,7 +81,6 @@ describe('Dashboard Edit entry', () => {
 		wrapper.vm.routeName = 'Edit';
 
 		const expectedRoutes = [
-			{ label: '', isActualRoute: false },
 			{ label: 'Dashboard', isActualRoute: false, route: '/dashboard' },
 			{
 				label: 'Projects & Communities',

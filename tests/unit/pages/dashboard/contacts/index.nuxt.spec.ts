@@ -56,7 +56,6 @@ describe('Dashboard Contacts', () => {
 
 	it('should initialize routeArray correctly', () => {
 		expect(wrapper.vm.routeArray).toEqual([
-			{ label: '', isActualRoute: false },
 			{ label: 'Dashboard', isActualRoute: false, route: '/dashboard' },
 			{
 				label: 'Contacts',

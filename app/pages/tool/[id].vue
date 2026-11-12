@@ -5,10 +5,10 @@
 		<ToolBrief
 			v-if="hasTool"
 			v-show="showToolBrief"
-			:name="tool.label || tool.name"
-			:type="tool.type"
+			:name="tool.label || tool.name || ''"
+			:type="tool.type || []"
 			:version="tool.version || []"
-			:webpage="tool.webpage || []"
+			:webpage="tool.webpage || ''"
 			:sources-labels="tool.sourcesLabels || {}"
 		/>
 
@@ -28,11 +28,11 @@
 					<div v-else-if="hasTool">
 						<div ref="entryIntroRef" class="mb-4">
 							<EntryIntro
-								:name="tool.label || tool.name"
+								:name="tool.label || tool.name || ''"
 								:description="tool.description || ''"
-								:type="tool.type"
+								:type="tool.type || []"
 								:version="tool.version || []"
-								:webpage="tool.webpage || []"
+								:webpage="tool.webpage || ''"
 								:sources-labels="tool.sourcesLabels || {}"
 							/>
 						</div>
@@ -99,10 +99,7 @@ const routeArray = computed(() => [
 		isActualRoute: false,
 	},
 	{
-		label:
-			(Array.isArray(tool.value?.label) ? tool.value.label[0] : tool.value?.label) ||
-			tool.value?.name ||
-			'',
+		label: tool.value.label || tool.value.name || '',
 		isActualRoute: true,
 	},
 ]);
@@ -188,7 +185,7 @@ function setupEntryIntroObserver() {
 
 	entryIntroObserver = new IntersectionObserver(
 		([entry]) => {
-			showToolBrief.value = !entry.isIntersecting;
+			if (entry) showToolBrief.value = !entry.isIntersecting;
 		},
 		{
 			root: null,

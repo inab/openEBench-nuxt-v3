@@ -31,7 +31,7 @@ npm run dev
 | `npm run format`    | Prettier                                   |
 | `npm run typecheck` | `nuxt prepare` + `vue-tsc`                 |
 
-The current baseline has typecheck errors in the tool entry pages/components, formatting errors in `app/static/dictionaries/EDAM.js`, and three failing dashboard breadcrumb tests. Avoid introducing further failures: avoid `any` (`@typescript-eslint/no-explicit-any` is an error), and when you change a component prop, update every call site.
+Run `npm run typecheck`, `npm run lint`, and `npm run test -- --run` before submitting changes. Avoid `any` (`@typescript-eslint/no-explicit-any` is an error), and when you change a component prop, update every call site.
 
 ## Authentication
 

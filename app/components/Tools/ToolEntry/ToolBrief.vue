@@ -8,14 +8,7 @@
 					</div>
 
 					<div class="tool-brief__links">
-						<LinkChipWIcon
-							v-if="webpage?.length && webpage[0]?.term"
-							:link="webpage[0].term"
-							text=""
-							icon="mdi-web"
-							big
-							minimal
-						/>
+						<LinkChipWIcon v-if="webpage" :link="webpage" text="" icon="i-mdi-web" big minimal />
 
 						<LinkChipWImage
 							v-for="[key, value] in Object.entries(sourcesLabels || {})"
@@ -51,7 +44,7 @@ const props = defineProps<{
 	type: string | string[];
 	version: string[];
 	sourcesLabels: Record<string, string>;
-	webpage: Array<{ term?: string }>;
+	webpage: string;
 }>();
 
 const normalizedTypes = computed(() => {

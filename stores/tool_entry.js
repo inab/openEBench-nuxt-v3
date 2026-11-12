@@ -1,6 +1,18 @@
 import { defineStore } from 'pinia';
 import { pickDescription } from '@/utils/toolDescription';
 
+/**
+ * @typedef {object} ToolEntry
+ * @property {string} name
+ * @property {string} label
+ * @property {string} description
+ * @property {string[]} type
+ * @property {string[]} version
+ * @property {string} webpage
+ * @property {Record<string, string>} sourcesLabels
+ * @property {import('@/utils/fairsoft').FairSoft | null} [fairsoft]
+ */
+
 //
 function availabilityItems(payload) {
 	const items =
@@ -52,6 +64,7 @@ function normalizeToolEntry(tool) {
 
 export const useToolEntryStore = defineStore('tool_entry', {
 	state: () => ({
+		/** @type {Partial<ToolEntry>} */
 		tool: {},
 		loading: true,
 		edamDialog: false,

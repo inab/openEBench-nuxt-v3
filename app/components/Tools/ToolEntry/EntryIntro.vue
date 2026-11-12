@@ -1,5 +1,5 @@
 <template>
-	<UCard variant="outline py-2">
+	<UCard variant="outline" class="py-2">
 		<div class="entry-intro">
 			<div class="entry-intro-header">
 				<span class="entry-intro-name">{{ name }}</span>
@@ -33,7 +33,8 @@
 			</div>
 
 			<!-- Description -->
-			<p class="entry-intro__description" v-html="renderedDescription"></p>
+			<!-- eslint-disable-next-line vue/no-v-html -- content sanitized with DOMPurify -->
+			<div class="entry-intro__description" v-html="renderedDescription"></div>
 
 			<!-- Links -->
 			<div>
@@ -63,6 +64,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { marked } from 'marked';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import ChipType from '@/components/Tools/Search/Card/ChipType.vue';
 import LinkChipWImage from '@/components/Tools/Search/Card/LinkChipWImage.vue';
 import LinkChipWIcon from '@/components/Tools/Search/Card/LinkChipWIcon.vue';
@@ -117,7 +119,9 @@ const hiddenVersionCount = computed(() =>
 
 const isVersionsCollapsible = computed(() => cleanVersions.value.length > maxVisibleVersions);
 
-const renderedDescription = computed(() => (props.description ? marked(props.description) : ''));
+const renderedDescription = computed(() =>
+	sanitizeHtml(marked.parse(props.description, { async: false }))
+);
 </script>
 
 <style scoped>
