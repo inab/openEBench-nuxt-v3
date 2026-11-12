@@ -158,7 +158,7 @@
 									class="text-primaryOeb-500 border-1 border-primaryOeb-800 hover:bg-primaryOeb-50 font-medium rounded-md text-base px-3 py-2 me-2"
 								>
 									<a
-										:href="runtimeConfig.public.VRE_URI"
+										:href="vreUri"
 										target="_blank"
 										class="text-primaryOeb-500"
 										style="text-decoration: none"
@@ -301,6 +301,7 @@ function goToObservatory(index: number) {
 
 const { data, signIn, signOut } = useAuth();
 const runtimeConfig = useRuntimeConfig();
+const vreUri = computed(() => runtimeConfig.public.VRE_URI);
 const toggleMenu = ref(false);
 const isMobile = ref(false);
 const route = useRoute();

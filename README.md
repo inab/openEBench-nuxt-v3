@@ -4,7 +4,7 @@ OpenEBench web frontend, built with [Nuxt 4](https://nuxt.com) (Vue 3, Pinia, Nu
 
 ## Requirements
 
-- Node.js `>=24.22.1 <25` and npm `>=12.2.1 <13` (see `engines` in [package.json](package.json))
+- Node.js `>=26.13.1 <27` and npm `>=12.2.2 <13` (see `engines` in [package.json](package.json)). The Node version is also recorded in [.nvmrc](.nvmrc); `nvm use` selects it if installed. Node 26 ships with npm 11, so install npm 12 separately.
 
 ## Getting started
 
@@ -31,7 +31,7 @@ npm run dev
 | `npm run format`    | Prettier                                   |
 | `npm run typecheck` | `nuxt prepare` + `vue-tsc`                 |
 
-`npm run typecheck`, `npm run lint` (0 errors) and the unit tests all pass. Keep it that way: avoid `any` (`@typescript-eslint/no-explicit-any` is an error), and when you change a component prop, update every call site.
+The current baseline has typecheck errors in the tool entry pages/components, formatting errors in `app/static/dictionaries/EDAM.js`, and three failing dashboard breadcrumb tests. Avoid introducing further failures: avoid `any` (`@typescript-eslint/no-explicit-any` is an error), and when you change a component prop, update every call site.
 
 ## Authentication
 
@@ -195,21 +195,35 @@ NPM_RUN="test -- --run" docker compose -f docker-compose.devci.yml run npm_run
 
 ## Known vulnerabilities
 
-Run `npm audit` with the Node.js and npm versions specified in [package.json](package.json) to check the current lockfile. Last checked 2026-10-26, it reports **6 high-severity package findings**, all propagated from one underlying transitive advisory:
+Run `npm audit` with the Node.js and npm versions specified in [package.json](package.json) to check the current lockfile. On 2026-11-12, it reports **20 affected packages**: 5 low and 15 moderate, with no high or critical findings. `npm audit --omit=dev` reports 11 affected packages: 5 low and 6 moderate. These counts include packages affected through dependencies, not just distinct advisories; they describe the dependency graph, not necessarily what is present or exploitable in the final image.
 
-| Vulnerable package | Advisory                                                                                                          | Dependency path                                         |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `node-forge` 1.4.0 | [GHSA-86w9-cpqp-85rv](https://github.com/advisories/GHSA-86w9-cpqp-85rv) (RSA PKCS#1 v1.5 signature verification) | `nuxt` / `@sidebase/nuxt-auth` > `nitropack` > `listhen` > `node-forge` |
+| Vulnerable package | Advisory | Dependency paths |
+| ------------------ | -------- | ---------------- |
+| `deepmerge` 4.3.1 | [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) | `nitropack` > `@rollup/plugin-node-resolve` > `deepmerge` |
+| `glob` 10.5.0, 13.0.7 | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) | `nitropack` > `@vercel/nft` > `glob`; test tooling |
+| `minimatch` 9.0.9, 10.2.6 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) | `glob`, `eslint`, `archiver` and other tooling |
 
-The six count is npm's affected-package entries (`nuxt`, `@nuxt/nitro-server`, `@sidebase/nuxt-auth`, `nitropack`, `listhen` and `node-forge`), not six separate advisories. `npm audit fix` updates compatible dependencies and clears the previously reported low-severity `serialize-javascript` finding, but cannot fix this high-severity issue: `listhen` already accepts `node-forge` `^1.4.0`, and 1.4.0 is currently the latest published version while still in the advisory's affected range.
+The affected versions are required by upstream dependencies: patched major versions of `glob` and `minimatch` are outside their current dependency ranges, and no fixed `deepmerge` release was available when checked. Recheck after upstream dependencies adopt patched releases.
 
-Do **not** use `npm audit fix --force`: npm proposes downgrading `@sidebase/nuxt-auth` to 0.3.2 (and Nuxt to 4.1.3), which are breaking, older releases and do not constitute a safe dependency update. Re-run `npm audit` after an upstream `node-forge` release outside the affected range or an upstream dependency change.
+Do **not** use `npm audit fix --force`: npm proposes breaking downgrades of `@sidebase/nuxt-auth` and `eslint`.
+
+### Production image
+
+The production image uses Alpine and Node.js; npm and npx are used during the build but are not included in the running image. The Dockerfile upgrades Alpine packages at build time. Rebuild with `docker build --pull --no-cache -f Dockerfile.production .` to pick up current base-image and package updates.
+
+On 2026-11-12, a Trivy 0.76.2 scan of a locally built production image reported no vulnerabilities in the Alpine packages or the Node.js package set it detected. This is a point-in-time scan, not a guarantee that the image is vulnerability-free. Trivy did not discover a lockfile for the bundled application dependencies, so continue to run `npm audit` separately and scan each rebuilt image, for example with `trivy image <image>`.
+
+### Development image and base-image warnings
+
+The development image also uses Alpine, upgrades its OS packages at build time and retains npm for development. On 2026-11-12, Trivy 0.76.2 reported no Alpine OS findings and seven moderate findings in the detected Node.js packages: `glob` and `minimatch` in npm and the app's dependencies. These do not replace the lockfile audit above.
+
+Docker editor warnings on `FROM` refer to the unmodified upstream base image, not the finished image after the Dockerfile upgrades its packages and npm. Different scanners can also report different counts or severities. Scan the actual rebuilt image as well as running `npm audit`; do not assume either scan covers everything. To refresh the development base and OS packages, use `docker compose -f docker-compose.devci.yml build --pull --no-cache`.
 
 ## Outdated dependencies
 
-`npm outdated` (checked 2026-10-22) lists only these packages after updating the rest:
+`npm outdated` (checked 2026-11-12) lists:
 
 | Package                  | Current       | Latest | Decision                                                                                                                                                                               |
 | ------------------------ | ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `typescript`             | 6.0.3         | 7.0.2  | **Stay on 6.x.** `@typescript-eslint/*` (pulled in by `@nuxt/eslint`) declares the peer range `>=4.8.4 <6.1.0`, so 7 is not supported yet. Revisit when typescript-eslint supports it. |
-| `vue-observe-visibility` | 2.0.0-alpha.1 | 1.0.0  | **Keep.** npm reports 1.0.0 as "latest" only because 2.0.0-alpha.1 is a prerelease; this is not a real update.                                                                         |
+| `@vue/test-utils`        | 2.4.11        | 2.5.1  | **Stay on 2.4.11.** Both versions depend on affected `glob` and `minimatch` versions; upgrading currently adds an affected package to the audit. Revisit after its dependencies are fixed. |
+| `typescript`             | 6.0.3         | 7.0.2  | **Stay on 6.x.** `@typescript-eslint/*` declares the peer range `>=4.8.4 <6.1.0`; TypeScript 7 also changes the compiler API used by Vue tooling. Revisit when these tools support it. |

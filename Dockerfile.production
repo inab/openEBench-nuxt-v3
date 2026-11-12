@@ -1,9 +1,9 @@
 # Build stage
-FROM node:24.22.1-alpine AS build
+FROM node:26.13.1-alpine AS build
 WORKDIR /app
 
 COPY package*.json .npmrc ./
-RUN npm install --global npm@12.2.1
+RUN apk upgrade --no-cache && npm install --global npm@12.2.2
 RUN npm ci
 
 COPY . .
@@ -14,8 +14,9 @@ RUN grep -rlE "next-auth/(core|jwt)'" .output/server/chunks | xargs -r sed -i -E
 # Runtime stage
 # Runtime configuration is not baked in: the browser and server read /app/config/config.json at start-up;
 # mount your own file over it (see README). NUXT_AUTH_SECRET must also be provided at runtime.
-FROM node:24.22.1-alpine
+FROM node:26.13.1-alpine
 WORKDIR /app
+RUN apk upgrade --no-cache && npm install --global npm@12.2.2
 ENV NITRO_PORT=3000 \
     NITRO_HOST=0.0.0.0
 COPY --from=build /app/.output /app/.output
@@ -27,7 +28,8 @@ RUN NA_VERSION=$(node -p "require('/tmp/next-auth-package.json').version") \
     && npm install --omit=dev --no-audit --no-fund next-auth@$NA_VERSION \
     && rm -rf /app/.output/server/node_modules/next-auth \
     && cp -r /tmp/na/node_modules/* /app/.output/server/node_modules/ \
-    && rm -rf /tmp/na /tmp/next-auth-package.json
+    && rm -rf /tmp/na /tmp/next-auth-package.json /usr/local/lib/node_modules/npm \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx
 
 EXPOSE 3000
 
