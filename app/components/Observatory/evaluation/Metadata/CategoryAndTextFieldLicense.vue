@@ -1,5 +1,5 @@
 <template>
-	<div class="row me-2 mt-3">
+	<div class="row ms-1 me-2 mt-3">
 		<div class="col-md-5">
 			<label class="block text-xs mb-1">License</label>
 			<USelectMenu

@@ -54,7 +54,7 @@
 				<UAccordion
 					:items="items"
 					:ui="{
-						item: 'border-y border-gray-200',
+						item: 'border-t border-gray-200',
 						trigger: 'text-gray-600 hover:text-gray-800',
 						leadingIcon: 'text-gray-400',
 						trailingIcon: 'ms-1 text-gray-400',
@@ -62,7 +62,6 @@
 				>
 					<template #content>
 						<div class="mx-2.5">
-							<USeparator />
 							<ul class="list-disc pl-5 space-y-2 text-xs mt-2 text-slate-800">
 								<li>
 									<strong>FAIR Dimensions:</strong> The page is structured around the four FAIR
@@ -90,14 +89,13 @@
 									to analyze a specific software or get improvement suggestions.
 								</li>
 							</ul>
-							<USeparator />
 						</div>
 					</template>
 				</UAccordion>
 			</div>
 
 			<!-- Tabs -->
-			<div class="px-5 mt-4">
+			<div class="px-5 mt-5">
 				<div class="d-flex gap-2 mb-4 flex justify-center space-x-5">
 					<UButton
 						v-for="tab in tabs"

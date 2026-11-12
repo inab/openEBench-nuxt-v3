@@ -56,4 +56,43 @@ describe('metadata evaluation transition', () => {
 		expect(stepper.completeStep).not.toHaveBeenCalled();
 		expect(wrapper.text()).toContain('Continue');
 	});
+
+	it('scrolls to the newly opened panel, but not when closing it', async () => {
+		vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+			callback(0);
+			return 1;
+		});
+		const wrapper = mount(MetadataEdit, {
+			global: {
+				plugins: [
+					createTestingPinia({
+						createSpy: vi.fn,
+						initialState: { metadata: { toolMetadata: { repository: [] } } },
+					}),
+				],
+				stubs: {
+					UAccordion: {
+						name: 'UAccordion',
+						props: ['modelValue', 'items'],
+						template:
+							'<div><div v-for="(_, i) in items" :key="i" class="metadata-panel" :data-state="modelValue === String(i) ? \'open\' : \'closed\'"></div></div>',
+					},
+					UButton: true,
+					UAlert: true,
+				},
+			},
+		});
+		const scroll = vi.fn();
+		const panel = wrapper.findAll('.metadata-panel')[6]!.element as HTMLElement;
+		panel.scrollIntoView = scroll;
+		wrapper.findComponent({ name: 'UAccordion' }).vm.$emit('update:modelValue', '6');
+		await flushPromises();
+		expect(scroll).toHaveBeenCalledOnce();
+		expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+		wrapper.findComponent({ name: 'UAccordion' }).vm.$emit('update:modelValue', undefined);
+		await flushPromises();
+		expect(scroll).toHaveBeenCalledOnce();
+		wrapper.unmount();
+		vi.unstubAllGlobals();
+	});
 });

@@ -18,11 +18,17 @@
 					<!-- Expad -->
 					<div class="row">
 						<!--  -->
-						<UAccordion :items="ExpandITEM" :ui="{ trigger: 'gap-3 font-normal' }">
+						<UAccordion
+							:items="ExpandITEM"
+							:ui="{
+								trigger: 'gap-3 font-normal items-start',
+								trailingIcon: 'mt-1 text-primaryOeb-500',
+							}"
+						>
 							<template #default>
 								<!-- eslint-disable vue/no-v-html -- content sanitized with DOMPurify -->
 								<span
-									class="text-left text-xs text-gray-700"
+									class="text-left text-xs text-gray-600"
 									v-html="sanitizeHtml(getFromBoxStatic('description'))"
 								>
 								</span>
@@ -191,14 +197,14 @@ const boxStatic = ref({
 		title: 'Make Pull Request in GitHub Repository',
 		icon: 'mdi-source-pull',
 		description:
-			'<span class="text-sm font-medium leading-6 text-black">Make a pull request to add the citation file in the repository of the software.</span><br> A new branch will be created from the target branch and the citation file (in CFF format) will be added to it. This new branch will be called "evaluator-1". If this branch already exists, the new branch will be called "evaluator-2", "evaluator-3", and so on. A pull request will be made to merge the new branch with the target branch.',
+			'<span class="text-sm font-medium leading-6 text-gray-700">Make a pull request to add the citation file in the repository of the software.</span><br> A new branch will be created from the target branch and the citation file (in CFF format) will be added to it. This new branch will be called "evaluator-1". If this branch already exists, the new branch will be called "evaluator-2", "evaluator-3", and so on. A pull request will be made to merge the new branch with the target branch.',
 		iconText: 'Make Request',
 	},
 	metadata: {
 		title: 'Make Pull Request in GitHub Repository',
 		icon: 'mdi-source-pull',
 		description:
-			'<span class="text-sm font-medium leading-6 text-black">Make a pull request to add the metadata in the repository of the software.</span><br>A new branch will be created from the target branch and the metadata file (in JSON-LD format) will be added to it. This new branch will be called "evaluator-1". If this branch already exists, the new branch will be called "evaluator-2", "evaluator-3", and so on. A pull request will be made to merge the new branch with the target branch.',
+			'<span class="text-sm font-medium leading-6 text-gray-700">Make a pull request to add the metadata in the repository of the software.</span><br>A new branch will be created from the target branch and the metadata file (in JSON-LD format) will be added to it. This new branch will be called "evaluator-1". If this branch already exists, the new branch will be called "evaluator-2", "evaluator-3", and so on. A pull request will be made to merge the new branch with the target branch.',
 		iconText: 'Make Request',
 	},
 });

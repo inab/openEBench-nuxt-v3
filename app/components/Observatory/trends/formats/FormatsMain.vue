@@ -99,6 +99,7 @@
 			icon="i-lucide-triangle-alert"
 			description="Most upstream sources we aggregate do not provide formats fields. Missing values reflect source limitations, not developer practices or lack of standard data formats."
 			class="mt-4"
+			:ui="{ root: 'bg-orange-50 text-orange-900 ring-1 ring-orange-200', icon: 'text-orange-700' }"
 		/>
 	</div>
 </template>

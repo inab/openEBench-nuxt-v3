@@ -1,5 +1,5 @@
 <template>
-	<div ref="plotElement"></div>
+	<div ref="plotElement" :style="{ height: `${props.height ?? 250}px` }"></div>
 </template>
 
 <script setup lang="ts">
@@ -45,7 +45,7 @@ const config = {
 watch(
 	() => props.height,
 	(newHeight) => {
-		layout.height = newHeight ?? 280;
+		layout.height = newHeight ?? 250;
 		plotChart();
 	}
 );

@@ -1,6 +1,7 @@
 <template>
-	<div class="container px-2 px-md-5 my-5">
+	<div ref="editor" class="container px-2 px-md-5 my-5">
 		<UAccordion
+			v-model="expandedPanel"
 			:items="items"
 			class="metadata-accordion"
 			:ui="{
@@ -8,8 +9,9 @@
 				item: 'metadata-panel w-full',
 				trigger:
 					'group flex w-full items-center gap-1.5 bg-transparent p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-primaryOeb-500',
-				content: 'pt-1.5 pb-3 text-sm text-gray-500',
+				content: 'pt-1.5 pb-3 text-sm text-gray-500 data-[state=closed]:animate-none',
 			}"
+			@update:model-value="scrollToPanel"
 		>
 			<template #default="{ item }">
 				<span class="min-w-0 flex-1 truncate ms-3">{{ item.label }}</span>
@@ -103,7 +105,7 @@
 						</div>
 					</div>
 
-					<div class="mt-4 row mx-0 align-items-start">
+					<div class="mt-4 row mx-0 align-items-center">
 						<!-- Webpage -->
 						<MetaFieldURLField
 							title="Webpage"
@@ -115,11 +117,7 @@
 							:increasable="true"
 						/>
 						<!-- Alert -->
-						<div
-							v-if="toolMetadata.webpage.length > 1"
-							class="offset-1 col-3"
-							style="padding-top: 16px"
-						>
+						<div v-if="toolMetadata.webpage.length > 1" class="col-4">
 							<UAlert
 								:ui="{
 									root: 'bg-[#DBEAFE] text-gray-900 ring-1 ring-blue-200',
@@ -341,12 +339,11 @@
 								</UCheckbox>
 								<UIcon
 									v-if="toolMetadata.repository.length > 0"
-									name="i-heroicons-information-circle"
-									class="bg-black ms-4 mt-3"
-									size="xs"
+									name="i-heroicons-information-circle-20-solid"
+									class="size-4 text-primaryOeb-500 ms-4 align-middle"
 								/>
 								<span v-if="toolMetadata.repository.length > 0" class="ms-1">
-									Please, check this box if any fo the previos links corresponds to a repository
+									Please check this box if any of the previous links corresponds to a repository
 									that uses version control.
 								</span>
 							</div>
@@ -445,7 +442,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, nextTick, onMounted, watch } from 'vue';
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
 import { useResultStore } from '~~/stores/observatory/evaluation/results';
 import { useStepperStore } from '~~/stores/observatory/evaluation/index';
@@ -470,6 +467,27 @@ import PanelHeader from './PanelHeader.vue';
 const metadataStore = useMetadataStore();
 const resultsStore = useResultStore();
 const stepperStore = useStepperStore();
+
+const editor = ref<HTMLElement | null>(null);
+const expandedPanel = ref<string | undefined>();
+let panelChange = 0;
+
+const scrollToPanel = async (value: string | undefined) => {
+	const change = ++panelChange;
+	if (!value) return;
+
+	await nextTick();
+	// Allow the accordion to remove the previously open panel before scrolling.
+	await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	if (change !== panelChange) return;
+
+	const openPanel = editor.value?.querySelector<HTMLElement>('.metadata-panel[data-state="open"]');
+	openPanel?.scrollIntoView({
+		behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+		block: 'start',
+	});
+};
 
 const items = [
 	{ label: '0. Identity' },
@@ -622,11 +640,20 @@ const nameTextClass = () => {
 	border: 1px solid #d1d5db;
 	border-radius: 0.5rem;
 	margin-bottom: 0.5rem;
+	scroll-margin-top: 85px;
 	transition:
 		margin 180ms ease,
 		border-color 180ms ease,
 		box-shadow 180ms ease,
 		border-radius 180ms ease;
+}
+
+.metadata-accordion :deep(button [class*='plus-circle-20-solid']) {
+	color: var(--color-primary-500);
+}
+
+.metadata-accordion :deep(button:hover [class*='x-circle-20-solid']) {
+	color: var(--color-red-600);
 }
 
 .metadata-accordion :deep(.metadata-panel[data-state='open']) {

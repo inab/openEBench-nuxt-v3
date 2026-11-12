@@ -73,6 +73,7 @@
 			icon="i-lucide-triangle-alert"
 			description="Most upstream sources we aggregate do not provide dependency fields. Missing values reflect source limitations, not developer practices or lack of dependencies."
 			class="mt-4"
+			:ui="{ root: 'bg-orange-50 text-orange-900 ring-1 ring-orange-200', icon: 'text-orange-700' }"
 		/>
 	</div>
 </template>

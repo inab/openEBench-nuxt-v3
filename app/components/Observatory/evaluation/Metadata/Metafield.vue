@@ -9,7 +9,7 @@
 				</span>
 
 				<button v-if="increasable" class="btn btn-icon btn-light ms-2" @click="addEntry(valueType)">
-					<UIcon name="i-heroicons-x-circle-20-solid" class="mx-2 bg-gray-400" />
+					<UIcon name="i-heroicons-plus-circle-20-solid" class="mx-2 text-gray-500" />
 				</button>
 			</div>
 

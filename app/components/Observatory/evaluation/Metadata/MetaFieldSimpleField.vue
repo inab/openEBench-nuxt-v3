@@ -1,6 +1,6 @@
 <template>
 	<div :class="nCols">
-		<div class="d-flex mb-2">
+		<div class="d-flex flex-wrap align-items-center mb-2">
 			<HeaderAvatar :field="field" :field-name="title" :disabled-tooltip="true" />
 			<span id="title" class="text-body" style="color: #0b579f !important">
 				{{ title }}
@@ -15,11 +15,11 @@
 			>
 				<UIcon name="i-heroicons-plus-circle-20-solid" class="text-gray-500" />
 			</UButton>
+			<span v-if="value.length > 4" class="ms-2 text-xs text-gray-500">
+				{{ value.length }} entries. Scroll to see all.
+			</span>
 		</div>
 
-		<p v-if="value.length > 4" class="ms-3 text-xs text-gray-500">
-			{{ value.length }} entries. Scroll to see all.
-		</p>
 		<div
 			v-if="value.length"
 			class="entries-list"

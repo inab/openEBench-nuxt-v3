@@ -11,7 +11,9 @@
 			@blur="handleBlur"
 			@keypress.enter="addValueIfNotExists"
 		/>
-		<span class="block text-xs mt-2">Select/introduce the version this metadata applies to</span>
+		<span class="block text-center text-xs mt-2">
+			Select/introduce the version this metadata applies to
+		</span>
 		<span v-if="errorMessage" class="block text-red-500 text-xs mt-2">{{ errorMessage }}</span>
 	</div>
 </template>

@@ -38,7 +38,17 @@ const items = [
 </script>
 
 <style scoped>
+:deep(.export-card) {
+	align-items: center;
+	gap: 1.5rem;
+}
+
 :deep(.export-card [data-slot='wrapper']) {
 	min-width: 0;
+}
+
+:deep(.export-card [data-slot='description']) {
+	color: #6b7280;
+	opacity: 1;
 }
 </style>
