@@ -62,7 +62,7 @@
 				>
 					<template #content>
 						<div class="mx-2.5">
-							<UDivider />
+							<USeparator />
 							<ul class="list-disc pl-5 space-y-2 text-xs mt-2 text-slate-800">
 								<li>
 									<strong>FAIR Dimensions:</strong> The page is structured around the four FAIR
@@ -90,7 +90,7 @@
 									to analyze a specific software or get improvement suggestions.
 								</li>
 							</ul>
-							<UDivider />
+							<USeparator />
 						</div>
 					</template>
 				</UAccordion>
@@ -154,7 +154,7 @@
 						</div>
 
 						<!-- New info -->
-						<UDivider />
+						<USeparator />
 						<div class="mt-4 text-sm">
 							<ul class="list-disc row">
 								<div class="col-6">
@@ -234,7 +234,7 @@
 						</div>
 
 						<!-- New info -->
-						<UDivider />
+						<USeparator />
 						<div class="mt-4 text-sm">
 							<ul class="list-disc row">
 								<div class="col-6">
@@ -311,7 +311,7 @@
 						</div>
 
 						<!-- New info -->
-						<UDivider />
+						<USeparator />
 						<div class="mt-3 text-sm">
 							<ul class="list-disc row">
 								<div class="col-6">
@@ -399,7 +399,7 @@
 						</div>
 
 						<!-- New info -->
-						<UDivider />
+						<USeparator />
 						<div class="mt-3 text-sm">
 							<ul class="list-disc row">
 								<div class="col-6">
