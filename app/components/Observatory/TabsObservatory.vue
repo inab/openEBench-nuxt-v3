@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<UTabs :items="items" class="w-full" :default-index="defaultIndex">
+		<UTabs :items="items" class="w-full oeb-tabs" :default-index="defaultIndex">
 			<template #default="{ item, index }">
 				<div class="flex items-center gap-2 relative truncate w-full" @click="onTabClick(index)">
 					<!-- Render the icon -->

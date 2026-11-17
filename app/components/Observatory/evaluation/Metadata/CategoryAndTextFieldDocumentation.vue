@@ -113,12 +113,9 @@ const validateURL = (url: string): boolean => {
 };
 
 const onInputChange = () => {
-	if (validateURL(model.value)) {
-		urlErrorMessage.value = '';
-		changeValue();
-	} else {
-		urlErrorMessage.value = 'Please enter a valid URL';
-	}
+	urlErrorMessage.value =
+		!model.value || validateURL(model.value) ? '' : 'Please enter a valid URL';
+	changeValue();
 };
 
 const changeValue = () => {

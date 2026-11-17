@@ -17,7 +17,7 @@
 				placeholder=""
 				class="w-full peer"
 				:class="selectClasses"
-				@update:model-value="changeValue"
+				@update:model-value="changeValue()"
 			>
 			</USelectMenu>
 		</div>
@@ -42,7 +42,7 @@
 				placeholder=""
 				class="w-full peer"
 				:class="{ 'border-primaryOeb-500 ring-1 ring-primaryOeb-500': isFocusedSelect }"
-				@update:model-value="changeValue"
+				@update:model-value="changeValue()"
 			>
 			</USelectMenu>
 		</div>
@@ -92,7 +92,7 @@
 					placeholder=""
 					:ui="{ base: 'peer' }"
 					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-					@update:model-value="changeValue"
+					@update:model-value="changeValue()"
 				/>
 				<!-- Floating Label -->
 				<label
@@ -213,17 +213,12 @@ const validateURI = (uri: string): boolean => {
 };
 
 const onURIChange = () => {
-	if (!modelURI.value) {
-		uriErrorMessage.value = 'Please enter a valid URI';
-	} else if (validateURI(modelURI.value)) {
-		uriErrorMessage.value = '';
-		changeValue();
-	} else {
-		uriErrorMessage.value = 'Please enter a valid URI';
-	}
+	uriErrorMessage.value =
+		!modelURI.value || validateURI(modelURI.value) ? '' : 'Please enter a valid URI';
+	changeValue(false);
 };
 
-const changeValue = () => {
+const changeValue = (deriveURI = true) => {
 	console.log('changeValue');
 	let newValue;
 
@@ -237,7 +232,8 @@ const changeValue = () => {
 			},
 		};
 	} else if (selectVocabulary.value === 'EDAM') {
-		modelURI.value = edamReversed.value?.[props.typeLabel ?? '']?.[model.value] || '';
+		if (deriveURI)
+			modelURI.value = edamReversed.value?.[props.typeLabel ?? '']?.[model.value] || '';
 		newValue = {
 			id: props.id,
 			term: {

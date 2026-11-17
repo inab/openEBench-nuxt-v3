@@ -20,7 +20,7 @@
 					placeholder="URL"
 					:ui="{ base: 'peer' }"
 					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-primaryOeb-500 focus-within:border-primaryOeb-500 focus-within:text-primaryOeb-500"
-					@input="changeValue"
+					@update:model-value="changeValue"
 				/>
 				<UButton
 					color="neutral"
@@ -88,6 +88,7 @@ const findMatchingLicense = async (license: string) => {
 
 // Method to change the value and look up the URL associated with the licence
 const changeValueName = async () => {
+	changeValue();
 	if (SPDXLicenses.value.length === 0) {
 		// SPDXLicenses has not yet been uploaded → do not check if it includes the licence
 		return;

@@ -32,7 +32,11 @@
 				</div>
 
 				<div v-if="community" class="community-tabs md:flex">
-					<UTabs :key="tabsItems.map((tab) => tab.slot).join()" :items="tabsItems" class="w-full">
+					<UTabs
+						:key="tabsItems.map((tab) => tab.slot).join()"
+						:items="tabsItems"
+						class="w-full oeb-tabs"
+					>
 						<template #default="slotProps">
 							<div class="flex items-center gap-2 relative truncate">
 								<span class="">{{ slotProps.item.label }}</span>

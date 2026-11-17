@@ -7,7 +7,7 @@
 					placeholder=""
 					:ui="{ base: 'peer' }"
 					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-					@input="changeValue"
+					@update:model-value="changeValue"
 				/>
 				<!-- Floating Label -->
 				<label
@@ -24,7 +24,7 @@
 					placeholder=""
 					:ui="{ base: 'peer' }"
 					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-					@input="changeValue"
+					@update:model-value="changeValue"
 				/>
 				<!-- Floating Label -->
 				<label
@@ -44,7 +44,7 @@
 					placeholder=""
 					:ui="{ base: 'peer' }"
 					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-					@input="changeValue"
+					@update:model-value="changeValue"
 				/>
 				<!-- Floating Label -->
 				<label
@@ -61,7 +61,7 @@
 					placeholder=""
 					:ui="{ base: 'peer' }"
 					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-					@input="changeValue"
+					@update:model-value="changeValue"
 				/>
 				<!-- Floating Label -->
 				<label
@@ -78,7 +78,7 @@
 					placeholder=""
 					:ui="{ base: 'peer' }"
 					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-					@input="changeValue"
+					@update:model-value="changeValue"
 				/>
 				<!-- Floating Label -->
 				<label

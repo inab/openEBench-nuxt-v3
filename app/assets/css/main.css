@@ -68,3 +68,19 @@
 }
 
 @source inline("{hover:,focus:,ui-selected:,dark:}{bg,text,ring,border}-{gray,green,amber,red,blue,indigo,purple,pink}-{50,100,200,300,400,500,600,700,800,900}");
+
+.oeb-tabs > [data-slot='list'] > [data-slot='indicator'] {
+	background-color: var(--color-primary-500);
+}
+
+.oeb-tabs > [data-slot='list'] > [data-slot='trigger'][data-state='active'] {
+	color: white;
+}
+
+.oeb-tabs > [data-slot='list'] > [data-slot='trigger'][data-state='active']::before {
+	background-color: var(--color-primary-500);
+}
+
+.oeb-tabs > [data-slot='list'] > [data-slot='trigger'][data-state='inactive']:not(:disabled):hover {
+	color: var(--color-primary-500);
+}

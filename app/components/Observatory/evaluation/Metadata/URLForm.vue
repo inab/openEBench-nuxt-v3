@@ -61,15 +61,12 @@ const validateURL = (url: string): boolean => {
 
 // Método para manejar el cambio en el input y validar el URL
 const onURLChange = () => {
-	if (validateURL(localValue.value)) {
-		urlErrorMessage.value = ''; // Limpia el mensaje de error si el URL es válido
-		emit('update', {
-			index: props.index,
-			value: { id: props.id, term: localValue.value },
-		});
-	} else {
-		urlErrorMessage.value = 'Please enter a valid URL'; // Muestra error si no es válido
-	}
+	urlErrorMessage.value =
+		!localValue.value || validateURL(localValue.value) ? '' : 'Please enter a valid URL';
+	emit('update', {
+		index: props.index,
+		value: { id: props.id, term: localValue.value },
+	});
 };
 
 // Método para emitir el evento 'remove'

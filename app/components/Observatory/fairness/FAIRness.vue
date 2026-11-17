@@ -79,12 +79,8 @@
 								</li>
 								<li>
 									<strong>Want to go deeper?</strong> Use the
-									<a
-										href="https://openebench.bsc.es/observatory/Evaluation"
-										class="text-primary underline"
-										target="_blank"
-										rel="noopener noreferrer"
-										>FAIRsoft Evaluator</a
+									<NuxtLink to="/observatory/Evaluation" class="text-primary underline"
+										>FAIRsoft Evaluator</NuxtLink
 									>
 									to analyze a specific software or get improvement suggestions.
 								</li>
@@ -100,10 +96,11 @@
 					<UButton
 						v-for="tab in tabs"
 						:key="tab.id"
-						class="rounded-full"
+						class="fairness-tab rounded-full"
+						color="neutral"
 						variant="outline"
 						size="lg"
-						:class="activeTab === tab.id ? 'bg-primaryOeb-50' : 'bg-white'"
+						:class="{ 'fairness-tab-active': activeTab === tab.id }"
 						@click="activeTab = tab.id"
 					>
 						{{ tab.label }}
@@ -529,6 +526,20 @@ const colors_lines = ['#0075c7', '#995302', '#046b37', '#5e3d7d'];
 </script>
 
 <style scoped>
+.fairness-tab {
+	background-color: white;
+	color: #6b7280;
+}
+
+.fairness-tab:not(.fairness-tab-active):hover {
+	color: var(--color-primaryOeb-500);
+}
+
+.fairness-tab.fairness-tab-active {
+	background-color: var(--color-primaryOeb-500);
+	color: white;
+}
+
 .fade-enter-active,
 .fade-leave-active {
 	transition: opacity 0.3s ease;

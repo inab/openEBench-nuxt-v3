@@ -17,7 +17,14 @@
 			</UButton>
 		</div>
 
-		<div v-for="(item, index) in value as any[]" :key="item.id" class="mt-4 ms-3">
+		<MetadataEntry
+			v-for="(item, index) in value as any[]"
+			:id="item.id"
+			:key="item.id"
+			:field="field"
+			:value="item.term"
+			class="mt-4 ms-3"
+		>
 			<TextFieldsAuthors
 				:id="item.id"
 				:item="item.term"
@@ -26,12 +33,13 @@
 				class="mt-2 ml-3"
 				@remove="removeEntry(index)"
 			/>
-		</div>
+		</MetadataEntry>
 	</div>
 </template>
 <script setup lang="ts">
 import HeaderAvatar from '@/components/Observatory/evaluation/Metadata/HeaderAvatar.vue';
 import TextFieldsAuthors from './TextFieldsAuthors.vue';
+import MetadataEntry from './MetadataEntry.vue';
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
 const metadataStore = useMetadataStore();
 

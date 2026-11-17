@@ -17,33 +17,42 @@
 			</UButton>
 		</div>
 
-		<div v-for="(item, index) in value as any[]" :key="item.id" class="flex items-start gap-2">
-			<div class="min-w-0 flex-1">
-				<PublicationField
-					:id="item.id"
-					:item="item.term"
-					:index="index"
-					:field="field"
-					class="mt-2 ml-3"
-				/>
+		<MetadataEntry
+			v-for="(item, index) in value"
+			:id="item.id"
+			:key="item.id"
+			:field="field"
+			:value="item.term"
+		>
+			<div class="flex items-start gap-2">
+				<div class="min-w-0 flex-1">
+					<PublicationField
+						:id="item.id"
+						:item="item.term"
+						:index="index"
+						:field="field"
+						class="mt-2 ml-3"
+					/>
+				</div>
+				<div class="shrink-0">
+					<UButton
+						color="neutral"
+						variant="ghost"
+						aria-label="Remove publication"
+						class="p-1.5 top-0.5 rounded-full"
+						@click="removeEntry(index)"
+					>
+						<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
+					</UButton>
+				</div>
 			</div>
-			<div class="shrink-0">
-				<UButton
-					color="neutral"
-					variant="ghost"
-					aria-label="Remove publication"
-					class="p-1.5 top-0.5 rounded-full"
-					@click="removeEntry(index)"
-				>
-					<UIcon name="i-heroicons-x-circle-20-solid" class="text-gray-500" />
-				</UButton>
-			</div>
-		</div>
+		</MetadataEntry>
 	</div>
 </template>
 <script setup lang="ts">
 import HeaderAvatar from '@/components/Observatory/evaluation/Metadata/HeaderAvatar.vue';
 import PublicationField from './PublicationField.vue';
+import MetadataEntry from './MetadataEntry.vue';
 
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
 const metadataStore = useMetadataStore();
@@ -54,7 +63,10 @@ const props = withDefaults(
 		title: string;
 		field: string;
 		nCols: string;
-		value: Record<string, unknown>[];
+		value: {
+			id: number;
+			term: { title: string; year: string; doi: string; pmid: string; pmcid: string };
+		}[];
 		increasable?: boolean;
 	}>(),
 	{

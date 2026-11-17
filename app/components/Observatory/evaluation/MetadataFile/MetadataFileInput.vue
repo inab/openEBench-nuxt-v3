@@ -1,6 +1,6 @@
 <template>
 	<div class="container mx-auto p-4">
-		<UTabs :items="items" class="w-full">
+		<UTabs :items="items" class="w-full oeb-tabs">
 			<template #leading="{ item }">
 				<UIcon :name="item.icon" class="size-4" />
 			</template>

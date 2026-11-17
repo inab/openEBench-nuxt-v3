@@ -136,8 +136,8 @@ const breadcrumbs = ref([
 	color: #0b579f;
 }
 .custom-tabs button.active {
-	color: #0b579f;
-	background-color: #ffffff !important;
+	color: #ffffff;
+	background-color: #0b579f !important;
 }
 
 /* Icons within the tab */

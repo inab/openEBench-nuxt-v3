@@ -124,6 +124,7 @@ const metadataStore = useMetadataStore();
 // PROPS
 const props = defineProps<{
 	item: { vocabulary: string; term: string; uri: string };
+	id: number;
 	field: string;
 	index: number;
 	vocabularyLabel?: string;
@@ -138,7 +139,7 @@ const model = ref('');
 const modelURI = ref('');
 const selectVocabulary = ref('');
 const edamReversed = ref<Record<string, Record<string, string>>>(EDAMreversed);
-const uriErrorMessage = ref('Invalid URL');
+const uriErrorMessage = ref('');
 const isFocusedSelect = ref(false);
 
 onMounted(() => {
@@ -151,24 +152,9 @@ const validateURI = (uri: string): boolean => {
 	return uriPattern.test(uri);
 };
 const onURLChange = () => {
-	if (!modelURI.value) {
-		uriErrorMessage.value = 'Invalid URL';
-	} else if (validateURI(modelURI.value)) {
-		uriErrorMessage.value = '';
-		updateStore();
-	} else {
-		uriErrorMessage.value = 'Invalid URL';
-	}
+	uriErrorMessage.value = !modelURI.value || validateURI(modelURI.value) ? '' : 'Invalid URL';
+	updateStore();
 };
-
-// WATCH
-watch(modelURI, (newValue) => {
-	if (!newValue) {
-		uriErrorMessage.value = 'Invalid URL';
-	} else {
-		uriErrorMessage.value = '';
-	}
-});
 
 // Watch `selectVocabulary` and run `updateStore`.
 watch(selectVocabulary, () => {
@@ -203,7 +189,7 @@ const updateStore = () => {
 		field: props.field,
 		index: props.index,
 		value: {
-			id: props.index,
+			id: props.id,
 			term: {
 				term: model.value,
 				uri: modelURI.value,

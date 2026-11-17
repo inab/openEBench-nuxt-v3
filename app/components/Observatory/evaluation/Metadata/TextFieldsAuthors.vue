@@ -27,7 +27,7 @@
 					placeholder=""
 					:ui="{ base: 'peer' }"
 					class="w-full border-1 rounded-md px-0 text-sm focus-within:ring-1 focus-within:ring-primaryOeb-500 focus-within:text-primaryOeb-500"
-					@input="changeValue"
+					@update:model-value="changeValue"
 				/>
 				<!-- Floating Label -->
 				<label
@@ -123,14 +123,9 @@ const validateEmail = (email: string): boolean => {
 	return emailPattern.test(email);
 };
 const onEmailChange = () => {
-	if (!modelEmail.value) {
-		emailErrorMessage.value = 'Invalid e-mail.';
-	} else if (validateEmail(modelEmail.value)) {
-		emailErrorMessage.value = '';
-		changeValue();
-	} else {
-		emailErrorMessage.value = 'Invalid e-mail.';
-	}
+	emailErrorMessage.value =
+		!modelEmail.value || validateEmail(modelEmail.value) ? '' : 'Invalid e-mail.';
+	changeValue();
 };
 
 // onMounted

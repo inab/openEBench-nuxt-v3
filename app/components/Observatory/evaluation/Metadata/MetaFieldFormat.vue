@@ -18,7 +18,13 @@
 		</div>
 
 		<!--  -->
-		<div v-for="(item, index) in value" :key="item.id">
+		<MetadataEntry
+			v-for="(item, index) in value"
+			:id="item.id"
+			:key="item.id"
+			:field="field"
+			:value="item.term"
+		>
 			<CategoryAndTextFieldFormat
 				:id="item.id"
 				:item="item.term"
@@ -28,12 +34,13 @@
 				class="mt-2 ml-3"
 				@remove="removeEntry(index)"
 			/>
-		</div>
+		</MetadataEntry>
 	</div>
 </template>
 <script setup lang="ts">
 import HeaderAvatar from '@/components/Observatory/evaluation/Metadata/HeaderAvatar.vue';
 import CategoryAndTextFieldFormat from './CategoryAndTextFieldFormat.vue';
+import MetadataEntry from './MetadataEntry.vue';
 
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
 const metadataStore = useMetadataStore();

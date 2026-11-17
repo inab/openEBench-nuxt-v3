@@ -9,23 +9,30 @@
 		</div>
 
 		<!-- Iterate through the entries and pass them to URLForm component -->
-		<URLForm
+		<MetadataEntry
 			v-for="(entry, index) in localValue"
 			:id="entry.id"
 			:key="entry.id"
-			:value="entry.term"
-			:index="index"
 			:field="field"
-			:label="label"
-			@update="updateEntry"
-			@remove="removeEntry"
-		/>
+			:value="entry.term"
+		>
+			<URLForm
+				:id="entry.id"
+				:value="entry.term"
+				:index="index"
+				:field="field"
+				:label="label"
+				@update="updateEntry"
+				@remove="removeEntry"
+			/>
+		</MetadataEntry>
 	</div>
 </template>
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import HeaderAvatar from '@/components/Observatory/evaluation/Metadata/HeaderAvatar.vue';
 import URLForm from './URLForm.vue';
+import MetadataEntry from './MetadataEntry.vue';
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
 
 const metadataStore = useMetadataStore();
@@ -70,14 +77,14 @@ const addEntry = () => {
 	metadataStore.addEntry(payload);
 };
 
-const updateEntry = ({ index, value }: { index: number; value: string }) => {
+const updateEntry = ({ index, value }: { index: number; value: { id: number; term: string } }) => {
 	const payload = {
 		field: props.field,
 		index,
 		value,
 	};
 	const entry = localValue.value[index];
-	if (entry) entry.term = value; // Update local value
+	if (entry) localValue.value[index] = value;
 	metadataStore.changeEntry(payload); // Update Vuex store
 };
 </script>

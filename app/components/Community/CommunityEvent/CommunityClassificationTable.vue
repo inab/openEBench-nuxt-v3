@@ -289,7 +289,9 @@ function tabClass(slice, sliceIdx) {
 			: 'bg-red-100 text-red-700 border-red-400 hover:bg-red-200';
 	}
 
-	return isActive ? 'bg-primaryOeb-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200';
+	return isActive
+		? 'bg-primaryOeb-500 text-white'
+		: 'bg-gray-100 text-gray-700 hover:text-primaryOeb-500';
 }
 
 // Prepare the data in the table.

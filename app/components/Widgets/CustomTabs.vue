@@ -175,8 +175,12 @@ watch(selected, async (item) => {
 	}
 
 	.custom-tabs-button--active {
-		background-color: var(--color-secondaryOeb-100);
-		color: var(--color-secondaryOeb-500);
+		background-color: var(--color-primaryOeb-500);
+		color: white;
+	}
+
+	.custom-tabs-button:not(.custom-tabs-button--active):hover {
+		color: var(--color-primaryOeb-500);
 	}
 }
 </style>

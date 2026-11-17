@@ -21,7 +21,7 @@
 						<UAccordion
 							:items="ExpandITEM"
 							:ui="{
-								trigger: 'gap-3 font-normal items-start',
+								trigger: 'gap-3 font-normal items-start pt-0',
 								trailingIcon: 'mt-1 text-primaryOeb-500',
 							}"
 						>

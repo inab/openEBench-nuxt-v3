@@ -9,7 +9,7 @@
 				item: 'metadata-panel w-full',
 				trigger:
 					'group flex w-full items-center gap-1.5 bg-transparent p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-primaryOeb-500',
-				content: 'pt-1.5 pb-3 text-sm text-gray-500 data-[state=closed]:animate-none',
+				content: 'pt-1.5 pb-3 text-sm text-gray-500',
 			}"
 			@update:model-value="scrollToPanel"
 		>
@@ -442,7 +442,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, watch } from 'vue';
+import { ref, reactive, computed, nextTick, onMounted, provide, watch } from 'vue';
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
 import { useResultStore } from '~~/stores/observatory/evaluation/results';
 import { useStepperStore } from '~~/stores/observatory/evaluation/index';
@@ -463,6 +463,12 @@ import MetaFieldPublication from './MetaFieldPublication.vue';
 import MetaFieldAuthors from './MetaFieldAuthors.vue';
 
 import PanelHeader from './PanelHeader.vue';
+import {
+	entryKey,
+	entryValidationKey,
+	hasInvalidFormat,
+	isEmptyEntry,
+} from './metadataEntryValidation';
 
 const metadataStore = useMetadataStore();
 const resultsStore = useResultStore();
@@ -470,21 +476,46 @@ const stepperStore = useStepperStore();
 
 const editor = ref<HTMLElement | null>(null);
 const expandedPanel = ref<string | undefined>();
+const addedEntries = reactive(new Set<string>());
+const changedEntries = reactive(new Set<string>());
+const showEntryErrors = ref(false);
 let panelChange = 0;
 
-const scrollToPanel = async (value: string | undefined) => {
+const scrollToPanel = async (value: string | string[] | undefined) => {
 	const change = ++panelChange;
-	if (!value) return;
+	if (typeof value !== 'string') return;
 
 	await nextTick();
-	// Allow the accordion to remove the previously open panel before scrolling.
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const closingContents = editor.value?.querySelectorAll<HTMLElement>(
+		'.metadata-panel[data-state="closed"] [data-slot="content"][data-state="closed"]:not([hidden])'
+	);
+	if (!reducedMotion && closingContents?.length) {
+		await Promise.all(
+			Array.from(
+				closingContents,
+				(content) =>
+					new Promise<void>((resolve) => {
+						const finish = (event?: Event) => {
+							if (event && event.target !== content) return;
+							clearTimeout(timeout);
+							content.removeEventListener('after-leave', finish);
+							resolve();
+						};
+						const timeout = window.setTimeout(finish, 400);
+						content.addEventListener('after-leave', finish);
+					})
+			)
+		);
+	}
+
 	await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 	await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 	if (change !== panelChange) return;
 
 	const openPanel = editor.value?.querySelector<HTMLElement>('.metadata-panel[data-state="open"]');
 	openPanel?.scrollIntoView({
-		behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+		behavior: reducedMotion ? 'instant' : 'smooth',
 		block: 'start',
 	});
 };
@@ -561,6 +592,63 @@ const metadataFields = {
 
 // Computed
 const toolMetadata = computed(() => metadataStore.getToolMetadata);
+const entryError = (field: string, id: number, value: unknown) => {
+	const key = entryKey(field, id);
+	if (addedEntries.has(key) && isEmptyEntry(field, value)) {
+		return 'Enter a value or remove this empty entry.';
+	}
+	if (changedEntries.has(key) && hasInvalidFormat(field, value)) {
+		return 'Enter a valid URL or email address.';
+	}
+	return undefined;
+};
+const invalidEntries = computed(() => {
+	const invalid: { panel: number }[] = [];
+	Object.values(metadataFields).forEach((fields, panel) => {
+		for (const field of fields) {
+			const entries = toolMetadata.value[field];
+			if (!Array.isArray(entries)) continue;
+			for (const entry of entries) {
+				if (typeof entry?.id === 'number' && entryError(field, entry.id, entry.term)) {
+					invalid.push({ panel });
+				}
+			}
+		}
+	});
+	return invalid;
+});
+
+provide(entryValidationKey, (field, id, value) =>
+	showEntryErrors.value && id !== undefined ? entryError(field, id, value) : undefined
+);
+
+metadataStore.$onAction(({ name, args, after }) => {
+	const payload = args[0] as
+		{ field?: string; index?: number; value?: { id?: number } } | undefined;
+	const field = payload?.field;
+	if (!field) return;
+	if (name === 'addEntry') {
+		after(() => {
+			const entries = toolMetadata.value[field];
+			const id = Array.isArray(entries) ? entries.at(-1)?.id : undefined;
+			if (typeof id === 'number') addedEntries.add(entryKey(field, id));
+		});
+	} else if (name === 'changeEntry' && typeof payload.value?.id === 'number') {
+		changedEntries.add(entryKey(field, payload.value.id));
+	} else if (name === 'removeEntry' && typeof payload.index === 'number') {
+		const entries = toolMetadata.value[field];
+		const id = Array.isArray(entries) ? entries[payload.index]?.id : undefined;
+		if (typeof id === 'number')
+			after(() => {
+				addedEntries.delete(entryKey(field, id));
+				changedEntries.delete(entryKey(field, id));
+			});
+	}
+});
+
+watch(invalidEntries, (entries) => {
+	if (!entries.length && submissionError.value === emptyEntryMessage) submissionError.value = '';
+});
 
 // Watch
 watch(versionControl, (newVal) => {
@@ -587,6 +675,8 @@ onMounted(() => {
 
 // Methods
 const metadataKeys = Object.keys(metadataFields);
+const emptyEntryMessage =
+	'Complete or correct the highlighted entries, or remove them before continuing.';
 
 const initialVersionControl = () => {
 	if (toolMetadata.value.repository.length > 0) {
@@ -598,6 +688,14 @@ const initialVersionControl = () => {
 
 const submitMetadata = async () => {
 	if (isSubmitting.value) return;
+	showEntryErrors.value = true;
+	const firstEmptyEntry = invalidEntries.value[0];
+	if (firstEmptyEntry) {
+		submissionError.value = emptyEntryMessage;
+		expandedPanel.value = String(firstEmptyEntry.panel);
+		void scrollToPanel(expandedPanel.value);
+		return;
+	}
 	isSubmitting.value = true;
 	submissionError.value = '';
 	try {
@@ -704,6 +802,12 @@ const nameTextClass = () => {
 @media (max-width: 767px) {
 	.metadata-panel-status {
 		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.metadata-accordion :deep([data-slot='content']) {
+		animation: none !important;
 	}
 }
 </style>

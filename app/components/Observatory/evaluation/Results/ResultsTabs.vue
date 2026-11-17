@@ -1,6 +1,6 @@
 <template>
 	<div class="container px-2 sm:px-5 my-5">
-		<UTabs :items="items" class="w-full">
+		<UTabs :items="items" class="w-full oeb-tabs">
 			<template #content="{ item }">
 				<div v-if="item.component === 'FAIRresults'">
 					<FAIRresults />

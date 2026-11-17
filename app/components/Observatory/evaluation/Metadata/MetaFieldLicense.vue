@@ -8,20 +8,27 @@
 			</UButton>
 		</div>
 		<!--  -->
-		<CategoryAndTextFieldLicense
+		<MetadataEntry
 			v-for="(item, index) in value"
 			:id="item.id"
 			:key="item.id"
-			:item="item.term"
-			:index="index"
 			:field="field"
-			@remove="removeEntry(index)"
-		/>
+			:value="item.term"
+		>
+			<CategoryAndTextFieldLicense
+				:id="item.id"
+				:item="item.term"
+				:index="index"
+				:field="field"
+				@remove="removeEntry(index)"
+			/>
+		</MetadataEntry>
 	</div>
 </template>
 <script setup lang="ts">
 import HeaderAvatar from '@/components/Observatory/evaluation/Metadata/HeaderAvatar.vue';
 import CategoryAndTextFieldLicense from './CategoryAndTextFieldLicense.vue';
+import MetadataEntry from './MetadataEntry.vue';
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
 
 const metadataStore = useMetadataStore();
