@@ -171,6 +171,15 @@ docker compose -f docker-compose.devci.yml restart nuxt
 
 This updates [package.json](package.json) and [package-lock.json](package-lock.json). Check the output for peer dependency conflicts; if the new package breaks things, roll back both files and try another version.
 
+With npm 12, `allow-remote` defaults to `none`. If an update fails with `EALLOWREMOTE`, first verify the tarball sources in the lockfile, then opt in for that command only. This repository's lockfile uses `registry.npmjs.org`:
+
+```bash
+npm update --allow-remote=all
+npm audit fix --allow-remote=all
+```
+
+Do not enable `allow-remote=all` globally; it permits dependencies from arbitrary URLs.
+
 ## Uninstalling dependencies
 
 ```bash
@@ -195,23 +204,31 @@ NPM_RUN="test -- --run" docker compose -f docker-compose.devci.yml run npm_run
 
 ## Known vulnerabilities
 
-Run `npm audit` with the Node.js and npm versions specified in [package.json](package.json) to check the current lockfile. On 2026-11-12, it reports **20 affected packages**: 5 low and 15 moderate, with no high or critical findings. `npm audit --omit=dev` reports 11 affected packages: 5 low and 6 moderate. These counts include packages affected through dependencies, not just distinct advisories; they describe the dependency graph, not necessarily what is present or exploitable in the final image.
+Run `npm audit` with the Node.js and npm versions specified in [package.json](package.json) to check the current lockfile. On 2026-11-18, after dependency updates and transitive overrides, the audit reported **68 affected package entries**, all high severity. `npm audit --omit=dev` reported 51 high-severity entries. These counts include transitive dependency paths and are not counts of distinct advisories or proof of exploitability in the final image.
+
+That audit was run with the required Node.js 26.13.1 and npm 12.2.2. The remaining findings all trace to this advisory across multiple dependency paths:
 
 | Vulnerable package | Advisory | Dependency paths |
 | ------------------ | -------- | ---------------- |
-| `deepmerge` 4.3.1 | [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) | `nitropack` > `@rollup/plugin-node-resolve` > `deepmerge` |
-| `glob` 10.5.0, 13.0.7 | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) | `nitropack` > `@vercel/nft` > `glob`; test tooling |
-| `minimatch` 9.0.9, 10.2.6 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) | `glob`, `eslint`, `archiver` and other tooling |
+| `picomatch` 2.3.2, 4.0.7 | [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) | Nuxt, Nuxt UI, Vite, Vitest and other tooling |
 
-The affected versions are required by upstream dependencies: patched major versions of `glob` and `minimatch` are outside their current dependency ranges, and no fixed `deepmerge` release was available when checked. Recheck after upstream dependencies adopt patched releases.
+The `glob` and `minimatch` findings were cleared with the overrides in [package.json](package.json), using `glob` 14.0.6 and `minimatch` 11.0.9. The current registry latest for `picomatch` is still 4.0.7, which is in the affected range, so no patched release is available yet. The advisory describes denial of service from attacker-controlled glob patterns and input strings; avoid exposing glob matching to untrusted input and restrict access to development tooling. Recheck the audit and update affected dependency paths when patched releases become available.
 
-Do **not** use `npm audit fix --force`: npm proposes breaking downgrades of `@sidebase/nuxt-auth` and `eslint`.
+Do **not** use `npm audit fix --force`: its proposed fixes include breaking downgrades such as Nuxt 4.6.4 to 4.3.1, `@nuxt/ui` 4.12.2 to 3.0.2, Vite 8.3.8 to 6.2.7, and Vitest 5.1.1 to 3.1.4. These are not safe automatic remediations.
+
+### Security notifications
+
+To follow upstream releases, select **Watch → Custom → Releases** on [micromatch/picomatch](https://github.com/micromatch/picomatch), and monitor the advisory above.
 
 ### Production image
 
 The production image uses Alpine and Node.js; npm and npx are used during the build but are not included in the running image. The Dockerfile upgrades Alpine packages at build time. Rebuild with `docker build --pull --no-cache -f Dockerfile.production .` to pick up current base-image and package updates.
 
-On 2026-11-12, a Trivy 0.76.2 scan of a locally built production image reported no vulnerabilities in the Alpine packages or the Node.js package set it detected. This is a point-in-time scan, not a guarantee that the image is vulnerability-free. Trivy did not discover a lockfile for the bundled application dependencies, so continue to run `npm audit` separately and scan each rebuilt image, for example with `trivy image <image>`.
+Rollup is overridden to 4.68.2 because 4.68.6 failed to parse Nitro modules during an Alpine build. Recheck and remove the pin when a newer Rollup version builds successfully on Alpine.
+
+On 2026-11-18, the production image built successfully and its homepage and auth providers endpoint responded. A Trivy 0.76.2 vulnerability scan reported no findings in the Alpine packages or detected Node.js packages. This is a point-in-time scan, not a guarantee that the image is vulnerability-free: Trivy cannot fully identify dependencies bundled into application output. Continue to run `npm audit` separately and scan each rebuilt image, for example with `trivy image <image>`.
+
+The runtime stage installs the locked `next-auth` version separately, but its transitive dependencies are resolved at image-build time rather than from the application lockfile. Scan every rebuilt image because that dependency set may change independently of `npm audit`.
 
 ### Development image and base-image warnings
 
@@ -221,9 +238,10 @@ Docker editor warnings on `FROM` refer to the unmodified upstream base image, no
 
 ## Outdated dependencies
 
-`npm outdated` (checked 2026-11-12) lists:
+`npm outdated` (checked 2026-11-18 with Node.js 26.13.1 and npm 12.2.2) lists:
 
-| Package                  | Current       | Latest | Decision                                                                                                                                                                               |
-| ------------------------ | ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@vue/test-utils`        | 2.4.11        | 2.5.1  | **Stay on 2.4.11.** Both versions depend on affected `glob` and `minimatch` versions; upgrading currently adds an affected package to the audit. Revisit after its dependencies are fixed. |
-| `typescript`             | 6.0.3         | 7.0.2  | **Stay on 6.x.** `@typescript-eslint/*` declares the peer range `>=4.8.4 <6.1.0`; TypeScript 7 also changes the compiler API used by Vue tooling. Revisit when these tools support it. |
+| Package | Current | Wanted | Latest |
+| ------- | ------- | ------ | ------ |
+| `typescript` | 6.0.3 | 6.0.3 | 7.0.2 |
+
+Stay on TypeScript 6 for now: the current `@typescript-eslint` parser and plugin require TypeScript `<6.1.0`, and an isolated test of TypeScript 7.0.2 with `vue-tsc` 3.3.14 failed because `vue-tsc` could not load TypeScript's `./lib/tsc` entry point. `@vue/test-utils` is not the blocker. Revisit the upgrade when both the Vue type checker and TypeScript ESLint tooling support TypeScript 7.
