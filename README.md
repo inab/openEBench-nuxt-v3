@@ -47,9 +47,9 @@ Relevant environment variables:
 
 ### Authentication secret
 
-`NUXT_AUTH_SECRET` is only needed when the app runs (it is not needed to build the image). Generate one per environment with `openssl rand -hex 32` and never commit it.
+`NUXT_AUTH_SECRET` is needed when the app runs, not to build the image directly. The devci Compose file requires it for Compose commands as well. Generate one per environment with `openssl rand -hex 32` and never commit it.
 
-- Locally: put `NUXT_AUTH_SECRET=...` in a git-ignored `.env` (see [.env.example](.env.example)); the local compose files fall back to a dev-only value.
+- Locally: put `NUXT_AUTH_SECRET=...` in a git-ignored `.env` (see [.env.example](.env.example)). The devci compose file requires it; `docker-compose.local.yml` falls back to a dev-only value.
 - Deployed (test2, preprod, sandbox): add it to each service in the [oeb-docker-compose](https://github.com/inab/oeb-docker-compose) repo, reading a different value per environment from the VM's `.env`:
 
   ```yaml
@@ -142,8 +142,17 @@ If your editor saves by replacing the file and the container still shows the old
 
 [docker-compose.devci.yml](docker-compose.devci.yml) runs the dev server in a container with the repository mounted at `/app` (so edits are picked up by hot reload) and `node_modules` kept in a Docker volume.
 
+Set `NUXT_AUTH_SECRET` in your environment or git-ignored `.env` to a unique value generated with `openssl rand -hex 32` before running Compose.
+
 ```bash
 docker compose -f docker-compose.devci.yml up
+```
+
+The nginx image is version-pinned; keep the version updated. To fetch updated image layers and recreate the proxy, run:
+
+```bash
+docker compose -f docker-compose.devci.yml pull proxy
+docker compose -f docker-compose.devci.yml up -d proxy
 ```
 
 DevCI reads public runtime settings from [config/devci.json](config/devci.json). Edit that file and reload the page to update browser-side settings; restart the `nuxt` service for server-side settings to take effect:
@@ -157,8 +166,8 @@ docker compose -f docker-compose.devci.yml restart nuxt
 Set `DEV_UID` and `DEV_GID` in your `.env` (see [.env.example](.env.example); get the values with `id -u` and `id -g`). The container then runs as your user, so files it creates (`.nuxt`, `node_modules`) are not owned by root. If they are missing, the container runs as root and you will hit permission errors; in that case fix the ownership with `sudo chown -R "$USER": .nuxt` and remove the `node-modules-volume` volume.
 
 - Nuxt is available at <http://localhost:3001>. Use this URL to log in: the auth origin is set to it.
-- An nginx proxy (see [nginx.conf.devci](nginx.conf.devci)) is available at <http://localhost:8080>.
-- `NUXT_AUTH_SECRET` is read from your environment or `.env`; otherwise a dev-only value is used.
+- An nginx proxy (see [nginx.conf.devci](nginx.conf.devci)) is available at <http://localhost:8080>. Both ports bind only to IPv4 localhost.
+- `NUXT_AUTH_SECRET` is required from your environment or `.env`.
 
 ## Adding new dependencies
 
