@@ -213,17 +213,11 @@ NPM_RUN="test -- --run" docker compose -f docker-compose.devci.yml run npm_run
 
 ## Known vulnerabilities
 
-Run `npm audit` with the Node.js and npm versions specified in [package.json](package.json) to check the current lockfile. On 2026-11-18, after dependency updates and transitive overrides, the audit reported **68 affected package entries**, all high severity. `npm audit --omit=dev` reported 51 high-severity entries. These counts include transitive dependency paths and are not counts of distinct advisories or proof of exploitability in the final image.
+Run `npm audit` with the Node.js and npm versions specified in [package.json](package.json) to check the current lockfile. On 2026-11-19, both `npm audit` and `npm audit --omit=dev` reported **0 vulnerabilities**.
 
-That audit was run with the required Node.js 26.13.1 and npm 12.2.2. The remaining findings all trace to this advisory across multiple dependency paths:
+On 2026-11-18, the full audit reported 68 affected package entries, all tracing to the `picomatch` advisory [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), which GitHub withdrew later that day. Advisory databases change as reports are reviewed; a withdrawn advisory can disappear from audit results without an installed package changing. Zero findings are a point-in-time result, not a guarantee of security. Avoid exposing glob matching to untrusted input and restrict access to development tooling.
 
-| Vulnerable package | Advisory | Dependency paths |
-| ------------------ | -------- | ---------------- |
-| `picomatch` 2.3.2, 4.0.7 | [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) | Nuxt, Nuxt UI, Vite, Vitest and other tooling |
-
-The `glob` and `minimatch` findings were cleared with the overrides in [package.json](package.json), using `glob` 14.0.6 and `minimatch` 11.0.9. The current registry latest for `picomatch` is still 4.0.7, which is in the affected range, so no patched release is available yet. The advisory describes denial of service from attacker-controlled glob patterns and input strings; avoid exposing glob matching to untrusted input and restrict access to development tooling. Recheck the audit and update affected dependency paths when patched releases become available.
-
-Do **not** use `npm audit fix --force`: its proposed fixes include breaking downgrades such as Nuxt 4.6.4 to 4.3.1, `@nuxt/ui` 4.12.2 to 3.0.2, Vite 8.3.8 to 6.2.7, and Vitest 5.1.1 to 3.1.4. These are not safe automatic remediations.
+The earlier `glob` and `minimatch` findings were cleared with the overrides in [package.json](package.json). Review proposed fixes before applying them: `npm audit fix --force` can introduce breaking dependency changes.
 
 ### Security notifications
 
@@ -247,7 +241,7 @@ Docker editor warnings on `FROM` refer to the unmodified upstream base image, no
 
 ## Outdated dependencies
 
-`npm outdated` (checked 2026-11-18 with Node.js 26.13.1 and npm 12.2.2) lists:
+`npm outdated` (checked 2026-11-19 with Node.js 26.13.1 and npm 12.2.2) lists:
 
 | Package | Current | Wanted | Latest |
 | ------- | ------- | ------ | ------ |
