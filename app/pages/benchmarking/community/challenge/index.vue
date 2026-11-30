@@ -2,8 +2,18 @@
 	<div class="benchmarking-challenge">
 		<BreadcrumbsBar :breadcrumbs-array="routeArray" />
 		<div class="benchmarking-challenge container">
-			<div class="benchmarking-challenge__title text-primaryOeb-500">
-				{{ challenge.acronym }} ( {{ challenge._id }})
+			<div class="benchmarking-challenge__header">
+				<div class="benchmarking-challenge__title text-primaryOeb-500">
+					{{ challenge.acronym }} ( {{ challenge._id }})
+				</div>
+				<UButton
+					:to="participantsLink"
+					icon="i-heroicons-users"
+					trailing-icon="i-heroicons-arrow-right-20-solid"
+					class="benchmarking-challenge__participants-btn"
+				>
+					View participants
+				</UButton>
 			</div>
 			<hr />
 			<div class="benchmarking-challenge__subtitle">
@@ -149,6 +159,14 @@ const fromProjects = computed(
 	() => route.path.startsWith('/projects/') || route.query.from === 'projects'
 );
 
+const participantsLink = computed(() => {
+	if (route.path.startsWith('/projects/')) {
+		return `/projects/${communityId}/${challengeId}/participants`;
+	}
+	const base = `/benchmarking/${communityId}/${challengeId}/participants`;
+	return fromProjects.value ? `${base}?from=projects` : base;
+});
+
 const routeArray = computed(() => {
 	if (fromProjects.value) {
 		// Breadcrumbs when coming from Project Spaces
@@ -197,6 +215,15 @@ const routeArray = computed(() => {
 
 <style scoped lang="scss">
 .benchmarking-challenge {
+	&__header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding-bottom: 8px;
+	}
+
 	&__title {
 		font-size: 32px;
 		font-weight: 500;
