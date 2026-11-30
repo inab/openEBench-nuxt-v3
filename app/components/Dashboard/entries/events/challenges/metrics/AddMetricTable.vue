@@ -27,9 +27,8 @@
 				</template>
 			</UTable>
 			<div class="flex justify-end px-3 py-3.5 border-t border-gray-200 dark:border-gray-700">
-				<UPagination
+				<AppPagination
 					v-model:page="page"
-					class="pagination"
 					:items-per-page="pageCount"
 					:total="props.challengeRows.length"
 				/>
@@ -47,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, defineProps, computed } from 'vue';
 import MetricModal from '@/components/Dashboard/metrics/MetricModal.vue';
 import type { Metric } from '~~/types/challenge_metric';

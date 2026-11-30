@@ -169,7 +169,7 @@
 							results
 						</span>
 					</div>
-					<UPagination v-model:page="page" :items-per-page="pageCount" :total="_total" />
+					<AppPagination v-model:page="page" :items-per-page="pageCount" :total="_total" />
 				</div>
 			</div>
 		</div>
@@ -177,6 +177,7 @@
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, computed } from 'vue';
 import { useUser } from '~~/stores/user.ts';
 import { CommunityStatusLabels } from '~~/constants/community_const';

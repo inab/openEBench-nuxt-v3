@@ -12,10 +12,9 @@
 			}"
 		/>
 		<div class="flex justify-end px-3 py-3.5 border-t border-gray-200 dark:border-gray-700">
-			<UPagination
+			<AppPagination
 				v-if="items.length > pageCount"
 				v-model:page="page"
-				class="pagination"
 				:items-per-page="pageCount"
 				:total="items.length"
 			/>
@@ -24,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, computed, watch } from 'vue';
 import type { MetricsTable } from '~~/types/pages-types';
 

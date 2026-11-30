@@ -48,17 +48,13 @@
 					results
 				</span>
 			</div>
-			<UPagination
-				v-model:page="page"
-				class="pagination"
-				:items-per-page="pageCount"
-				:total="totalPages"
-			/>
+			<AppPagination v-model:page="page" :items-per-page="pageCount" :total="totalPages" />
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, computed } from 'vue';
 
 interface CommunityTool {

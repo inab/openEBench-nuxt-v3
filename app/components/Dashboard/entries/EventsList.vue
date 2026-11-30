@@ -111,17 +111,13 @@
 					results
 				</span>
 			</div>
-			<UPagination
-				v-model:page="page"
-				class="pagination"
-				:items-per-page="pageCount"
-				:total="_total"
-			/>
+			<AppPagination v-model:page="page" :items-per-page="pageCount" :total="_total" />
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { computed, ref } from 'vue';
 import type { CommunityPrivilegeCategories } from '~~/types/communities';
 import type { Event } from '~~/types/events';

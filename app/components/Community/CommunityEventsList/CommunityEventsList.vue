@@ -28,13 +28,10 @@
 			</div>
 			<!-- Pagination Controls -->
 			<div v-if="pageCount > 1" class="pagination-container mt-4">
-				<UPagination
+				<AppPagination
 					:page="currentPage"
 					:items-per-page="itemsPerPage"
 					:total="props.events?.length ?? 0"
-					active-variant="outline"
-					variant="outline"
-					color="neutral"
 					@update:page="changePage"
 				/>
 			</div>
@@ -43,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, computed } from 'vue';
 import EventCard from '@/components/Cards/EventCard/EventCard.vue';
 

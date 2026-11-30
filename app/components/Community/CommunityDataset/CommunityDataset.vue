@@ -55,17 +55,13 @@
 					results
 				</span>
 			</div>
-			<UPagination
-				v-model:page="page"
-				class="pagination"
-				:items-per-page="pageCount"
-				:total="datasets.length"
-			/>
+			<AppPagination v-model:page="page" :items-per-page="pageCount" :total="datasets.length" />
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref } from 'vue';
 
 interface Dataset {

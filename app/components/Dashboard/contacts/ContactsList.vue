@@ -125,10 +125,9 @@
 					results
 				</span>
 			</div>
-			<UPagination
+			<AppPagination
 				v-if="_total > pageCount"
 				v-model:page="page"
-				class="pagination"
 				:items-per-page="pageCount"
 				:total="_total"
 			/>
@@ -143,6 +142,7 @@
 	</div>
 </template>
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { computed, ref, onMounted } from 'vue';
 import type { Community } from '~~/types/communities';
 import type { Contact } from '~~/types/contact';

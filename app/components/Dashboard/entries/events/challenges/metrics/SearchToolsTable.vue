@@ -37,13 +37,14 @@
 				</template>
 			</UTable>
 			<div class="flex justify-end px-3 py-3.5 border-t border-gray-200 dark:border-gray-700">
-				<UPagination v-model:page="page" :items-per-page="pageCount" :total="rowTool.length" />
+				<AppPagination v-model:page="page" :items-per-page="pageCount" :total="rowTool.length" />
 			</div>
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, defineProps, computed, defineEmits, onMounted } from 'vue';
 import { useMetrics } from '~~/stores/metrics.ts';
 import TableLoading from '@/components/Dashboard/entries/TableLoading.vue';

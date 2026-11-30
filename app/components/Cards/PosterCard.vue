@@ -125,13 +125,10 @@
 
 				<!-- Pagination using Nuxt UI -->
 				<div v-if="pageCount > 1" class="pagination-container">
-					<UPagination
+					<AppPagination
 						:page="currentPage"
 						:items-per-page="postersPerPage"
 						:total="sortedPosters.length"
-						active-variant="outline"
-						variant="outline"
-						color="neutral"
 						@update:page="changePage"
 					/>
 				</div>
@@ -141,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, computed, onMounted } from 'vue';
 import emptyImg from '@/assets/images/illustrations/empty-state.svg?component';
 

@@ -49,7 +49,7 @@
 			v-if="props.data.length > itemsPerPage"
 			class="flex justify-end px-3 py-3.5 border-t border-gray-200 dark:border-gray-700"
 		>
-			<UPagination
+			<AppPagination
 				v-model:page="currentPage"
 				:items-per-page="itemsPerPage"
 				:total="props.data.length"
@@ -70,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import LoaderChartWidgets from '@/components/Widgets/LoaderChartWidgets.vue';
 import { ref, computed, nextTick, watch } from 'vue';
 import type { GraphData, GraphMetric } from '~~/types/pages-types';

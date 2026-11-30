@@ -49,9 +49,8 @@
 						results
 					</span>
 				</div>
-				<UPagination
+				<AppPagination
 					v-model:page="page"
-					class="pagination"
 					:items-per-page="pageCount"
 					:total="props.metricRows.length"
 				/>
@@ -69,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, defineProps, computed, defineEmits } from 'vue';
 import type { Metric } from '~~/types/challenge_metric';
 import MetricModal from '@/components/Dashboard/metrics/MetricModal.vue';

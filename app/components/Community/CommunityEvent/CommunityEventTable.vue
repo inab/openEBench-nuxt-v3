@@ -70,18 +70,14 @@
 						results
 					</span>
 				</div>
-				<UPagination
-					v-model:page="page"
-					class="pagination"
-					:items-per-page="pageCount"
-					:total="_total"
-				/>
+				<AppPagination v-model:page="page" :items-per-page="pageCount" :total="_total" />
 			</div>
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/Common/AppPagination.vue';
 import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import type { ChallengeRow } from '~~/types/pages-types';
