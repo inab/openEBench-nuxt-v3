@@ -1,6 +1,6 @@
 <template>
 	<div class="community-events">
-		<div class="tab-body-title w-100 flex justify-content-between">
+		<div class="tab-body-title w-100 flex items-center justify-between pb-2">
 			Events
 			<div v-if="eventPrivileges.create" class="">
 				<NuxtLink
@@ -15,15 +15,15 @@
 		<div class="w-100">
 			<UAlert v-if="error" color="error" variant="soft" :description="error" class="my-3" />
 			<template v-else>
-				<div class="flex items-center justify-content-end gap-3 py-3">
-					<div class="col-4">
+				<div class="flex items-center justify-end gap-3 py-3">
+					<div class="w-full sm:w-1/3">
 						<UInput
 							v-model="search"
 							color="primary"
 							variant="outline"
 							icon="i-heroicons-magnifying-glass-20-solid"
 							placeholder="Search ..."
-							class="input-search"
+							class="input-search w-full"
 						/>
 					</div>
 				</div>
@@ -216,6 +216,8 @@ function getContactORCID(orcid: string) {
 }
 .action-btn-group {
 	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
 	gap: 10px;
 }
 

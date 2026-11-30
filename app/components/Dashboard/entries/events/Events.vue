@@ -25,8 +25,6 @@
 					}"
 				>
 					<template #actions-cell="{ row }">
-						{{ row.original }}
-
 						<div v-if="row.original.actions">
 							<div v-if="row.original.privileges === 'Owner' && row.original.actions.event">
 								<template v-if="row.original.actions.event.read">
