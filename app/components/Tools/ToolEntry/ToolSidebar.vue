@@ -38,15 +38,15 @@ function scrollToSection(id: string) {
 <style scoped>
 .sidebar {
 	position: fixed;
-	top: 120px;
+	top: var(--tool-sticky-top, 120px);
 	left: 12px;
 	z-index: 20;
-	width: calc(25vw - 24px);
+	width: calc(20.833333vw - 24px);
 }
 
 .tool-sidebar {
 	display: flex;
-	justify-content: flex-end; /* empuja el <ul> hacia la derecha del col-3 */
+	justify-content: flex-end; /* alinea el menú al borde derecho de su espacio */
 }
 
 .nav {
@@ -58,6 +58,7 @@ function scrollToSection(id: string) {
 	width: 100%; /* dentro de ESE ancho, el link ocupa todo (para el fondo) */
 	padding: 8px 16px;
 	font-size: 1.05rem;
+	font-weight: 500;
 	text-align: left; /* el texto, a la izquierda dentro del item */
 	color: #000000de;
 	border-radius: 4px;
@@ -75,6 +76,5 @@ function scrollToSection(id: string) {
 .nav-link--active {
 	color: #0b579f;
 	background-color: rgba(11, 87, 159, 0.1);
-	font-weight: 500;
 }
 </style>

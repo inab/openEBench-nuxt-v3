@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia';
-import { pickDescription } from '@/utils/toolDescription';
 
 /**
  * @typedef {object} ToolEntry
@@ -21,44 +20,36 @@ function availabilityItems(payload) {
 	return Array.isArray(items) ? items : [];
 }
 
-function pickFirst(value) {
-	if (Array.isArray(value)) {
-		return pickFirst(value[0]);
+const LEGACY_GALAXY_FREIBURG_HOST = 'galaxy.bi.uni-freiburg.de';
+
+function fixGalaxyFreiburgUrl(url) {
+	let parsed;
+	try {
+		parsed = new URL(url);
+	} catch {
+		return url;
 	}
-	if (value && typeof value === 'object' && 'term' in value) {
-		return value.term || '';
-	}
-	return value != null ? value : '';
+
+	if (parsed.hostname.toLowerCase() !== LEGACY_GALAXY_FREIBURG_HOST) return url;
+
+	const toolId = parsed.searchParams.get('tool_id');
+	if (!toolId) return 'https://usegalaxy.eu/';
+
+	const segments = toolId.split('/').filter(Boolean);
+	const reposIndex = segments.indexOf('repos');
+	const shortId =
+		reposIndex !== -1 && segments.length > reposIndex + 3 ? segments[reposIndex + 3] : toolId;
+
+	return `https://usegalaxy.eu/root?tool_id=${encodeURIComponent(shortId)}`;
 }
 
-function normalizeStringArray(value) {
-	const values = Array.isArray(value) ? value : [value];
-	return values
-		.map((item) => pickFirst(item))
-		.filter((item) => item != null && String(item).trim() !== '')
-		.map((item) => String(item));
-}
-
-function normalizeToolEntry(tool) {
-	if (!tool) {
-		return {};
-	}
-
-	const webpage = pickFirst(tool.webpage) || pickFirst(tool.homepage);
-
+function normalizeTool(tool) {
+	if (!tool || !Array.isArray(tool.webpage)) return tool;
 	return {
 		...tool,
-		id: tool.id || tool._id || '',
-		name: pickFirst(tool.name),
-		label: pickFirst(tool.label) || pickFirst(tool.name),
-		description: Array.isArray(tool.description)
-			? pickDescription(tool.description)
-			: pickFirst(tool.description),
-		type: normalizeStringArray(tool.type),
-		version: normalizeStringArray(tool.version || tool.other_versions),
-		webpage: webpage ? String(webpage) : '',
-		sourcesLabels: tool.sourcesLabels || tool.sources_labels || {},
-		publications: tool.publications || tool.publication || [],
+		webpage: tool.webpage.map((webpage) =>
+			webpage?.term ? { ...webpage, term: fixGalaxyFreiburgUrl(webpage.term) } : webpage
+		),
 	};
 }
 
@@ -111,18 +102,21 @@ export const useToolEntryStore = defineStore('tool_entry', {
 
 			try {
 				// Prefer fetching by id if available, fall back to name
-				const query = payload.id ? `api/tools?id=${payload.id}` : `api/tools?name=${payload.name}`;
+				const query = payload.id
+					? `api/tools?id=${encodeURIComponent(payload.id)}&documentation_status=true`
+					: `api/tools?name=${encodeURIComponent(payload.name)}&documentation_status=true`;
 
 				const data = await $observatory(query, { method: 'GET' });
 
 				// Treat an empty array / missing payload / object lacking a label
 				// (the field the entry page relies on) as "tool not found".
-				const tool = normalizeToolEntry(Array.isArray(data) ? data[0] : data);
-				if (!tool?.label) {
+				const tool = Array.isArray(data) ? data[0] : data;
+
+				if (!tool || !tool.label) {
 					this.updateTool({});
 					return false;
 				}
-				this.updateTool(tool);
+				this.updateTool(normalizeTool(tool));
 				return true;
 			} catch (error) {
 				this.updateTool({});
@@ -139,13 +133,13 @@ export const useToolEntryStore = defineStore('tool_entry', {
 			const { $observatory } = useNuxtApp();
 
 			try {
-				const { data } = await $observatory(
-					`api/tool/id?name=${encodeURIComponent(name)}&source=${source}`,
+				const response = await $observatory(
+					`api/tool/id?name=${encodeURIComponent(name)}&source=${encodeURIComponent(source)}`,
 					{
 						method: 'GET',
 					}
 				);
-				return data?.id || null;
+				return response?.id || response?.data?.id || null;
 			} catch {
 				return null;
 			}
@@ -161,10 +155,11 @@ export const useToolEntryStore = defineStore('tool_entry', {
 			this.loadingSimilar = true;
 
 			try {
-				const { data } = await $observatory(`/similarity?tool_id=${toolId}`, {
+				const response = await $observatory(`/api/similarity?tool_id=${encodeURIComponent(toolId)}`, {
 					method: 'GET',
 				});
-				this.updateSimilarTools(data.similar || []);
+				const similar = response?.similar || response?.data?.similar || [];
+				this.updateSimilarTools(Array.isArray(similar) ? similar : []);
 			} catch {
 				this.updateSimilarTools([]);
 			} finally {
@@ -184,9 +179,9 @@ export const useToolEntryStore = defineStore('tool_entry', {
 
 			const requestKey = webpageList.join('|');
 			const ranges = [
-				{ key: 'week', endpoint: '/web-availability/week' },
-				{ key: 'month', endpoint: '/web-availability/month' },
-				{ key: 'sixMonths', endpoint: '/web-availability/6months' },
+				{ key: 'week', endpoint: '/api/web-availability/week' },
+				{ key: 'month', endpoint: '/api/web-availability/month' },
+				{ key: 'sixMonths', endpoint: '/api/web-availability/6months' },
 			];
 
 			this.resetWebAvailability();
@@ -201,10 +196,11 @@ export const useToolEntryStore = defineStore('tool_entry', {
 						const results = await Promise.all(
 							ranges.map(async ({ key, endpoint }) => {
 								try {
-									const { data } = await $observatory(endpoint, {
+									const response = await $observatory(endpoint, {
 										method: 'POST',
 										body: { url: webpage },
 									});
+									const data = availabilityItems(response);
 									return { key, data, error: null };
 								} catch (error) {
 									const is404 = error?.response?.status === 404;
@@ -230,7 +226,7 @@ export const useToolEntryStore = defineStore('tool_entry', {
 				if (selected) {
 					this.updateWebAvailabilityUrl(selected.webpage);
 					selected.results.forEach(({ key, data }) => {
-						this.updateWebAvailabilityRange(key, data);
+						this.updateWebAvailabilityRange({ key, data });
 					});
 					return;
 				}
@@ -253,6 +249,40 @@ export const useToolEntryStore = defineStore('tool_entry', {
 			}
 		},
 
+		// Returns the latest weekly uptime status for each webpage.
+		async retrieveWebAvailabilityStatuses(webpages) {
+			const { $observatory } = useNuxtApp();
+			const webpageList = (Array.isArray(webpages) ? webpages : [webpages]).filter(Boolean);
+			
+			const entries =	await Promise.all(
+				webpageList.map(async (webpage) => {
+					try {
+						const response = await $observatory('/api/web-availability/week', {
+							method: 'POST',
+							body: { url: webpage },
+						});
+						const items = availabilityItems(response);
+
+						if (!items.length) return [webpage, 'NODATA'];
+
+						const datedItems = items
+							.map((item) => ({ item, date: Date.parse(item?.date) }))
+							.filter(({ date }) => !Number.isNaN(date))
+							.sort((first, second) => first.date - second.date);
+						const latestItem = datedItems[datedItems.length - 1]?.item || items[0];
+
+						if (latestItem?.code == null) return [webpage, 'NODATA'];
+
+						const code = Number(latestItem?.code);
+						return [webpage, code >= 200 && code < 400 ? 'UP' : 'DOWN'];
+					} catch (error) {
+						return [webpage, error?.response?.status === 404 ? 'NODATA' : 'ERROR'];
+					}
+				})
+			)
+			return Object.fromEntries(entries);
+		},
+
 		async fetchCitations({ doi, pmid, title } = {}) {
 			const { $observatory } = useNuxtApp();
 
@@ -271,11 +301,11 @@ export const useToolEntryStore = defineStore('tool_entry', {
 			let data = null;
 			for (const body of attempts) {
 				try {
-					const response = await $observatory('/publication/citations', {
+					const response = await $observatory('/api/publication/citations', {
 						method: 'POST',
 						body: body,
 					});
-					data = response.data;
+					data = response;
 					break; // éxito, no seguir intentando
 				} catch {
 					// este identificador falló, probar el siguiente

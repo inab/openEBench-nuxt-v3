@@ -1,5 +1,5 @@
 <template>
-	<UCard variant="outline" class="py-2">
+	<UCard variant="outline" class="shadow-md" :ui="{ body: 'p-3' }">
 		<div class="entry-intro">
 			<div class="entry-intro-header">
 				<span class="entry-intro-name">{{ name }}</span>
@@ -68,6 +68,7 @@ import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import ChipType from '@/components/Tools/Search/Card/ChipType.vue';
 import LinkChipWImage from '@/components/Tools/Search/Card/LinkChipWImage.vue';
 import LinkChipWIcon from '@/components/Tools/Search/Card/LinkChipWIcon.vue';
+import { pickDescription } from '@/utils/toolDescription';
 
 type EntryValue = string | number | null | undefined | { term?: string };
 
@@ -77,7 +78,7 @@ interface Webpage {
 
 const props = defineProps<{
 	name: string;
-	description: string;
+	description: EntryValue | EntryValue[];
 	type: EntryValue | EntryValue[];
 	version: EntryValue | EntryValue[];
 	webpage: string | Webpage | Array<string | Webpage>;
@@ -119,8 +120,12 @@ const hiddenVersionCount = computed(() =>
 
 const isVersionsCollapsible = computed(() => cleanVersions.value.length > maxVisibleVersions);
 
+const descriptionText = computed(() =>
+	Array.isArray(props.description) ? pickDescription(props.description) : toText(props.description)
+);
+
 const renderedDescription = computed(() =>
-	sanitizeHtml(marked.parse(props.description, { async: false }))
+	descriptionText.value ? sanitizeHtml(marked.parse(descriptionText.value, { async: false })) : ''
 );
 </script>
 

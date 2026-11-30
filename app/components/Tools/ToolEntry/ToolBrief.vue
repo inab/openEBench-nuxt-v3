@@ -3,12 +3,20 @@
 		<div class="tool-brief__bar">
 			<div class="container-fluid">
 				<div class="tool-brief__content">
-					<div class="tool-brief__name">
+					<div class="tool-brief__name ml-1">
 						{{ name }}
 					</div>
 
 					<div class="tool-brief__links">
-						<LinkChipWIcon v-if="webpage" :link="webpage" text="" icon="i-mdi-web" big minimal />
+						<LinkChipWIcon
+							v-if="webpageLink"
+							:link="webpageLink"
+							text=""
+							icon="i-mdi-web"
+							big
+							minimal
+							class="me-2"
+						/>
 
 						<LinkChipWImage
 							v-for="[key, value] in Object.entries(sourcesLabels || {})"
@@ -19,6 +27,7 @@
 							light
 							big
 							minimal
+							class="me-2"
 						/>
 
 						<div class="tool-brief__types">
@@ -44,7 +53,7 @@ const props = defineProps<{
 	type: string | string[];
 	version: string[];
 	sourcesLabels: Record<string, string>;
-	webpage: string;
+	webpage: string | Array<{ term?: string }>;
 }>();
 
 const normalizedTypes = computed(() => {
@@ -53,6 +62,14 @@ const normalizedTypes = computed(() => {
 	}
 
 	return props.type ? [props.type] : [];
+});
+
+const webpageLink = computed(() => {
+	if (typeof props.webpage === 'string') {
+		return props.webpage;
+	}
+
+	return props.webpage.find((item) => item.term)?.term || '';
 });
 </script>
 
@@ -67,12 +84,11 @@ const normalizedTypes = computed(() => {
 }
 
 .tool-brief__bar {
-	height: 60px;
 	border-bottom: 1px solid #dee2e6;
 }
 
 .tool-brief__content {
-	height: 56px;
+	height: 65px;
 	display: flex;
 	align-items: center;
 	gap: 24px;
@@ -97,16 +113,10 @@ const normalizedTypes = computed(() => {
 	margin-left: 12px;
 }
 
-/* @media (max-width: 767.98px) {
-  .tool-brief {
-    display: none;
-  }
-} */
-
 @media (min-width: 1450px) {
 	.tool-brief__content {
-		padding-left: calc(50% - 702px);
-		padding-right: calc(50% - 702px);
+		padding-left: calc(50% - 730px);
+		padding-right: calc(50% - 730px);
 	}
 }
 </style>
