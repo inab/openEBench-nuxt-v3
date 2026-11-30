@@ -997,7 +997,8 @@ onMounted(() => {
 		padding-bottom: 10px;
 		.label-text {
 			border-bottom: 1px solid #e9ecef;
-			width: 90%;
+			flex: 1;
+			margin-right: 0.75rem;
 			padding-bottom: 5px;
 		}
 		.btn-form-add.btn-primary {
@@ -1028,7 +1029,7 @@ onMounted(() => {
 				padding: 10px 20px;
 				border: 1px solid rgba(233, 236, 239);
 				background-color: white;
-				border-radius: 3px;
+				border-radius: 7px;
 			}
 		}
 		&__full_row {

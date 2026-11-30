@@ -18,7 +18,7 @@
 									<div class="form-card__row">
 										<div class="form-card__row__box w-100">
 											<div class="row">
-												<div class="col-4 typeOptions">
+												<div class="col-3 typeOptions">
 													<div class="form-group">
 														<label for="id">
 															Challenge ID
@@ -35,7 +35,7 @@
 														</div>
 													</div>
 												</div>
-												<div class="col-4 typeOptions">
+												<div class="col-3 typeOptions">
 													<div class="form-group">
 														<label for="id">
 															Event ID
@@ -53,7 +53,7 @@
 														</div>
 													</div>
 												</div>
-												<div class="col-4 typeOptions">
+												<div class="col-3 typeOptions">
 													<div class="form-group">
 														<label for="id">
 															Community ID
@@ -71,7 +71,7 @@
 														</div>
 													</div>
 												</div>
-												<div class="col-4 typeOptions pt-3">
+												<div class="col-3 typeOptions">
 													<div class="form-group">
 														<label for="orig_id"> Original ID </label>
 														<div class="w-100">
@@ -934,7 +934,8 @@ onMounted(() => {
 		padding-bottom: 10px;
 		.label-text {
 			border-bottom: 1px solid #e9ecef;
-			width: 90%;
+			flex: 1;
+			margin-right: 0.75rem;
 		}
 		.btn-form-add.btn-primary {
 			padding: 1px 6px;

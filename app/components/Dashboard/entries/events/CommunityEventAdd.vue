@@ -25,7 +25,7 @@
 							<div class="form-card__row">
 								<div class="form-card__row__box w-100">
 									<div class="row">
-										<div class="col-4 typeOptions">
+										<div class="col-3 typeOptions">
 											<div class="form-group">
 												<label for="id">
 													ID
@@ -42,7 +42,7 @@
 												</div>
 											</div>
 										</div>
-										<div class="col-4 typeOptions">
+										<div class="col-3 typeOptions">
 											<div class="form-group">
 												<label for="id">
 													Community ID
@@ -59,9 +59,7 @@
 												</div>
 											</div>
 										</div>
-									</div>
-									<div class="row">
-										<div class="col-4">
+										<div class="col-3">
 											<div class="form-group">
 												<label for="dates">
 													Event Start Date
@@ -70,7 +68,7 @@
 												<VueDatePicker v-model="state.dates.benchmark_start"></VueDatePicker>
 											</div>
 										</div>
-										<div class="col-4">
+										<div class="col-3">
 											<div class="form-group">
 												<label for="dates">
 													Event End Date
@@ -79,18 +77,8 @@
 												<VueDatePicker v-model="state.dates.benchmark_stop"></VueDatePicker>
 											</div>
 										</div>
-										<div class="col-4">
-											<div class="form-group">
-												<label for="dates">Is Automated Event</label>
-												<USelect
-													v-model="state.is_automated"
-													class="selector"
-													:items="automatedOptions"
-													label-key="label"
-													value-key="value"
-												/>
-											</div>
-										</div>
+									</div>
+									<div class="row">
 										<div class="col-8">
 											<div class="form-group">
 												<label for="name">
@@ -107,13 +95,25 @@
 												/>
 											</div>
 										</div>
+										<div class="col-4">
+											<div class="form-group">
+												<label for="dates">Is Automated Event</label>
+												<USelect
+													v-model="state.is_automated"
+													class="selector"
+													:items="automatedOptions"
+													label-key="label"
+													value-key="value"
+												/>
+											</div>
+										</div>
 									</div>
 								</div>
 							</div>
 							<div class="form-card__row">
 								<div class="form-card__row__box w-100">
 									<div class="row">
-										<div class="col-12">
+										<div class="col-6">
 											<div class="form-group">
 												<label for="schema">
 													Schema
@@ -762,7 +762,8 @@ onMounted(() => {
 		padding-bottom: 10px;
 		.label-text {
 			border-bottom: 1px solid #e9ecef;
-			width: 90%;
+			flex: 1;
+			margin-right: 0.75rem;
 		}
 		.btn-form-add.btn-primary {
 			padding: 1px 6px;

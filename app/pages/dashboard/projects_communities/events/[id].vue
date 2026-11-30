@@ -12,9 +12,9 @@
 							>
 						</div>
 					</h2>
-					<div class="w-100 d-flex justify-content-end">
+					<div class="dashboard-community-event-edit__actions">
 						<NuxtLink
-							class="btn-primary hover_effect mr-1 header-button"
+							class="btn-primary hover_effect header-button"
 							:to="`/benchmarking/${communityId}`"
 						>
 							View Community
@@ -245,6 +245,16 @@ onMounted(() => {
 			}
 		}
 	}
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 10px;
+		padding-bottom: 15px;
+		a {
+			margin-bottom: 0;
+		}
+	}
 	&__skeleton {
 		&__small {
 			width: 100%;
@@ -257,6 +267,7 @@ onMounted(() => {
 	}
 }
 .title-name {
+	display: block;
 	font-size: 1.3rem;
 	font-weight: 500;
 	margin-bottom: 10px;
