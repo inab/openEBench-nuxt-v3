@@ -8,7 +8,10 @@
 			loading-animation="carousel"
 		>
 			<template #service-cell="{ row }">
-				<span v-if="row.original.status" class="status-ok">
+				<span v-if="row.original.status === null" class="status-pending">
+					<font-awesome-icon :icon="['fas', 'circle-notch']" spin />
+				</span>
+				<span v-else-if="row.original.status" class="status-ok">
 					<font-awesome-icon :icon="['fas', 'circle-check']" />
 				</span>
 				<span v-else class="status-error">
@@ -17,10 +20,12 @@
 				{{ row.original.service }}
 			</template>
 			<template #status-cell="{ row }">
-				{{ row.original.status ? 'Operational' : 'Down' }}
+				{{
+					row.original.status === null ? 'Checking' : row.original.status ? 'Operational' : 'Down'
+				}}
 			</template>
 			<template #response-cell="{ row }">
-				{{ row.original.response }}
+				{{ row.original.response ?? '—' }}
 			</template>
 			<template #page-cell="{ row }">
 				<a target="_blank" :href="row.original.page">{{ row.original.page }}</a>
@@ -34,6 +39,7 @@ interface ServiceStatus {
 	service: string;
 	status: boolean | null;
 	response: string | number | null;
+	class?: string;
 	page: string;
 }
 
@@ -67,6 +73,9 @@ const columns = [
 }
 .status-error {
 	color: #e52020;
+}
+.status-pending {
+	color: #94a3b8;
 }
 .status-table {
 	padding: 30px 0 50px;

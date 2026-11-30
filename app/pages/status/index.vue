@@ -1,465 +1,291 @@
 <template>
 	<div class="status-page">
 		<BreadcrumbsBar :breadcrumbs-array="routeArray" />
-		<div class="w-100 container">
+		<div class="container mx-auto px-4 pb-12">
 			<div class="primary label-btn">
-				<h2 class="status-page__body__general__title text-primaryOeb-500">Status Services</h2>
+				<h2 class="status-page__title text-primaryOeb-500">Status Services</h2>
 			</div>
-			<div class="status-page__header">
-				<div v-if="globalStatus" class="row status-page__header__ok">
-					<div class="col-8 status-page__header__ok__column">
-						<div class="status-page__header__ok__column__text">
-							<div class="w-100">
-								<div class="w-100">
-									<span class="status-ok status-page__header__ok__title">
-										<font-awesome-icon :icon="['fas', 'signal']" /> </span
-									>All systems operational
-								</div>
-								<div class="subtitle">
-									System Update: No Ongoing Issues, All Services Are Performing Normally
-								</div>
-							</div>
-						</div>
+
+			<div
+				class="status-page__banner"
+				:class="globalStatus ? 'status-page__banner--ok' : 'status-page__banner--error'"
+			>
+				<div class="status-page__banner__text">
+					<div class="status-page__banner__headline">
+						<font-awesome-icon
+							:icon="['fas', 'signal']"
+							:class="globalStatus ? 'status-ok' : 'status-error'"
+						/>
+						<span v-if="isTableLoading">Checking services…</span>
+						<span v-else-if="globalStatus">All systems operational</span>
+						<span v-else>There is an error in some service</span>
 					</div>
-					<div class="col-4 status-page__header__error__img">
-						<img src="~/assets/images/status/status_ok_png.png" alt="welcome-header-image" />
-					</div>
+					<p class="status-page__banner__subtitle">
+						<template v-if="isTableLoading">Please wait while we contact every service.</template>
+						<template v-else-if="globalStatus">
+							System Update: No Ongoing Issues, All Services Are Performing Normally
+						</template>
+						<template v-else>
+							Service Alert: An Error Has Been Detected in some service, Our Team Is Investigating
+						</template>
+					</p>
+					<button
+						type="button"
+						class="status-page__refresh"
+						:disabled="isTableLoading"
+						@click="fetchAndPlot"
+					>
+						<font-awesome-icon :icon="['fas', 'rotate']" :spin="isTableLoading" />
+						Refresh
+					</button>
 				</div>
-				<div v-else class="row status-page__header__error">
-					<div class="col-8 status-page__header__error__column">
-						<div class="status-page__header__error__column__text">
-							<div class="w-100">
-								<div class="w-100">
-									<span class="status-error status-page__header__error__title">
-										<font-awesome-icon :icon="['fas', 'signal']" />
-									</span>
-									There is an error in some service
-								</div>
-								<div class="subtitle">
-									Service Alert: An Error Has Been Detected in some service, Our Team Is
-									Investigating
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-4 status-page__header__error__img">
-						<img src="~/assets/images/status/status_error_png.png" alt="welcome-header-image" />
-					</div>
-				</div>
+				<img
+					class="status-page__banner__img"
+					:src="globalStatus ? okImage : errorImage"
+					alt="Services status illustration"
+				/>
 			</div>
-			<div class="status-page__body">
-				<div class="status-page__body__general">
-					<div class="status-page__body__general__title__subtitle text-primaryOeb-500">
-						List of OpenEBench services
-					</div>
-					<StatusTable :services="statusGeneral" :is-table-loading="isTableLoading" />
-				</div>
-				<div class="status-page__body__container">
-					<div class="status-page__body__general__title__subtitle last text-primaryOeb-500">
-						Extended view
-					</div>
-					<div class="status-page__body__container__box">
-						<div class="status-page__body__container__box__title">
-							<span v-if="isVreServicesUp" class="status-ok">
+
+			<section>
+				<h3 class="status-page__subtitle text-primaryOeb-500">List of OpenEBench services</h3>
+				<StatusTable :services="statusGeneral" :is-table-loading="isTableLoading" />
+			</section>
+
+			<section>
+				<h3 class="status-page__subtitle text-primaryOeb-500">Extended view</h3>
+				<div class="status-page__charts">
+					<div v-for="service in services" :key="service.key" class="status-page__chart">
+						<div class="status-page__chart__title">
+							<span v-if="service.up === null" class="status-pending">
+								<font-awesome-icon :icon="['fas', 'circle-notch']" spin />
+							</span>
+							<span v-else-if="service.up" class="status-ok">
 								<font-awesome-icon :icon="['fas', 'circle-check']" />
 							</span>
 							<span v-else class="status-error">
 								<font-awesome-icon :icon="['fas', 'triangle-exclamation']" />
 							</span>
-							VRE Services. Response time: {{ vreLatency }} ms
-						</div>
-						<div class="status-page__body__container__box_graph">
-							<div ref="chartDivVre" style="width: 90%; height: 300px"></div>
-						</div>
-					</div>
-					<div class="status-page__body__container__box">
-						<div class="status-page__body__container__box__title">
-							<span v-if="isScientificServicesUp" class="status-ok">
-								<font-awesome-icon :icon="['fas', 'circle-check']" />
+							<span>
+								{{ service.title }}.
+								<span class="font-normal">
+									{{
+										service.latency !== null
+											? `Response time: ${service.latency} ms`
+											: service.up === null
+												? 'Checking…'
+												: 'No response'
+									}}
+								</span>
 							</span>
-							<span v-else class="status-error">
-								<font-awesome-icon :icon="['fas', 'triangle-exclamation']" />
-							</span>
-							API. Response time: {{ scientificLatency }} ms
 						</div>
-						<div class="status-page__body__container__box_graph">
-							<div ref="chartDivApi" style="width: 90%; height: 300px"></div>
-						</div>
-					</div>
-					<div class="status-page__body__container__box">
-						<div class="status-page__body__container__box__title">
-							<span v-if="isKeycloakServiceUp" class="status-ok">
-								<font-awesome-icon :icon="['fas', 'circle-check']" />
-							</span>
-							<span v-else class="status-error">
-								<font-awesome-icon :icon="['fas', 'triangle-exclamation']" />
-							</span>
-							Auth Service. Response time: {{ keycloakLatency }} ms
-						</div>
-						<div class="status-page__body__container__box_graph">
-							<div ref="chartDivAuth" style="width: 90%; height: 300px"></div>
-						</div>
-					</div>
-					<div class="status-page__body__container__box">
-						<div class="status-page__body__container__box__title">
-							<span v-if="isObservatoryServiceUp" class="status-ok">
-								<font-awesome-icon :icon="['fas', 'circle-check']" />
-							</span>
-							<span v-else class="status-error">
-								<font-awesome-icon :icon="['fas', 'triangle-exclamation']" />
-							</span>
-							Observatory API. Response time: {{ observatoryLatency }} ms
-						</div>
-						<div class="status-page__body__container__box_graph">
-							<div ref="chartDivObservatory" style="width: 90%; height: 300px"></div>
-						</div>
+						<div :ref="(el) => setChartRef(service.key, el)" class="status-page__chart__plot"></div>
 					</div>
 				</div>
-			</div>
+			</section>
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import BreadcrumbsBar from '@/components/Common/BreadcrumbsBar.vue';
 import StatusTable from '@/components/status/StatusTable.vue';
 import Plotly from 'plotly.js-dist';
+import okImage from '~/assets/images/status/status_ok_png.png';
+import errorImage from '~/assets/images/status/status_error_png.png';
 
 const runtimeConfig = useRuntimeConfig();
-const vreServicesUrl = `${runtimeConfig.public.VRE_URI}`;
-const scientificUrl = `${runtimeConfig.public.SCIENTIFIC_SERVICE_URL}`;
-const keycloakUrl = `${runtimeConfig.public.KEYCLOAK_HOST}`;
-const observatoryUrl = `${runtimeConfig.public.OBSERVATORY_API_URL}`;
+const CHECK_TIMEOUT_MS = 15000;
 
-const isVreServicesUp = ref<boolean | null>(null);
-const isScientificServicesUp = ref<boolean | null>(null);
-const isKeycloakServiceUp = ref<boolean | null>(null);
-const isObservatoryServiceUp = ref<boolean | null>(null);
+interface ServiceCheck {
+	key: string;
+	label: string;
+	title: string;
+	page: string;
+	recommended: number;
+	url: string;
+	init: RequestInit;
+	// Interprets the response; latency is the fetch time unless the server measured it
+	evaluate: (
+		response: Response,
+		elapsed: string
+	) => Promise<{ up: boolean; latency: string | null }>;
+	up: boolean | null;
+	latency: string | null;
+}
 
-const vreLatency = ref<string | null>(null);
-const scientificLatency = ref<string | null>(null);
-const keycloakLatency = ref<string | null>(null);
-const observatoryLatency = ref<string | null>(null);
-const chartDivVre = ref(null);
-const chartDivApi = ref(null);
-const chartDivAuth = ref(null);
-const chartDivObservatory = ref(null);
 interface ServiceStatus {
 	service: string;
 	status: boolean | null;
-	response: string | number | null | import('vue').Ref<string | null>;
+	response: string | null;
 	class: string;
 	page: string;
 }
 
-const statusGeneral = ref<ServiceStatus[]>([]);
+const vreUrl = `${runtimeConfig.public.VRE_URI}`;
+const scientificUrl = `${runtimeConfig.public.SCIENTIFIC_SERVICE_URL}`;
+const keycloakUrl = `${runtimeConfig.public.KEYCLOAK_HOST}`;
+const observatoryUrl = `${runtimeConfig.public.OBSERVATORY_API_URL}`;
+
+const services = ref<ServiceCheck[]>([
+	{
+		key: 'vre',
+		label: 'VRE',
+		title: 'VRE Services',
+		page: vreUrl,
+		recommended: 2000,
+		url: `/api/status/vre`,
+		init: { method: 'GET' },
+		evaluate: async (response, elapsed) => {
+			const data = await response.json();
+			return { up: data.up === true, latency: data.up ? (data.latency ?? elapsed) : null };
+		},
+		up: null,
+		latency: null,
+	},
+	{
+		key: 'scientific',
+		label: 'API',
+		title: 'API',
+		page: scientificUrl,
+		recommended: 1000,
+		url: `/api/status/scientific`,
+		init: { method: 'GET' },
+		evaluate: async (response, elapsed) => {
+			const data = await response.json();
+			return { up: data.up === true, latency: data.up ? (data.latency ?? elapsed) : null };
+		},
+		up: null,
+		latency: null,
+	},
+	{
+		key: 'keycloak',
+		label: 'Auth',
+		title: 'Auth Service',
+		page: keycloakUrl,
+		recommended: 2000,
+		url: `/api/status/keycloak`,
+		init: { method: 'GET' },
+		evaluate: async (response, elapsed) => {
+			const data = await response.json();
+			return { up: data.up === true, latency: data.up ? (data.latency ?? elapsed) : null };
+		},
+		up: null,
+		latency: null,
+	},
+	{
+		key: 'observatory',
+		label: 'Observatory',
+		title: 'Observatory API',
+		page: observatoryUrl,
+		recommended: 1000,
+		url: `${observatoryUrl}/stats/tools/count_total`,
+		init: { method: 'GET', headers: { 'Content-Type': 'application/json' } },
+		evaluate: async (response, elapsed) => {
+			if (!response.ok) return { up: false, latency: elapsed };
+			const data = await response.json();
+			return { up: Array.isArray(data) ? data.length > 0 : !!data, latency: elapsed };
+		},
+		up: null,
+		latency: null,
+	},
+]);
+
 const isTableLoading = ref(true);
+const chartRefs: Record<string, HTMLElement | null> = {};
 
-const recomendedTraces = [2000, 1000, 2000, 1000];
-const realTraces = ref<Record<string, string | null>>({
-	vre: null,
-	scientific: null,
-	keycloak: null,
-	observatory: null,
-});
+const setChartRef = (key: string, el: unknown) => {
+	chartRefs[key] = (el as HTMLElement | null) ?? null;
+};
 
-const globalStatus = computed(() => {
-	if (
-		isVreServicesUp.value &&
-		isScientificServicesUp.value &&
-		isKeycloakServiceUp.value &&
-		isObservatoryServiceUp.value
-	) {
-		return true;
+const globalStatus = computed(() => services.value.every((service) => service.up === true));
+
+const statusGeneral = computed<ServiceStatus[]>(() =>
+	services.value.map((service) => ({
+		service: service.label,
+		status: service.up,
+		response: service.latency,
+		class: service.up === false ? 'bg-red-500/50 dark:bg-red-400/50 animate-pulse' : '',
+		page: service.page,
+	}))
+);
+
+const checkService = async (service: ServiceCheck) => {
+	const controller = new AbortController();
+	const timeout = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
+	const start = performance.now();
+	try {
+		const response = await fetch(service.url, { ...service.init, signal: controller.signal });
+		const elapsed = (performance.now() - start).toFixed(3);
+		const result = await service.evaluate(response, elapsed);
+		service.up = result.up;
+		service.latency = result.latency;
+	} catch (error) {
+		console.log(`Error checking ${service.label}: `, error);
+		service.latency = null;
+		service.up = false;
+	} finally {
+		clearTimeout(timeout);
 	}
-	return false;
-});
+};
 
-const checkVreServices = async () => {
-	const markStart = `fetch-start-vre`;
-	const markEnd = `fetch-end-vre`;
-	const measureName = `fetch-duration-vre`;
+const drawChart = (service: ServiceCheck) => {
+	const el = chartRefs[service.key];
+	if (!el) return;
 
-	performance.mark(markStart);
+	const traceReal = {
+		x: [service.latency !== null ? Number(service.latency) : null],
+		y: [service.label],
+		type: 'bar' as const,
+		name: 'Real latency',
+		marker: { color: 'rgb(11, 87, 159)', opacity: 0.7 },
+		orientation: 'h' as const,
+	};
+	const traceRecommended = {
+		x: [service.recommended],
+		y: [service.label],
+		type: 'bar' as const,
+		name: 'Recommended maximum latency',
+		marker: { color: 'rgb(204,204,204)', opacity: 0.5 },
+		orientation: 'h' as const,
+	};
 
-	return fetch(`https://api.allorigins.win/raw?url=${vreServicesUrl}`, {
-		method: 'GET',
-		headers: {
-			'Content-Type': 'text/html',
+	Plotly.newPlot(
+		el,
+		[traceRecommended, traceReal],
+		{
+			title: { text: 'Fetch Time per Service (ms)' },
+			xaxis: { title: { text: 'Time (ms)' } },
+			barmode: 'group',
+			autosize: true,
+			margin: { t: 50, r: 20, b: 50, l: 90 },
+			legend: { orientation: 'h', y: -0.3 },
 		},
-	})
-		.then(async (response) => {
-			const status = await response.status;
-			isVreServicesUp.value = response.ok && status === 200;
-			performance.mark(markEnd);
-			performance.measure(measureName, markStart, markEnd);
-
-			vreLatency.value = performance.getEntriesByName(measureName)[0]!.duration.toFixed(3);
-			realTraces.value.vre = performance.getEntriesByName(measureName)[0]!.duration.toFixed(3);
-		})
-		.catch((error) => {
-			console.log('error on VRE fetch: ', error);
-			return false;
-		});
+		{ responsive: true, displayModeBar: false }
+	);
 };
 
-const checkScientificServices = async () => {
-	const markStart = `fetch-start-sci`;
-	const markEnd = `fetch-end-sci`;
-	const measureName = `fetch-duration-sci`;
+const fetchAndPlot = async () => {
+	isTableLoading.value = true;
+	services.value.forEach((service) => {
+		service.up = null;
+		service.latency = null;
+	});
 
-	performance.mark(markStart);
+	await Promise.all(services.value.map(checkService));
+	isTableLoading.value = false;
 
-	return fetch(`https://api.allorigins.win/raw?url=${scientificUrl}`, {
-		method: 'HEAD',
-		mode: 'cors',
-	})
-		.then(async (_response) => {
-			isScientificServicesUp.value = true;
-			performance.mark(markEnd);
-			performance.measure(measureName, markStart, markEnd);
-
-			scientificLatency.value = performance.getEntriesByName(measureName)[0]!.duration.toFixed(3);
-			realTraces.value.scientific = performance
-				.getEntriesByName(measureName)[0]!
-				.duration.toFixed(3);
-		})
-		.catch((error) => {
-			console.log('Error on API: fetch: ', error);
-			return false;
-		});
-};
-
-const checkKeycloakServices = async () => {
-	performance.mark('fetch-start');
-	const markStart = `fetch-start-keycloack`;
-	const markEnd = `fetch-end-keycloack`;
-	const measureName = `fetch-duration-keycloack`;
-
-	performance.mark(markStart);
-
-	return fetch(`https://api.allorigins.win/get?url=${keycloakUrl}`, {
-		method: 'HEAD',
-		mode: 'no-cors',
-	})
-		.then(async () => {
-			isKeycloakServiceUp.value = true;
-			performance.mark(markEnd);
-			performance.measure(measureName, markStart, markEnd);
-
-			keycloakLatency.value = performance.getEntriesByName(measureName)[0]!.duration.toFixed(3);
-			realTraces.value.keycloak = performance.getEntriesByName(measureName)[0]!.duration.toFixed(3);
-		})
-		.catch((error) => {
-			console.log('Error on Auth fetch: ', error);
-			return false;
-		});
-};
-
-const checkObservatoryServices = async () => {
-	performance.mark('fetch-start');
-	const markStart = `fetch-start-obs`;
-	const markEnd = `fetch-end-obs`;
-	const measureName = `fetch-duration-obs`;
-
-	performance.mark(markStart);
-	return fetch(`${observatoryUrl}/stats/tools/count_total`, {
-		method: 'GET',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-	})
-		.then(async (response) => {
-			const text = await response.json();
-			isObservatoryServiceUp.value = response.ok && text.length > 0;
-			performance.mark(markEnd);
-			performance.measure(measureName, markStart, markEnd);
-
-			observatoryLatency.value = performance.getEntriesByName(measureName)[0]!.duration.toFixed(3);
-			realTraces.value.observatory = performance
-				.getEntriesByName(measureName)[0]!
-				.duration.toFixed(3);
-		})
-		.catch((error) => {
-			console.log('Observatory error: ', error);
-			return false;
-		});
+	await nextTick();
+	services.value.forEach(drawChart);
 };
 
 const routeArray = [{ label: 'Status', isActualRoute: true }];
 
-const fetchAndPlot = async () => {
-	realTraces.value = {
-		vre: null,
-		scientific: null,
-		keycloak: null,
-		observatory: null,
-	};
-
-	await Promise.all([
-		checkVreServices(),
-		checkScientificServices(),
-		checkObservatoryServices(),
-		checkKeycloakServices(),
-	]);
-
-	drawChartVre();
-	drawChartApi();
-	drawChartAuth();
-	drawChartObservatory();
-
-	statusGeneral.value = [
-		{
-			service: 'VRE',
-			status: isVreServicesUp.value,
-			response: vreLatency,
-			class: isVreServicesUp.value ? '' : 'bg-red-500/50 dark:bg-red-400/50 animate-pulse',
-			page: vreServicesUrl,
-		},
-		{
-			service: 'API',
-			status: isScientificServicesUp.value,
-			response: scientificLatency,
-			class: isScientificServicesUp.value ? '' : 'bg-red-500/50 dark:bg-red-400/50 animate-pulse',
-			page: scientificUrl,
-		},
-		{
-			service: 'Auth',
-			status: isKeycloakServiceUp.value,
-			response: keycloakLatency,
-			class: isKeycloakServiceUp.value ? '' : 'bg-red-500/50 dark:bg-red-400/50 animate-pulse',
-			page: keycloakUrl,
-		},
-		{
-			service: 'Observatory',
-			status: isObservatoryServiceUp.value,
-			response: observatoryLatency,
-			class: isObservatoryServiceUp.value ? '' : 'bg-red-500/50 dark:bg-red-400/50 animate-pulse',
-			page: observatoryUrl,
-		},
-	];
-
-	isTableLoading.value = false;
-};
-
-const drawChartVre = () => {
-	if (!chartDivVre.value) return;
-
-	const traceReal = {
-		x: [vreLatency.value],
-		y: ['VRE'],
-		type: 'bar' as const,
-		name: 'Real latency',
-		marker: { color: 'rgb(11, 87, 159)', opacity: 0.7 },
-		orientation: 'h' as const,
-	};
-
-	const traceRecomended = {
-		x: [recomendedTraces[0] ?? null],
-		y: ['VRE'],
-		type: 'bar' as const,
-		name: 'Recomended maximum latency',
-		marker: { color: 'rgb(204,204,204)', opacity: 0.5 },
-		orientation: 'h' as const,
-	};
-
-	Plotly.newPlot(chartDivVre.value, [traceRecomended, traceReal], {
-		title: { text: 'Fetch Time per Service (ms)' },
-		xaxis: { tickangle: -45 },
-		yaxis: { title: { text: 'Time (ms)' } },
-		barmode: 'group',
-	});
-};
-
-const drawChartApi = () => {
-	if (!chartDivApi.value) return;
-
-	const traceReal = {
-		x: [scientificLatency.value],
-		y: ['API'],
-		type: 'bar' as const,
-		name: 'Real latency',
-		marker: { color: 'rgb(11, 87, 159)', opacity: 0.7 },
-		orientation: 'h' as const,
-	};
-
-	const traceRecomended = {
-		x: [recomendedTraces[1] ?? null],
-		y: ['API'],
-		type: 'bar' as const,
-		name: 'Recomended maximum latency',
-		marker: { color: 'rgb(204,204,204)', opacity: 0.5 },
-		orientation: 'h' as const,
-	};
-
-	Plotly.newPlot(chartDivApi.value, [traceRecomended, traceReal], {
-		title: { text: 'Fetch Time per Service (ms)' },
-		xaxis: { tickangle: -45 },
-		yaxis: { title: { text: 'Time (ms)' } },
-		barmode: 'group',
-	});
-};
-
-const drawChartAuth = () => {
-	if (!chartDivAuth.value) return;
-
-	const traceReal = {
-		x: [keycloakLatency.value],
-		y: ['Auth'],
-		type: 'bar' as const,
-		name: 'Real latency',
-		marker: { color: 'rgb(11, 87, 159)', opacity: 0.7 },
-		orientation: 'h' as const,
-	};
-
-	const traceRecomended = {
-		x: [recomendedTraces[2] ?? null],
-		y: ['Auth'],
-		type: 'bar' as const,
-		name: 'Recomended maximum latency',
-		marker: { color: 'rgb(204,204,204)', opacity: 0.5 },
-		orientation: 'h' as const,
-	};
-
-	Plotly.newPlot(chartDivAuth.value, [traceRecomended, traceReal], {
-		title: { text: 'Fetch Time per Service (ms)' },
-		xaxis: { tickangle: -45 },
-		yaxis: { title: { text: 'Time (ms)' } },
-		barmode: 'group',
-	});
-};
-
-const drawChartObservatory = () => {
-	if (!chartDivObservatory.value) return;
-
-	const traceReal = {
-		x: [observatoryLatency.value],
-		y: ['Observatory'],
-		type: 'bar' as const,
-		name: 'Real latency',
-		marker: { color: 'rgb(11, 87, 159)', opacity: 0.7 },
-		orientation: 'h' as const,
-	};
-
-	const traceRecomended = {
-		x: [recomendedTraces[3] ?? null],
-		y: ['Observatory'],
-		type: 'bar' as const,
-		name: 'Recomended maximum latency',
-		marker: { color: 'rgb(204,204,204)', opacity: 0.5 },
-		orientation: 'h' as const,
-	};
-
-	Plotly.newPlot(chartDivObservatory.value, [traceRecomended, traceReal], {
-		title: { text: 'Fetch Time per Service (ms)' },
-		xaxis: { tickangle: -45 },
-		yaxis: { title: { text: 'Time (ms)' } },
-		barmode: 'group',
-	});
-};
-
 onMounted(fetchAndPlot);
+
+onBeforeUnmount(() => {
+	Object.values(chartRefs).forEach((el) => el && Plotly.purge(el));
+});
 </script>
 
 <style scoped lang="scss">
@@ -469,81 +295,106 @@ onMounted(fetchAndPlot);
 .status-error {
 	color: #e52020;
 }
+.status-pending {
+	color: #94a3b8;
+}
 .status-page {
-	&__header {
-		font-size: 25px;
-		padding-top: 90px;
-		font-weight: bold;
-		padding-bottom: 130px;
-		& .fa-signal {
-			padding-right: 10px;
+	&__title {
+		font-size: 2rem;
+		border-bottom: 1px solid rgb(226, 232, 240);
+	}
+	&__subtitle {
+		font-size: 1.5rem;
+		border-bottom: 1px solid rgb(226, 232, 240);
+		margin-bottom: 1rem;
+	}
+	&__banner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		margin: 2rem 0 2.5rem;
+		padding: 1.5rem 2rem;
+		border-radius: 12px;
+		background-color: rgba(11, 87, 159, 0.1);
+		&--error {
+			background-color: rgba(229, 32, 32, 0.08);
 		}
-		&__ok,
-		&__error {
-			height: 110px;
-			background-color: rgba(11, 87, 159, 0.1);
-			border-radius: 10px;
-			img {
-				max-height: 350px;
-				position: absolute;
-			}
-			&__column {
-				height: 110px;
-				.subtitle {
-					font-size: 16px;
-					font-weight: 500;
-					padding-top: 20px;
-				}
-				&__text {
-					display: flex;
-					justify-content: center;
-					align-items: center;
-					height: 100%;
-					padding: 15px 30px;
-				}
-			}
-			&__img {
-				display: flex;
-				justify-content: center;
-				align-items: center;
-			}
+		&__headline {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			font-size: 1.5rem;
+			font-weight: 700;
 		}
-		&__ok {
-			&__column {
-				height: 110px;
-			}
+		&__subtitle {
+			margin: 0.5rem 0 1rem;
+			font-size: 1rem;
+			font-weight: 500;
+		}
+		&__img {
+			height: 140px;
+			width: auto;
+			object-fit: contain;
+			flex-shrink: 0;
 		}
 	}
-	&__body {
-		&__general {
-			&__title {
-				font-size: 2rem;
-				border-color: rgb(226, 232, 240);
-				border-bottom-width: 1px;
-				&__subtitle {
-					font-size: 1.5rem;
-					border-color: rgb(226, 232, 240);
-					border-bottom-width: 1px;
-					&.last {
-						margin-bottom: 30px;
-					}
-				}
-			}
+	&__refresh {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.4rem 1rem;
+		border-radius: 6px;
+		border: 1px solid rgb(11, 87, 159);
+		color: rgb(11, 87, 159);
+		font-weight: 600;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+		&:hover:not(:disabled) {
+			background-color: rgb(11, 87, 159);
+			color: #fff;
 		}
-		&__container {
-			&__box {
-				box-shadow:
-					rgba(0, 0, 0, 0.05) 0px 6px 24px 0px,
-					rgba(0, 0, 0, 0.08) 0px 0px 0px 1px !important;
-				min-height: 320px;
-				display: flex;
-				flex-direction: column;
-				transition: transform 0.4s;
-				padding: 20px 30px;
-				margin-bottom: 20px;
-			}
-			&__title {
-				margin-bottom: 20px;
+		&:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+	}
+	&__charts {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+		@media (max-width: 1023px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	&__chart {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding: 1.25rem 1.5rem;
+		border-radius: 10px;
+		box-shadow:
+			rgba(0, 0, 0, 0.05) 0px 6px 24px 0px,
+			rgba(0, 0, 0, 0.08) 0px 0px 0px 1px;
+		&__title {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			margin-bottom: 1rem;
+			font-weight: 700;
+		}
+		&__plot {
+			width: 100%;
+			height: 300px;
+		}
+	}
+	@media (max-width: 640px) {
+		&__banner {
+			flex-direction: column;
+			align-items: flex-start;
+			&__img {
+				display: none;
 			}
 		}
 	}

@@ -16,12 +16,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, type Ref } from 'vue';
 
 const runtimeConfig = useRuntimeConfig();
-const vreServicesUrl = `${runtimeConfig.public.VRE_URI}`;
-const scientificUrl = `${runtimeConfig.public.SCIENTIFIC_SERVICE_URL}`;
-const keycloakUrl = `${runtimeConfig.public.KEYCLOAK_HOST}`;
 const observatoryUrl = `${runtimeConfig.public.OBSERVATORY_API_URL}`;
 
 const isVreServicesUp = ref<boolean | null>(null);
@@ -41,44 +38,18 @@ const globalStatus = computed(() => {
 	return false;
 });
 
-const checkVreServices = async () => {
-	return fetch(`https://api.allorigins.win/raw?url=${vreServicesUrl}`, {
-		method: 'HEAD',
-		mode: 'no-cors',
-	})
-		.then(async () => {
-			isVreServicesUp.value = true;
-		})
-		.catch((_error) => {
-			return false;
-		});
+const checkServerService = async (service: string, target: Ref<boolean | null>) => {
+	try {
+		const data = await $fetch<{ up: boolean }>(`/api/status/${service}`);
+		target.value = data.up === true;
+	} catch {
+		target.value = false;
+	}
 };
 
-const checkScientificServices = async () => {
-	return fetch(`https://api.allorigins.win/raw?url=${scientificUrl}`, {
-		method: 'HEAD',
-		mode: 'no-cors',
-	})
-		.then(async () => {
-			isScientificServicesUp.value = true;
-		})
-		.catch((_error) => {
-			console.log('Error on fetch');
-			return false;
-		});
-};
-const checkKeycloakServices = async () => {
-	return fetch(`https://api.allorigins.win/raw?url=${keycloakUrl}`, {
-		method: 'HEAD',
-		mode: 'no-cors',
-	})
-		.then(async () => {
-			isKeycloakServiceUp.value = true;
-		})
-		.catch((_error) => {
-			return false;
-		});
-};
+const checkVreServices = () => checkServerService('vre', isVreServicesUp);
+const checkScientificServices = () => checkServerService('scientific', isScientificServicesUp);
+const checkKeycloakServices = () => checkServerService('keycloak', isKeycloakServiceUp);
 
 const checkObservatoryServices = async () => {
 	return fetch(`${observatoryUrl}/stats/tools/count_total`, {
