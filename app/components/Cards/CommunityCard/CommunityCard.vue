@@ -12,7 +12,7 @@
 			</div>
 			<div class="community-card__item__body">
 				<div class="w-100 community-card__item__body__header">
-					<div class="w-100">
+					<div class="w-100 community-card__item__body__name" :title="name">
 						{{ name }}
 					</div>
 				</div>
@@ -166,7 +166,7 @@ const eventsChipLink = computed(() => {
 	&__body {
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
+		justify-content: flex-start;
 		flex-grow: 1;
 		padding: 10px 15px 15px;
 		font-size: 14px;
@@ -179,20 +179,32 @@ const eventsChipLink = computed(() => {
 			border: none;
 			line-height: 1.375rem;
 			letter-spacing: 0.0071428571em;
-			font-weight: 550;
-			padding-bottom: 16px;
+			font-weight: 500;
+			padding-bottom: 12px;
 
 			div {
 				border: none;
 			}
 		}
 
+		&__name {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 3;
+			line-clamp: 3;
+			overflow: hidden;
+			min-height: 4.125rem; /* 3 lines */
+		}
+
 		&__content {
 			&__wrapper {
 				display: flex;
 				flex-wrap: wrap;
+				align-content: flex-start;
 				gap: 10px;
 				padding-bottom: 16px;
+				/* Same chip row height in every card */
+				min-height: 44px;
 
 				a {
 					height: 28px;

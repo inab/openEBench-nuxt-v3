@@ -11,7 +11,7 @@
 			<div class="chips-container" :class="{ 'show-chips': isHovered }">
 				<a
 					v-if="member.orcid"
-					class="relative grid select-none items-center whitespace-nowrap rounded-full bg-gray-900/10 py-1.5 px-3"
+					class="social-chip relative grid select-none items-center whitespace-nowrap rounded-full bg-gray-900/10 py-1.5 px-3"
 					target="_blank"
 					:href="member.orcid"
 				>
@@ -19,7 +19,7 @@
 				</a>
 				<a
 					v-if="member.github"
-					class="relative grid select-none items-center whitespace-nowrap rounded-full bg-gray-900/10 py-1.5 px-3"
+					class="social-chip relative grid select-none items-center whitespace-nowrap rounded-full bg-gray-900/10 py-1.5 px-3"
 					target="_blank"
 					:href="member.github"
 				>
@@ -83,17 +83,19 @@
 				</div>
 
 				<!-- Roles container with Vue transition -->
-				<div v-if="isRolesExpanded" class="roles-container">
-					<h5 class="roles-title">Takes part on:</h5>
-					<ul class="roles-list">
-						<li v-for="(role, index) in sortedRoles" :key="index" class="role-item">
-							{{ role }}
-						</li>
-					</ul>
-					<div class="close-button" @click.stop="closeRoles">
-						<font-awesome-icon :icon="['fas', 'xmark']" />
+				<Transition name="roles-slide">
+					<div v-if="isRolesExpanded" class="roles-container">
+						<h5 class="roles-title">Takes part on:</h5>
+						<ul class="roles-list">
+							<li v-for="(role, index) in sortedRoles" :key="index" class="role-item">
+								{{ role }}
+							</li>
+						</ul>
+						<div class="close-button" @click.stop="closeRoles">
+							<font-awesome-icon :icon="['fas', 'xmark']" />
+						</div>
 					</div>
-				</div>
+				</Transition>
 			</div>
 		</div>
 	</div>
@@ -207,8 +209,22 @@ function handleClickOutside() {
 }
 
 .main-card:hover {
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 20%);
-	transition: box-shadow 0.3s ease-in-out;
+	transform: scale(1.05);
+	box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
+}
+
+/* Roles panel slide-up transition */
+.roles-slide-enter-active,
+.roles-slide-leave-active {
+	transition:
+		transform 0.3s ease,
+		opacity 0.3s ease;
+}
+
+.roles-slide-enter-from,
+.roles-slide-leave-to {
+	transform: translateY(100%);
+	opacity: 0;
 }
 
 .main-card:hover .grayscale-image {
@@ -236,17 +252,44 @@ function handleClickOutside() {
 	display: flex;
 	flex-direction: column;
 	gap: 5px;
-	overflow: hidden;
 	transition:
 		top 0.3s ease,
 		opacity 0.3s ease;
 	top: -15%; /* Initially hidden off-screen */
 	opacity: 0;
+	pointer-events: none;
+}
+
+.social-chip {
+	cursor: pointer;
+	transition:
+		transform 0.2s ease,
+		background-color 0.2s ease,
+		box-shadow 0.2s ease;
+
+	.logo {
+		transition: transform 0.2s ease;
+	}
+
+	&:hover {
+		transform: translateY(-2px) scale(1.12);
+		background-color: #fff;
+		box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+
+		.logo {
+			transform: rotate(-8deg) scale(1.1);
+		}
+	}
+
+	&:active {
+		transform: scale(0.95);
+	}
 }
 
 .show-chips {
 	top: 10px; /* Slide in when hovered */
 	opacity: 1;
+	pointer-events: auto;
 }
 
 /* Circle container styles */
@@ -409,6 +452,7 @@ function handleClickOutside() {
 	.chips-container {
 		top: 10px;
 		opacity: 1;
+		pointer-events: auto;
 	}
 
 	/* Main card styles */

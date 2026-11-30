@@ -1,6 +1,6 @@
 <template>
 	<a :href="href" target="_blank" class="card-link">
-		<div class="card mb-5 mx-3 main-card card-hover">
+		<div class="card main-card">
 			<div class="image-container">
 				<!-- custom styles for ELIXIR STEERS -->
 				<img
@@ -29,17 +29,18 @@ defineProps<{
 /* Main card styles */
 .main-card {
 	border: none;
-	min-width: 340px;
-	max-width: 345px;
+	width: 100%;
+	height: 100%;
 	min-height: 250px;
 	transition:
 		transform 0.3s ease-in-out,
 		box-shadow 0.3s ease-in-out;
-	box-shadow: 0 1px 6px 1px rgba(0, 0, 0, 0.1); /* Initial shadow */
+	box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px 0px;
 }
 
 .main-card:hover {
-	box-shadow: 0 6px 16px 2px rgba(0, 0, 0, 0.2);
+	transform: scale(1.05);
+	box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
 }
 
 .image-container {
@@ -56,6 +57,15 @@ defineProps<{
 }
 
 .card-link {
+	display: block;
+	width: 100%;
+	max-width: 345px;
+	height: 100%;
 	text-decoration: none;
+	color: inherit;
+}
+
+h5 {
+	padding-bottom: 1rem;
 }
 </style>

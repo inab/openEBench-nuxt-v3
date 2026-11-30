@@ -63,8 +63,8 @@ function toggleExpand() {
 }
 
 .alumni-card:hover {
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-	transition: box-shadow 0.3s ease-in-out;
+	transform: scale(1.05);
+	box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
 }
 
 .name {
