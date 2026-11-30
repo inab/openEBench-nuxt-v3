@@ -81,6 +81,14 @@
 	background-color: var(--color-primary-500);
 }
 
+.oeb-tabs
+	> [data-slot='list']
+	> [data-slot='trigger'][data-state='inactive']
+	[data-slot='leadingIcon'] {
+	color: var(--color-primary-500);
+}
+
 .oeb-tabs > [data-slot='list'] > [data-slot='trigger'][data-state='inactive']:not(:disabled):hover {
 	color: var(--color-primary-500);
+	background-color: rgba(255, 255, 255, 0.6);
 }

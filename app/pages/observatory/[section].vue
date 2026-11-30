@@ -132,12 +132,13 @@ const breadcrumbs = ref([
 }
 
 /* Active tab */
-.custom-tabs button:hover {
-	color: #0b579f;
+.custom-tabs button:not(.active):hover {
+	color: var(--color-primaryOeb-500);
+	background-color: rgba(255, 255, 255, 0.6);
 }
 .custom-tabs button.active {
 	color: #ffffff;
-	background-color: #0b579f !important;
+	background-color: var(--color-primaryOeb-500) !important;
 }
 
 /* Icons within the tab */
@@ -146,5 +147,9 @@ const breadcrumbs = ref([
 	width: 1rem;
 	height: 1rem;
 	flex-shrink: 0;
+}
+
+.custom-tabs button:not(.active) .tab-icon {
+	color: var(--color-primaryOeb-500);
 }
 </style>

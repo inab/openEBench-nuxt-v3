@@ -4,7 +4,7 @@
 			<template #default="{ item, index }">
 				<div class="flex items-center gap-2 relative truncate w-full" @click="onTabClick(index)">
 					<!-- Render the icon -->
-					<i :class="item.icon" class="text-lg"></i>
+					<i :class="item.icon" data-slot="leadingIcon" class="text-lg"></i>
 					<!-- Render the label -->
 					<span>{{ item.label }}</span>
 				</div>

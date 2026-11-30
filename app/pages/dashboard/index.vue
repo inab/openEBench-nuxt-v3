@@ -569,6 +569,7 @@ watch(
 
 	.custom-button-primary {
 		border-radius: 20px;
+		border: 1px solid var(--color-primary-500);
 		background-color: var(--color-primary-500);
 		padding: 10px 20px;
 		cursor: pointer;
@@ -582,7 +583,6 @@ watch(
 			}
 		}
 		&:hover {
-			border: 1px solid #0b579f;
 			background-color: white;
 			color: var(--color-primary-500);
 			&:hover .dashboard-link {

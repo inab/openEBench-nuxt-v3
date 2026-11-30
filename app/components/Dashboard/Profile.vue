@@ -15,12 +15,7 @@
 							class="rounded-full w-24 h-24"
 						/>
 					</div>
-					<UForm
-						:schema="v.safeParser(schema)"
-						:state="state"
-						class="space-y-4 row"
-						@submit="onSubmit"
-					>
+					<UForm :schema="v.safeParser(schema)" :state="state" class="space-y-4" @submit="onSubmit">
 						<div class="row">
 							<UFormGroup label="Name" name="name" class="col-4 mt-0">
 								<UInput
@@ -42,9 +37,19 @@
 									placeholder="ORCID"
 								/>
 							</UFormGroup>
+							<UFormGroup label="Email" name="email" class="col-4 mt-0">
+								<UInput
+									v-model="state.email"
+									disabled
+									class="custom-input"
+									color="neutral"
+									variant="outline"
+									placeholder="Email"
+								/>
+							</UFormGroup>
 						</div>
-						<div class="row pt-2">
-							<UFormGroup label="User name" name="username" class="col-4 mt-0 pb-3">
+						<div class="row pt-4">
+							<UFormGroup label="User name" name="username" class="col-4 mt-0">
 								<UInput
 									v-model="state.name"
 									disabled
@@ -59,16 +64,6 @@
 							</UFormGroup>
 							<UFormGroup label="Surname" name="surname" class="col-4 mt-0">
 								<UInput v-model="state.surname" class="custom-input" placeholder="Surname" />
-							</UFormGroup>
-							<UFormGroup label="Email" name="email" class="col-4">
-								<UInput
-									v-model="state.email"
-									disabled
-									class="custom-input"
-									color="neutral"
-									variant="outline"
-									placeholder="Email"
-								/>
 							</UFormGroup>
 						</div>
 						<div class="pt-4">

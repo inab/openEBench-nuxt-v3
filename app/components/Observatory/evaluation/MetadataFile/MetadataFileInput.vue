@@ -2,7 +2,7 @@
 	<div class="container mx-auto p-4">
 		<UTabs :items="items" class="w-full oeb-tabs">
 			<template #leading="{ item }">
-				<UIcon :name="item.icon" class="size-4" />
+				<UIcon :name="item.icon" data-slot="leadingIcon" class="size-4" />
 			</template>
 			<template #content="{ item: tab }">
 				<UCard
