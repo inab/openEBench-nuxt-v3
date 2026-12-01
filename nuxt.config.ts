@@ -127,6 +127,18 @@ export default defineNuxtConfig({
 
 	hooks: {
 		'pages:extend': (pages) => {
+			// These files back parameterized custom routes rather than literal "community" URLs.
+			const placeholderPaths = new Set([
+				'/benchmarking/community',
+				'/benchmarking/community/challenge',
+				'/benchmarking/community/challenge/participants',
+			]);
+			for (let i = pages.length - 1; i >= 0; i--) {
+				const page = pages[i];
+				if (page && placeholderPaths.has(page.path)) {
+					pages.splice(i, 1);
+				}
+			}
 			customRoutes.forEach((customRoute) => {
 				pages.push(customRoute);
 			});

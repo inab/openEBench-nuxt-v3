@@ -76,26 +76,6 @@ export const customRoutes = [
 		),
 	},
 	{
-		name: 'dashboard-contacts',
-		path: '/dashboard/contacts',
-		file: resolve(__dirname, 'app/pages/dashboard/contacts/index.vue'),
-	},
-	{
-		name: 'dashboard-contacts-add',
-		path: '/dashboard/contacts/add',
-		file: resolve(__dirname, 'app/pages/dashboard/contacts/add.vue'),
-	},
-	{
-		name: 'dashboard-metrics',
-		path: '/dashboard/metrics',
-		file: resolve(__dirname, 'app/pages/dashboard/metrics/index.vue'),
-	},
-	{
-		name: 'dashboard-metrics-id',
-		path: '/dashboard/metrics/:id',
-		file: resolve(__dirname, 'app/pages/dashboard/metrics/[id].vue'),
-	},
-	{
 		name: 'dashboard-metrics-playground',
 		path: '/dashboard/metrics-playground',
 		file: resolve(__dirname, 'app/pages/dashboard/metrics_playground/index.vue'),
@@ -112,20 +92,5 @@ export const customRoutes = [
 		name: 'dashboard-community-contribute',
 		path: '/dashboard/contribute/:community_id',
 		file: resolve(__dirname, 'app/pages/dashboard/contribute/[id].vue'),
-	},
-	{
-		name: 'dashboard-users',
-		path: '/dashboard/users',
-		file: resolve(__dirname, 'app/pages/dashboard/users/index.vue'),
-	},
-	{
-		name: 'dashboard-communications',
-		path: '/dashboard/communications',
-		file: resolve(__dirname, 'app/pages/dashboard/communications/index.vue'),
-	},
-	{
-		name: 'dashboard-submission',
-		path: '/dashboard/submission',
-		file: resolve(__dirname, 'app/pages/dashboard/submission/index.vue'),
 	},
 ];
