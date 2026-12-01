@@ -42,7 +42,22 @@ export default defineNuxtConfig({
 				},
 			},
 		},
-		plugins: [svgLoader()],
+		plugins: [
+			svgLoader(),
+			{
+				name: 'nuxt-css-sourcemap-compat',
+				enforce: 'post',
+				config(config) {
+					// Nuxt still supplies Vite's deprecated CSS sourcemap option.
+					if (config.css?.devSourcemap === undefined) return;
+					config.dev ??= {};
+					if (typeof config.dev.sourcemap !== 'boolean') {
+						config.dev.sourcemap = { css: config.css.devSourcemap, ...config.dev.sourcemap };
+					}
+					delete config.css.devSourcemap;
+				},
+			},
+		],
 		optimizeDeps: {
 			include: [
 				'dompurify',
