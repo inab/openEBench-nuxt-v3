@@ -8,7 +8,7 @@
 				</div>
 				<UButton
 					:to="participantsLink"
-					icon="i-heroicons-users"
+					icon="i-heroicons-cube"
 					trailing-icon="i-heroicons-arrow-right-20-solid"
 					class="benchmarking-challenge__participants-btn"
 				>
@@ -222,6 +222,11 @@ const routeArray = computed(() => {
 		justify-content: space-between;
 		gap: 12px;
 		padding-bottom: 8px;
+	}
+
+	&__participants-btn,
+	&__participants-btn:hover {
+		text-decoration: none;
 	}
 
 	&__title {

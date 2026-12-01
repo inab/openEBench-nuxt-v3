@@ -173,6 +173,11 @@ function getPreparedData() {
 
 		const participantLabel = dataGraph.value.label ?? dataGraph.value.name ?? '';
 		const rawEntries = dataGraph.value.inline_data?.challenge_participants ?? [];
+		const dates = dataGraph.value.inline_data?.visualization?.dates ?? dataGraph.value.dates;
+		const modification =
+			typeof dates === 'object' && dates !== null && 'modification' in dates
+				? dates.modification
+				: (dates ?? null);
 
 		const radarParticipants = rawEntries.map((entry) => ({
 			label: participantLabel,
@@ -207,7 +212,7 @@ function getPreparedData() {
 			challenge_participants: radarParticipants,
 			visualization: {
 				dates: {
-					modification: dataGraph.value.inline_data?.visualization?.dates ?? '',
+					modification,
 				},
 				representations: [
 					{

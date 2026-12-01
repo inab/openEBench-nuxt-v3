@@ -104,22 +104,24 @@ await challengeAPI(challengeId).then((response) => {
 	participants.value = Object.values(participants.value);
 
 	if (participants.value.length > 0) {
-		const charData = participants.value[0]!.assessments?.[0]?.dates ?? null;
-
 		for (const [_key, value] of Object.entries(participants.value)) {
+			const dates =
+				value.assessments.find(
+					(assessment) => assessment.datalink?.inline_data && assessment.dates?.modification
+				)?.dates ?? null;
 			itemObj = {
 				_id: value._id,
 				key: value._id,
 				name: value.participant_label,
 				label: value.participant_label,
-				dates: charData,
+				dates,
 				dataset_contact_ids: '',
 				inline_data: {
 					challenge_participants: [],
 					visualization: {
 						type: 'radar-plot',
 						schema_url: value.datalink?.uri ?? null,
-						dates: charData,
+						dates,
 					},
 				},
 			};

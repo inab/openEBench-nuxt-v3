@@ -133,7 +133,7 @@ export interface ChallengeDataset {
 }
 
 export interface ParticipantAssessment {
-	dates?: unknown;
+	dates?: { modification?: string | null } | null;
 	_metadata?: Record<string, string>;
 	depends_on: { metrics_id?: unknown };
 	datalink?: { inline_data?: InlineData };
