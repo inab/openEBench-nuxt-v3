@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, onMounted, watch, nextTick } from 'vue';
+import { onMounted, watch, nextTick } from 'vue';
 import Plotly from 'plotly.js-dist';
 import { activeTabIndex } from '@/components/Common/state.js';
 import { getPlotElement, resizePlot } from '~/utils/resizePlot';

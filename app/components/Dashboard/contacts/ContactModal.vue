@@ -259,7 +259,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, defineEmits, useTemplateRef, nextTick } from 'vue';
+import { ref, watch, computed, useTemplateRef, nextTick } from 'vue';
 import type { FormSubmitEvent } from '#ui/types';
 import CustomModal from '@/components/Common/CustomModal.vue';
 import { useUser } from '~~/stores/user.ts';

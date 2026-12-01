@@ -34,7 +34,6 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps } from 'vue';
 import type { ChallengeMetricCategory } from '~~/types/challenge_metric';
 import CustomSubtitle from '@/components/Common/CustomSubtitle.vue';
 import TableLoading from '@/components/Dashboard/entries/TableLoading.vue';

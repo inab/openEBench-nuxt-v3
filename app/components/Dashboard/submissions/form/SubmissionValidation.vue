@@ -67,7 +67,7 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { ref, defineProps } from 'vue';
+import { ref } from 'vue';
 
 const description = ref('');
 const tags = ref('');

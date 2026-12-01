@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, computed } from 'vue';
+import { computed } from 'vue';
 
 import PlotBar from '@/components/Dashboard/metrics/plots/demo/PlotBar.vue';
 import PlotScatter from '@/components/Dashboard/metrics/plots/demo/PlotScatter.vue';

@@ -232,7 +232,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, defineEmits } from 'vue';
+import { ref, watch } from 'vue';
 import type { FormErrorEvent, FormSubmitEvent } from '#ui/types';
 import CustomModal from '@/components/Common/CustomModal.vue';
 import type { Metric } from '~~/types/challenge_metric';

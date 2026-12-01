@@ -69,7 +69,7 @@
 
 <script setup lang="ts">
 import AppPagination from '@/components/Common/AppPagination.vue';
-import { ref, defineProps, computed, defineEmits } from 'vue';
+import { ref, computed } from 'vue';
 import type { Metric } from '~~/types/challenge_metric';
 import MetricModal from '@/components/Dashboard/metrics/MetricModal.vue';
 

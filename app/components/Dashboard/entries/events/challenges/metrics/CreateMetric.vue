@@ -83,7 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, defineEmits } from 'vue';
+import { ref, computed } from 'vue';
 import type { FormSubmitEvent } from '#ui/types';
 import { object, string, array, safeParse } from 'valibot';
 

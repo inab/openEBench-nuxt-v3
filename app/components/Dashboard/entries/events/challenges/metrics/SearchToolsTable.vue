@@ -45,7 +45,7 @@
 
 <script setup lang="ts">
 import AppPagination from '@/components/Common/AppPagination.vue';
-import { ref, defineProps, computed, defineEmits, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useMetrics } from '~~/stores/metrics.ts';
 import TableLoading from '@/components/Dashboard/entries/TableLoading.vue';
 import type { Challenge } from '~~/types/challenge';

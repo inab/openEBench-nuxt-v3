@@ -218,7 +218,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, defineEmits } from 'vue';
+import { ref, computed } from 'vue';
 import type { Metric } from '~~/types/challenge_metric';
 import type { ChartDefault } from '~~/types/visualizations';
 import { ChartBar, ChartBox, ChartRadar, ChartScatter } from '~~/constants/visualization_const';
