@@ -1,23 +1,18 @@
 import { mount } from '@vue/test-utils';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import Index from '@/pages/dashboard/index.vue';
 import authMiddleware from '../../../../app/middleware/requireAuth';
 
 const mockFetch = vi.hoisted(() => vi.fn());
 
-vi.mock('#build/fetch.mjs', () => ({
-	$fetch: mockFetch,
-}));
-
-vi.mock('#imports', async () => {
-	const actual = await vi.importActual('#imports');
-
+vi.mock('#build/fetch.client.mjs', async (importOriginal) => {
+	const original = await importOriginal<typeof import('#build/fetch')>();
 	return {
-		...actual,
-		useRuntimeConfig: () => ({
-			public: {
-				SCIENTIFIC_SERVICE_URL_API: 'https://dev.openebench.bsc.es/api/scientific/',
+		$fetch: new Proxy(original.$fetch, {
+			apply(target, thisArg, args) {
+				if (mockFetch.getMockImplementation()) return mockFetch(...args);
+				return Reflect.apply(target, thisArg, args);
 			},
 		}),
 	};
@@ -42,7 +37,12 @@ vi.mock('@/middleware/requireAuth', () => ({
 
 describe('Dashboard Index', () => {
 	beforeEach(() => {
+		mockFetch.mockReset();
 		vi.clearAllMocks();
+	});
+
+	afterEach(() => {
+		mockFetch.mockReset();
 	});
 
 	it('allows authenticated users', () => {
@@ -97,6 +97,10 @@ describe('Dashboard Index', () => {
 		await wrapper.vm.countTotalMetrics();
 
 		expect(wrapper.vm.totalMetrics).toEqual(mockResponse.length);
+		expect(mockFetch).toHaveBeenCalledWith(
+			expect.stringMatching(/staged\/Metrics$/),
+			expect.any(Object)
+		);
 	});
 
 	it('update totalTools with the length of fetched data', async () => {
@@ -117,6 +121,10 @@ describe('Dashboard Index', () => {
 		await wrapper.vm.countTotalTools();
 
 		expect(wrapper.vm.totalTools).toEqual(mockResponse.length);
+		expect(mockFetch).toHaveBeenCalledWith(
+			expect.stringMatching(/staged\/Tool$/),
+			expect.any(Object)
+		);
 	});
 
 	it('update totalCommunities with the length of fetched data', async () => {
@@ -137,6 +145,10 @@ describe('Dashboard Index', () => {
 		await wrapper.vm.countTotalCommunities();
 
 		expect(wrapper.vm.totalCommunities).toEqual(mockResponse.length);
+		expect(mockFetch).toHaveBeenCalledWith(
+			expect.stringMatching(/staged\/Community$/),
+			expect.any(Object)
+		);
 	});
 
 	it('update totalContacts with the length of fetched data', async () => {
@@ -157,5 +169,9 @@ describe('Dashboard Index', () => {
 		await wrapper.vm.countTotalContacts();
 
 		expect(wrapper.vm.totalContacts).toEqual(mockResponse.length);
+		expect(mockFetch).toHaveBeenCalledWith(
+			expect.stringMatching(/staged\/Contact$/),
+			expect.any(Object)
+		);
 	});
 });

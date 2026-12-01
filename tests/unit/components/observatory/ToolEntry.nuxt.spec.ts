@@ -40,6 +40,7 @@ describe('tool entry', () => {
 			global: {
 				stubs: {
 					UIcon: { props: ['name'], template: '<span :data-icon="name" />' },
+					UTooltip: { template: '<div><slot /></div>' },
 				},
 			},
 		});
