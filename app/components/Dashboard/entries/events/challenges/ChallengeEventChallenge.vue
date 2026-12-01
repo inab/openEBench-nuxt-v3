@@ -380,7 +380,7 @@ const eventId = ref(props.eventId);
 const contactsData = ref<ContactOption[]>([]);
 const errors = ref<string[]>([]);
 const oks = ref<string>('');
-const selectedTab = ref('0');
+const selectedTab = ref<string | number>('0');
 const localDates = ref({
 	dates: {
 		challenge_start: new Date(),
@@ -549,7 +549,7 @@ const fetchContacts = async (token: string): Promise<void> => {
 	}
 };
 
-function changeSelected(index: string) {
+function changeSelected(index: string | number) {
 	selectedTab.value = index;
 }
 

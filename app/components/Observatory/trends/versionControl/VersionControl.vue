@@ -54,7 +54,10 @@
 		<div v-if="versionControlVisible" class="row justify-center mt-4">
 			<div class="col-lg-10 col-md-12">
 				<USkeleton v-if="isversionControlRepositoriesLoading" class="mb-5 mx-auto" />
-				<VersionControlPlot v-else :x-values="x" :y-values="y" />
+				<Suspense v-else>
+					<VersionControlPlot :x-values="x" :y-values="y" />
+					<template #fallback><USkeleton class="h-52 mb-5 mx-auto" /></template>
+				</Suspense>
 			</div>
 			<div class="col-lg-11">
 				<p class="mt-8 ml-6 mb-0 text-center">
@@ -71,13 +74,14 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, computed } from 'vue';
+import { onBeforeMount, computed, defineAsyncComponent } from 'vue';
 import { useTrends } from '~~/stores/observatory/trends';
-import VersionControlPlot from './VersionControlPlot.vue';
 import { useObservatory } from '~~/stores/observatory/index';
 import noDataAvailable from '@/layouts/noDataAvailableImg.vue';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';
 import { embedCodes } from '~/components/Observatory/visualizations/embedCodes.js';
+
+const VersionControlPlot = defineAsyncComponent(() => import('./VersionControlPlot.vue'));
 
 // Stores
 const trendsStore = useTrends();

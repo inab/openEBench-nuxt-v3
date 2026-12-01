@@ -3,43 +3,99 @@
 		<BreadcrumbsBar :breadcrumbs-array="breadcrumbs" />
 
 		<div class="container">
-			<!-- Tabs -->
-			<ul class="custom-tabs">
-				<li v-for="(tab, index) in tabsItems" :key="tab.label">
-					<button :class="{ active: activeTabIndex === index }" @click="setActiveTab(index)">
-						<span class="tab-icon">
-							<UIcon :name="tab.icon" class="size-4" />
-						</span>
-						<span>{{ tab.label }}</span>
-					</button>
-				</li>
-			</ul>
+			<div class="overflow-x-auto mb-2">
+				<UTabs
+					:items="tabsItems"
+					:model-value="String(activeTabIndex)"
+					:content="false"
+					class="w-full min-w-max oeb-tabs"
+					@update:model-value="setActiveTab"
+				/>
+			</div>
 
 			<!-- Tab Contents -->
 			<div class="custom-tab">
-				<component :is="currentTabComponent" />
+				<div v-if="showTabLoading" class="tab-loading" role="status" aria-live="polite">
+					<span class="sr-only">Loading {{ tabsItems[activeTabIndex]?.label }}...</span>
+					<USkeleton class="h-8 w-64 max-w-full mb-4" />
+					<USkeleton class="h-4 w-full mb-2" />
+					<USkeleton class="h-4 w-3/4 mb-8" />
+					<USkeleton class="h-48 w-full" />
+				</div>
+				<div v-else-if="tabLoadError" class="tab-loading" role="alert">
+					<span>Could not load this section.</span>
+					<UButton variant="outline" @click="loadTab(activeTabIndex)">Try again</UButton>
+				</div>
+				<component
+					:is="currentTabComponent"
+					v-else-if="currentTabComponent"
+					:class="{ 'tab-content-enter': loadedTabIndex === 1 || loadedTabIndex === 2 }"
+				/>
 			</div>
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
+import { ref, watch, shallowRef, onBeforeUnmount, type Component } from 'vue';
 import { useRoute, useRouter } from 'nuxt/app';
 import tabsItems from '@/components/Header/HeaderMenu/subMenuEntriesObservatory.js';
 import BreadcrumbsBar from '@/components/Common/BreadcrumbsBar.vue';
-import Trends from '@/components/Observatory/trends/Trends.vue';
-import FairnessScoreboard from '@/components/Observatory/fairness/FAIRness.vue';
-import FAIRsoftEvaluator from '@/components/Observatory/evaluation/Evaluation.vue';
-import Data from '@/components/Observatory/data/Data.vue';
-import Overview from '@/components/Observatory/Overview.vue';
 import { activeTabIndex } from '@/components/Common/state.js';
+
+definePageMeta({ key: 'observatory-section' });
 
 const route = useRoute();
 const router = useRouter();
 
-// Mapeo tab → componente
-const tabComponents = [Overview, Trends, FairnessScoreboard, FAIRsoftEvaluator, Data];
+const tabLoaders = [
+	() => import('@/components/Observatory/Overview.vue'),
+	() => import('@/components/Observatory/trends/Trends.vue'),
+	() => import('@/components/Observatory/fairness/FAIRness.vue'),
+	() => import('@/components/Observatory/evaluation/Evaluation.vue'),
+	() => import('@/components/Observatory/data/Data.vue'),
+];
+const currentTabComponent = shallowRef<Component | null>(null);
+const loadedTabIndex = ref<number | null>(null);
+const showTabLoading = ref(false);
+const tabLoadError = ref(false);
+let loadSequence = 0;
+let loadingTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function loadTab(index: number) {
+	const sequence = ++loadSequence;
+	clearTimeout(loadingTimer);
+	tabLoadError.value = false;
+	if (!showTabLoading.value) {
+		loadingTimer = setTimeout(() => {
+			if (sequence === loadSequence) showTabLoading.value = true;
+		}, 250);
+	}
+
+	try {
+		const loader = tabLoaders[index];
+		if (!loader) throw new Error(`Unknown Observatory tab: ${index}`);
+		const component = await loader();
+		if (sequence !== loadSequence) return;
+		currentTabComponent.value = component.default;
+		loadedTabIndex.value = index;
+	} catch (error) {
+		if (sequence !== loadSequence) return;
+		console.error('Error loading Observatory section:', error);
+		tabLoadError.value = true;
+	} finally {
+		if (sequence === loadSequence) {
+			clearTimeout(loadingTimer);
+			showTabLoading.value = false;
+		}
+	}
+}
+
+watch(activeTabIndex, loadTab, { immediate: true });
+onBeforeUnmount(() => {
+	loadSequence++;
+	clearTimeout(loadingTimer);
+});
 
 // --- URL → Tab (cuando cambia la ruta)
 watch(
@@ -63,7 +119,7 @@ watch(activeTabIndex, (newIndex) => {
 		return;
 	}
 	const newRoute = `/${selectedTab.path}`;
-	if (route.fullPath !== newRoute) {
+	if (route.path !== newRoute) {
 		router.replace(newRoute);
 	}
 });
@@ -76,12 +132,10 @@ watch(activeTabIndex, (newIndex) => {
 });
 
 // Change tab
-function setActiveTab(index: number) {
-	activeTabIndex.value = index;
+function setActiveTab(value: string | number) {
+	const index = Number(value);
+	if (tabsItems[index]) activeTabIndex.value = index;
 }
-
-// Computed for each tab's content
-const currentTabComponent = computed(() => tabComponents[activeTabIndex.value]);
 
 // Breadcrumbs
 const breadcrumbs = ref([
@@ -97,59 +151,9 @@ const breadcrumbs = ref([
 	border-radius: 0.5rem;
 }
 
-.custom-tabs {
-	display: grid;
-	grid-template-columns: repeat(5, minmax(max-content, 1fr));
-	position: relative;
-	background-color: #f3f4f6;
-	border-radius: 0.5rem;
-	padding: 0.25rem;
-	height: 2.5rem;
-	align-items: center;
-	width: 100%;
-	overflow-x: auto;
-	margin-bottom: 0.5rem;
-}
-
-/* Tab buttons */
-.custom-tabs button {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-	height: 2rem;
-	padding: 0 0.75rem;
-	font-size: 0.875rem;
-	font-weight: 500;
-	border-radius: 0.375rem;
-	color: #6b7280;
-	background: transparent;
-	border: none;
-	cursor: pointer;
-	transition: all 0.2s ease-out;
-	z-index: 10;
-}
-
-/* Active tab */
-.custom-tabs button:not(.active):hover {
-	color: var(--color-primaryOeb-500);
-	background-color: rgba(255, 255, 255, 0.6);
-}
-.custom-tabs button.active {
-	color: #ffffff;
-	background-color: var(--color-primaryOeb-500) !important;
-}
-
-/* Icons within the tab */
-.custom-tabs button .tab-icon {
-	margin-right: 0.5rem;
-	width: 1rem;
-	height: 1rem;
-	flex-shrink: 0;
-}
-
-.custom-tabs button:not(.active) .tab-icon {
-	color: var(--color-primaryOeb-500);
+.tab-loading {
+	padding: 2rem;
+	min-height: 24rem;
+	color: var(--color-gray-500);
 }
 </style>

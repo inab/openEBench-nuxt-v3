@@ -57,7 +57,10 @@
 				</div>
 
 				<div v-else>
-					<FormatsPlot v-if="checkData" :data="inputFormatsPlotData" color="#F7B55E" />
+					<Suspense v-if="checkData">
+						<FormatsPlot :data="inputFormatsPlotData" color="#F7B55E" />
+						<template #fallback><USkeleton class="h-80 mb-3 mx-10" /></template>
+					</Suspense>
 
 					<noDataAvailable v-else />
 
@@ -78,7 +81,10 @@
 				</div>
 
 				<div v-else>
-					<FormatsPlot v-if="checkData" :data="outputFormatsPlotData" color="#6FAD6F" />
+					<Suspense v-if="checkData">
+						<FormatsPlot :data="outputFormatsPlotData" color="#6FAD6F" />
+						<template #fallback><USkeleton class="h-80 mb-3 mx-10" /></template>
+					</Suspense>
 
 					<noDataAvailable v-else />
 
@@ -105,13 +111,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import FormatsPlot from './FormatsPlot.vue';
+import { computed, onMounted, defineAsyncComponent } from 'vue';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';
 import noDataAvailable from '@/layouts/noDataAvailableImg.vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import { embedCodes } from '~/components/Observatory/visualizations/embedCodes.js';
+
+const FormatsPlot = defineAsyncComponent(() => import('./FormatsPlot.vue'));
 
 // Store
 const trendsStore = useTrends();

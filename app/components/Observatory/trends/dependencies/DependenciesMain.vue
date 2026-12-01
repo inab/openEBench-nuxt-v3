@@ -55,7 +55,10 @@
 			</div>
 
 			<div v-else>
-				<DependenciesPlot v-if="checkData" :data="dependenciesPlotData" />
+				<Suspense v-if="checkData">
+					<DependenciesPlot :data="dependenciesPlotData" />
+					<template #fallback><USkeleton class="h-80 mb-3 mx-10" /></template>
+				</Suspense>
 
 				<noDataAvailable v-else />
 			</div>
@@ -79,13 +82,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import DependenciesPlot from './DependenciesPlot.vue';
+import { computed, onMounted, defineAsyncComponent } from 'vue';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';
 import noDataAvailable from '@/layouts/noDataAvailableImg.vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import { embedCodes } from '~/components/Observatory/visualizations/embedCodes.js';
+
+const DependenciesPlot = defineAsyncComponent(() => import('./DependenciesPlot.vue'));
 
 // Store
 const trendsStore = useTrends();

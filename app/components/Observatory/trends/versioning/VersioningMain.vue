@@ -16,11 +16,10 @@
 			<div v-if="isSemanticVersioningLoading">
 				<USkeleton class="h-52 mb-3 mx-10" />
 			</div>
-			<VersioningPlot
-				v-else-if="dataVersioningLabels.length && dataVersioningValues.length"
-				:labels="dataVersioningLabels"
-				:values="dataVersioningValues"
-			/>
+			<Suspense v-else-if="dataVersioningLabels.length && dataVersioningValues.length">
+				<VersioningPlot :labels="dataVersioningLabels" :values="dataVersioningValues" />
+				<template #fallback><USkeleton class="h-52 mb-3 mx-10" /></template>
+			</Suspense>
 			<UAlert
 				v-else
 				color="neutral"
@@ -53,12 +52,12 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, computed } from 'vue';
-import VersioningPlot from './VersioningPlot.vue';
+import { onBeforeMount, computed, defineAsyncComponent } from 'vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';
 import { embedCodes } from '~/components/Observatory/visualizations/embedCodes.js';
+const VersioningPlot = defineAsyncComponent(() => import('./VersioningPlot.vue'));
 // Store
 const store = useTrends();
 const observatoryStore = useObservatory();

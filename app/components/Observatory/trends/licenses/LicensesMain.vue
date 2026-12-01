@@ -19,13 +19,15 @@
 				<div v-if="isLicensesSunburstLoading" class="w-full">
 					<USkeleton class="h-52 mx-10" />
 				</div>
-				<PlotLicensesPie
-					v-else
-					:labels="sunburstLabels"
-					:parents="sunburstParents"
-					:values="sunburstValues"
-					:text="sunburstText"
-				/>
+				<Suspense v-else>
+					<PlotLicensesPie
+						:labels="sunburstLabels"
+						:parents="sunburstParents"
+						:values="sunburstValues"
+						:text="sunburstText"
+					/>
+					<template #fallback><USkeleton class="h-52 w-full mx-10" /></template>
+				</Suspense>
 			</div>
 
 			<!-- Bar Chart -->
@@ -33,28 +35,31 @@
 				<div v-if="isLicensesOpenSourceLoading" class="w-full">
 					<USkeleton class="h-52 mx-10" />
 				</div>
-				<PlotLicensesBars
-					v-else
-					:counts-permissive="countsPermissive"
-					:licenses-permissive="licensesPermissive"
-					:counts-copyleft="countsCopyleft"
-					:licenses-copyleft="licensesCopyleft"
-					:counts-data="countsData"
-					:licenses-data="licensesData"
-				/>
+				<Suspense v-else>
+					<PlotLicensesBars
+						:counts-permissive="countsPermissive"
+						:licenses-permissive="licensesPermissive"
+						:counts-copyleft="countsCopyleft"
+						:licenses-copyleft="licensesCopyleft"
+						:counts-data="countsData"
+						:licenses-data="licensesData"
+					/>
+					<template #fallback><USkeleton class="h-52 w-full mx-10" /></template>
+				</Suspense>
 			</div>
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, computed } from 'vue';
-import PlotLicensesPie from './PlotLicensesPie.vue';
-import PlotLicensesBars from './PlotLicensesBars.vue';
+import { onBeforeMount, computed, defineAsyncComponent } from 'vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';
 import { embedCodes } from '~/components/Observatory/visualizations/embedCodes.js';
+
+const PlotLicensesPie = defineAsyncComponent(() => import('./PlotLicensesPie.vue'));
+const PlotLicensesBars = defineAsyncComponent(() => import('./PlotLicensesBars.vue'));
 
 // Store
 const store = useTrends();

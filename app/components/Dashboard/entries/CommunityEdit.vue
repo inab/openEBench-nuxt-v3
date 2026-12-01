@@ -62,7 +62,7 @@
 						:selected="selectedTab"
 						@change-selected="changeSelected"
 					></CustomTab>
-					<CustomTabBody>
+					<CustomTabBody :key="selectedTab" class="tab-content-enter">
 						<div v-if="selectedTab == '0'">
 							<CustomSubtitle text="Community Data" />
 							<UForm :schema="schema" :state="state" class="space-y-4" @submit="onSubmitCommunity">
@@ -681,7 +681,7 @@ const localKeywords = ref<string[]>([]);
 const contactsData = ref<ContactOption[]>([]);
 const localLogo = ref<string | null>(null);
 
-const selectedTab = ref(props.tabIndex);
+const selectedTab = ref<string | number>(props.tabIndex);
 
 const localStatus = ref({
 	value: '',
@@ -947,7 +947,7 @@ function deleteEmptyContact(array: { id: string; role: string }[]) {
 	return array.filter((element) => element.id !== '');
 }
 
-function changeSelected(index: string) {
+function changeSelected(index: string | number) {
 	selectedTab.value = index;
 }
 

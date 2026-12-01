@@ -25,12 +25,14 @@
 				<USkeleton class="h-52 mb-3 mx-10" />
 			</div>
 			<div v-else>
-				<PublicationsPlot
-					v-if="data_plot"
-					:tools="data_plot.tools"
-					:publications="data_plot.publications"
-					:citations="data_plot.citations"
-				/>
+				<Suspense v-if="data_plot">
+					<PublicationsPlot
+						:tools="data_plot.tools"
+						:publications="data_plot.publications"
+						:citations="data_plot.citations"
+					/>
+					<template #fallback><USkeleton class="h-52 mb-3 mx-10" /></template>
+				</Suspense>
 
 				<noDataAvailable v-else info="publications"></noDataAvailable>
 			</div>
@@ -45,13 +47,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed } from 'vue';
-import PublicationsPlot from './PublicationsPlot.vue';
+import { onMounted, computed, defineAsyncComponent } from 'vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import noDataAvailable from '@/layouts/noDataAvailableImg.vue';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';
 import { embedCodes } from '~/components/Observatory/visualizations/embedCodes.js';
+
+const PublicationsPlot = defineAsyncComponent(() => import('./PublicationsPlot.vue'));
 
 type PublicationsResponse = {
 	data: {
