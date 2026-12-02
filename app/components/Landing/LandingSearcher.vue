@@ -1,21 +1,30 @@
 <template>
 	<div class="landing-searcher">
-		<div class="container">
+		<form class="container" role="search" @submit.prevent="handleSubmit">
 			<UInput
 				v-model="searchValue"
 				name="searchValue"
 				placeholder="Search for individual tools"
 				autocomplete="off"
 				size="xl"
-				icon="i-heroicons-magnifying-glass-20-solid"
+				aria-label="Search for individual tools"
 				class="search-input"
 				:ui="{
 					base: 'bg-white text-gray-900 shadow-none',
-					leadingIcon: 'size-6 text-gray-400',
+					leading: 'pointer-events-auto ps-3',
 					trailing: 'pe-3',
 				}"
-				@keydown.enter="handleSubmit"
 			>
+				<template #leading>
+					<UButton
+						type="submit"
+						color="neutral"
+						variant="link"
+						icon="i-heroicons-magnifying-glass-20-solid"
+						aria-label="Search tools"
+						class="text-gray-500!"
+					/>
+				</template>
 				<template #trailing>
 					<UButton
 						v-show="searchValue !== ''"
@@ -28,7 +37,7 @@
 					/>
 				</template>
 			</UInput>
-		</div>
+		</form>
 	</div>
 </template>
 
@@ -39,10 +48,11 @@ const searchValue = ref('');
 const router = useRouter();
 
 function handleSubmit() {
-	if (searchValue.value.trim() !== '') {
-		router.push({
-			path: '/tool',
-			query: { search: searchValue.value },
+	const query = searchValue.value.trim();
+	if (query) {
+		void router.push({
+			path: '/tool/search',
+			query: { q: query },
 		});
 	}
 }

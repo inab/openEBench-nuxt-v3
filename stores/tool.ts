@@ -37,6 +37,7 @@ interface ToolPublication {
 	title?: string;
 	year?: string | number;
 	doi?: string;
+	pmcid?: string;
 	pmid?: string;
 }
 

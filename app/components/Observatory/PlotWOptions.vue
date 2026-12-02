@@ -81,7 +81,10 @@ const copied = ref(false);
 const dialogAnimation = ref('an1');
 
 const copyIframeCode = (url: string) => {
-	const newUrl = `${url}/${props.currentCollection}/`;
+	const newUrl = new URL(
+		`${url}/${encodeURIComponent(props.currentCollection)}/`,
+		window.location.origin
+	);
 	return `<iframe src="${newUrl}"
   frameborder="0"
   style="width:50%; height:500px;"

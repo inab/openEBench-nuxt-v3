@@ -33,14 +33,15 @@ const projectsCount = computed(() => store.ProjectsCount ?? null);
 
 <style scoped lang="scss">
 .langing-numbers {
-	min-height: 170px;
+	min-height: 210px;
 	color: white;
-	background-image: url('~/assets/images/backgrounds/material2_parallax.webp');
+	background-image:
+		linear-gradient(155deg, transparent 0 64%, #21a6e2 64% 80%, #6ccaf0 80%),
+		linear-gradient(25deg, #ff916b 0 25%, #ff7040 25% 52%, #ee4b16 52%);
 	background-size: cover;
 	background-position: center;
 	background-repeat: no-repeat;
 	background-attachment: fixed;
-	/* Parallax effect */
 	display: flex;
 	align-items: center;
 
@@ -62,6 +63,11 @@ const projectsCount = computed(() => store.ProjectsCount ?? null);
 		align-items: center;
 		flex-direction: column;
 		height: 100%;
+	}
+}
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+	.langing-numbers {
+		background-attachment: scroll;
 	}
 }
 </style>

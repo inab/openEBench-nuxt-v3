@@ -8,7 +8,7 @@
 			:ui="{
 				tr: 'hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer cursor-auto',
 				th: 'text-left py-2.5 text-gray-900 dark:text-white font-medium text-sm',
-				td: 'max-w-[0] truncate py-2.5 px-3 text-sm',
+				td: 'whitespace-normal py-2.5 px-3 text-sm',
 			}"
 		>
 			<!-- Indicator -->
@@ -226,8 +226,8 @@ const expanded = ref<Record<string, boolean>>({});
 
 // Formatting the Indicator column styles
 const formatIndicatorStyle = (id: string) => {
-	if (/^F\d$/.test(id)) {
-		return 'text-blue-600 font-bold';
+	if (props.idsMainIndicators.includes(id)) {
+		return 'text-primaryOeb-500 font-bold';
 	} else {
 		return 'ms-3';
 	}

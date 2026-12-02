@@ -6,8 +6,10 @@ export const useResultStore = defineStore('result', {
 	state: () => ({
 		fAIRIndicatorsTool: /** @type {any} */ (null),
 		fAIRIndicatorsLogs: /** @type {any} */ (null),
+		fAIRIndicatorsFeedback: /** @type {any} */ (null),
 		fAIRIndicatorsControl: /** @type {any} */ (null),
 		loadingEvaluation: false,
+		evaluationError: '',
 	}),
 
 	getters: {
@@ -24,6 +26,7 @@ export const useResultStore = defineStore('result', {
 
 			this.fAIRIndicatorsTool = result;
 			this.fAIRIndicatorsLogs = logs;
+			this.fAIRIndicatorsFeedback = payload.feedback ?? null;
 		},
 		setFAIRIndicatorsControl(result) {
 			this.fAIRIndicatorsControl = result;
@@ -104,22 +107,27 @@ export const useResultStore = defineStore('result', {
 		async evaluateToolById(toolId) {
 			const URL = '/api/fair/evaluateId';
 			this.setLoading({ evaluation: true });
-
-			const data = { id: toolId };
-
-			const result = await this.POST_EV_ID({ url: URL, data });
-
-			console.log(result);
-			console.log(result.data);
-
-			this.setFAIRIndicatorsToolResult(result.data);
-			console.debug(result);
-			this.setLoading({ evaluation: false });
+			this.setFAIRIndicatorsToolResult({ result: null, logs: null });
+			this.evaluationError = '';
+			try {
+				const result = await this.POST_EV_ID({ url: URL, data: { id: toolId } });
+				if (!result?.result || !Object.keys(result.result).length) {
+					throw new Error('The evaluation service returned no results.');
+				}
+				this.setFAIRIndicatorsToolResult(result);
+			} catch (error) {
+				console.error('Error evaluating tool:', error);
+				this.evaluationError = 'The evaluation could not be completed. Please try again.';
+			} finally {
+				this.setLoading({ evaluation: false });
+			}
 		},
 
 		async evaluateToolByMetadata(toolMetadata) {
 			const URL = '/api/fair/evaluate';
 			this.setLoading({ evaluation: true });
+			this.setFAIRIndicatorsToolResult({ result: null, logs: null });
+			this.evaluationError = '';
 
 			try {
 				const payload = {
@@ -129,7 +137,13 @@ export const useResultStore = defineStore('result', {
 					},
 				};
 				const result = await this.POST_DATA(payload);
+				if (!result?.result || !Object.keys(result.result).length) {
+					throw new Error('The evaluation service returned no results.');
+				}
 				this.setFAIRIndicatorsToolResult(result);
+			} catch (error) {
+				console.error('Error evaluating tool:', error);
+				this.evaluationError = 'The evaluation could not be completed. Please try again.';
 			} finally {
 				this.setLoading({ evaluation: false });
 			}

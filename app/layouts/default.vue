@@ -5,6 +5,7 @@
 		<ScrollToTop />
 		<NuxtPage />
 		<TheFooter />
+		<CookieNotice />
 		<div>
 			<footer class="footer2 text-center py-1">
 				Made with
@@ -19,6 +20,7 @@
 import HeaderMenu from '~/components/Header/HeaderMenu.vue';
 import ScrollToTop from '~/components/Common/ArrowUp.vue';
 import TheFooter from '~/components/TheFooter.vue';
+import CookieNotice from '~/components/Common/CookieNotice.vue';
 const route = useRoute();
 // useHead({
 //   title:

@@ -4,7 +4,7 @@
 			<h2 class="text-h4 mb-4">What does OpenEBench offer?</h2>
 			<div class="row">
 				<div class="col-lg-5 d-none d-lg-block">
-					<div class="welcome-header-image" data-aos="fade-up" data-aos-duration="3000">
+					<div class="welcome-header-image" data-landing-reveal>
 						<img src="~/assets/images/illustrations/404.png" alt="Community" />
 					</div>
 				</div>
@@ -41,11 +41,6 @@
 		</div>
 	</div>
 </template>
-
-<script setup lang="ts">
-import AOS from 'aos';
-AOS.init();
-</script>
 
 <style scoped lang="scss">
 .landingkey-features {

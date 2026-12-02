@@ -16,7 +16,7 @@ useHead({
 	<UApp>
 		<NuxtLoadingIndicator />
 		<div class="h-100">
-			<NuxtLayout name="default" />
+			<NuxtLayout />
 		</div>
 	</UApp>
 </template>

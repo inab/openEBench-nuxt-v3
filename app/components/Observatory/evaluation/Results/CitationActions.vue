@@ -28,9 +28,17 @@
 		</div>
 	</div>
 
-	<ViewCitation :citation="citation" />
-	<ExportCitationCardDownload />
-	<ExportContentCardPull :content="citation" type="citation" />
+	<UAlert
+		v-if="metadataStore.cffError"
+		color="error"
+		variant="soft"
+		:description="metadataStore.cffError"
+	/>
+	<template v-else>
+		<ViewCitation :citation="citation" />
+		<ExportCitationCardDownload />
+		<ExportContentCardPull :content="citation" type="citation" />
+	</template>
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';

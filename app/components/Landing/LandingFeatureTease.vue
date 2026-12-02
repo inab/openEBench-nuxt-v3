@@ -3,11 +3,7 @@
 		<div class="container">
 			<h2 class="text-h4 mb-15">What can you do in OpenEBench?</h2>
 			<div class="row landing-feature-tease__container">
-				<div
-					class="col-12 col-md-6 col-lg-3 landing-feature-tease__col"
-					data-aos="fade-up"
-					data-aos-duration="1000"
-				>
+				<div class="col-12 col-md-6 col-lg-3 landing-feature-tease__col" data-landing-reveal>
 					<div class="landing-feature-tease__box">
 						<NuxtLink to="/benchmarking" class="landing-feature-tease__box__image">
 							<div
@@ -31,12 +27,7 @@
 						</NuxtLink>
 					</div>
 				</div>
-				<div
-					class="col-12 col-md-6 col-lg-3 landing-feature-tease__col"
-					data-aos="fade-up"
-					data-aos-duration="1000"
-					data-aos-delay="300"
-				>
+				<div class="col-12 col-md-6 col-lg-3 landing-feature-tease__col" data-landing-reveal>
 					<div class="landing-feature-tease__box">
 						<NuxtLink to="/tool" class="landing-feature-tease__box__image">
 							<div class="landing-feature-tease__box__image__2" title="Scientific Benchmarking">
@@ -58,12 +49,7 @@
 						</NuxtLink>
 					</div>
 				</div>
-				<div
-					class="col-12 col-md-6 col-lg-3 landing-feature-tease__col"
-					data-aos="fade-up"
-					data-aos-duration="1000"
-					data-aos-delay="400"
-				>
+				<div class="col-12 col-md-6 col-lg-3 landing-feature-tease__col" data-landing-reveal>
 					<div class="landing-feature-tease__box">
 						<NuxtLink to="/observatory/Trends" class="landing-feature-tease__box__image">
 							<div
@@ -86,12 +72,7 @@
 						</NuxtLink>
 					</div>
 				</div>
-				<div
-					class="col-12 col-md-6 col-lg-3 landing-feature-tease__col"
-					data-aos="fade-up"
-					data-aos-duration="1000"
-					data-aos-delay="500"
-				>
+				<div class="col-12 col-md-6 col-lg-3 landing-feature-tease__col" data-landing-reveal>
 					<div class="landing-feature-tease__box">
 						<NuxtLink to="/projects" class="landing-feature-tease__box__image">
 							<div
@@ -118,11 +99,6 @@
 		</div>
 	</div>
 </template>
-
-<script setup lang="ts">
-import AOS from 'aos';
-AOS.init();
-</script>
 
 <style scoped lang="scss">
 .landing-feature-tease {

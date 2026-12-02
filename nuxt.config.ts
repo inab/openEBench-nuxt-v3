@@ -81,7 +81,6 @@ export default defineNuxtConfig({
 	css: [
 		'~/assets/css/main.css',
 		'@fortawesome/fontawesome-svg-core/styles.css',
-		'aos/dist/aos.css',
 		'vue-multiselect/dist/vue-multiselect.min.css',
 		'~/assets/styles/main.scss',
 	],

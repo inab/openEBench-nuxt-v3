@@ -54,6 +54,7 @@
 							<span class="absolute -top-2 left-2 bg-white text-xs px-1 z-50"> YAML Content </span>
 						</template>
 					</UTextarea>
+					<p v-if="parseError" role="alert" class="text-sm text-red-600 mb-3">{{ parseError }}</p>
 
 					<!-- Actions -->
 					<div class="flex justify-end gap-x-4">
@@ -70,14 +71,14 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { dump, load } from 'js-yaml';
+import { load } from 'js-yaml';
 
 import { ref, watch } from 'vue';
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
 const metadataStore = useMetadataStore();
 
 const props = defineProps<{
-	citation: Record<string, unknown>;
+	citation: string;
 }>();
 
 const alert = ref({
@@ -89,6 +90,7 @@ const alert = ref({
 	iconText: 'Preview',
 });
 const yamlContent = ref('');
+const parseError = ref('');
 const dialog = ref(false);
 const dialogAnimation = ref('an1');
 
@@ -106,18 +108,20 @@ const closeDialog = () => {
 
 // Discard changes
 const discardChanges = () => {
-	yamlContent.value = dump(props.citation);
+	yamlContent.value = props.citation;
+	parseError.value = '';
 	dialog.value = false;
 };
 
 // Save changes
 const saveYaml = () => {
 	try {
-		const parsed = load(yamlContent.value);
-		metadataStore.updateToolMetadataCFF(parsed);
+		load(yamlContent.value);
+		metadataStore.updateToolMetadataCFF(yamlContent.value);
+		parseError.value = '';
 		dialog.value = false;
 	} catch (err) {
-		console.error('Error parsing YAML:', err);
+		parseError.value = `Invalid YAML: ${err instanceof Error ? err.message : String(err)}`;
 	}
 };
 
@@ -125,11 +129,7 @@ const saveYaml = () => {
 watch(
 	() => props.citation,
 	(newVal) => {
-		if (newVal) {
-			const rawYaml = dump(newVal);
-			// Remove first line break ONLY if it follows an ‘|’.
-			yamlContent.value = rawYaml.replace(/^\|\n/, '');
-		}
+		yamlContent.value = newVal;
 	},
 	{ immediate: true }
 );

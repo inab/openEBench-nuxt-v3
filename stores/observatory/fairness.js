@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import { useObservatory } from '~~/stores/observatory/index.js';
 
 const BASE_URL = '/api/stats/tools/';
-const labels = {
+export const labels = {
 	F: {
 		F1: 'F1. Identity <br> uniqueness',
 		F2: 'F2. Existence <br> of metadata',

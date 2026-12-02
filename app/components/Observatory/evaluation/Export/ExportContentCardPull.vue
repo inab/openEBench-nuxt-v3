@@ -188,7 +188,7 @@ const ExpandITEM = [
 ];
 
 const props = defineProps<{
-	content: object;
+	content: object | string;
 	type: string;
 }>();
 

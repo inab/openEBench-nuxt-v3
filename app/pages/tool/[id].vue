@@ -351,6 +351,12 @@ function setupEntryIntroObserver() {
 	entryIntroObserver.observe(entryIntroRef.value);
 }
 
+function scrollToRouteSection() {
+	if (!route.hash) return;
+	const section = visibleSections.value.find((item) => `#${item.id}` === route.hash);
+	if (section) document.getElementById(section.id)?.scrollIntoView({ block: 'start' });
+}
+
 function updateActiveSection() {
 	// Tolerancia para el desplazamiento suave y el redondeo de píxeles del navegador.
 	const triggerLine = toolContentTop + 8;
@@ -384,6 +390,7 @@ onMounted(async () => {
 	await nextTick();
 
 	setupEntryIntroObserver();
+	scrollToRouteSection();
 	updateActiveSection();
 
 	window.addEventListener('scroll', updateActiveSection, { passive: true });
@@ -401,6 +408,7 @@ watch(
 		await nextTick();
 
 		setupEntryIntroObserver();
+		scrollToRouteSection();
 		updateActiveSection();
 	}
 );

@@ -52,9 +52,17 @@
 		</div>
 	</div>
 
-	<ViewMetadata :key="metadata as PropertyKey" :metadata="metadata" />
-	<ExportMetadataCardDownload />
-	<ExportContentCardPull :content="metadata" type="metadata" />
+	<UAlert
+		v-if="metadataStore.jsonldError"
+		color="error"
+		variant="soft"
+		:description="metadataStore.jsonldError"
+	/>
+	<template v-else>
+		<ViewMetadata :key="metadata as PropertyKey" :metadata="metadata" />
+		<ExportMetadataCardDownload />
+		<ExportContentCardPull :content="metadata" type="metadata" />
+	</template>
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';

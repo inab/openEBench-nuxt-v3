@@ -36,7 +36,9 @@ export const useMetadataStore = defineStore('metadata', {
 		test: 'test',
 		toolMetadata: /** @type {any} */ ({}),
 		toolMetadataJSONLD: {},
-		toolMetadataCFF: {},
+		toolMetadataCFF: '',
+		jsonldError: '',
+		cffError: '',
 		loadedMetadata: false,
 		SPDXLicenses: /** @type {any[]} */ ([]),
 		vocabulariesItems: {
@@ -124,27 +126,51 @@ export const useMetadataStore = defineStore('metadata', {
 		},
 
 		async transformToJSONLD() {
-			// Transform the metadata to JSON-LD
 			const payload = {
 				data: this.toolMetadata,
 				url: '/api/tools/jsonld',
 			};
-			const result = await this.POST_URL(payload);
-
-			this.updateToolMetadataJSONLD(result);
+			this.toolMetadataJSONLD = {};
+			this.jsonldError = '';
+			try {
+				const result = await this.POST_URL(payload);
+				if (
+					!result ||
+					typeof result !== 'object' ||
+					Array.isArray(result) ||
+					!Object.keys(result).length
+				) {
+					throw new Error('The JSON-LD service returned an invalid response.');
+				}
+				this.updateToolMetadataJSONLD(result);
+			} catch (error) {
+				console.error('Error transforming metadata to JSON-LD:', error);
+				this.jsonldError = 'The JSON-LD file could not be generated. Please try again.';
+			}
 		},
 
 		async transformToCFF() {
-			// Transform the metadata to CFF
 			const payload = {
 				data: this.toolMetadata,
 				url: '/api/tools/cff',
 			};
-
-			const result = await this.POST_URL(payload);
-
-			console.debug(result);
-			this.updateToolMetadataCFF(result);
+			this.toolMetadataCFF = '';
+			this.cffError = '';
+			try {
+				const result = await this.POST_URL(payload);
+				if (typeof result !== 'string') {
+					throw new Error('The citation service returned an invalid response.');
+				}
+				if (!result.trim()) {
+					this.cffError =
+						'The citation file could not be generated. Please ensure at least one author is provided.';
+					return;
+				}
+				this.updateToolMetadataCFF(result);
+			} catch (error) {
+				console.error('Error transforming metadata to CFF:', error);
+				this.cffError = 'The citation file could not be generated. Please try again.';
+			}
 		},
 
 		// ----------------------------------------------------------------

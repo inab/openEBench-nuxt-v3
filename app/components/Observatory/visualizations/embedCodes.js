@@ -1,4 +1,4 @@
-const BASE_URL = 'http://openebench.bsc.es';
+const BASE_URL = '';
 
 export const embedCodes = {
 	licensesPie: {

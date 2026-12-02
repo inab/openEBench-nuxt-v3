@@ -79,9 +79,22 @@
 				>
 					Homepage
 				</a>
-				<a v-if="publicationUrl" :href="publicationUrl" target="_blank" rel="noopener noreferrer">
-					{{ tool.publications.length > 1 ? 'Latest publication' : 'Publication' }}
-				</a>
+				<UTooltip v-if="publicationUrl" :text="publicationDescription">
+					<a :href="publicationUrl" target="_blank" rel="noopener noreferrer">
+						{{ tool.publications.length > 1 ? 'Latest publication' : 'Publication' }}
+					</a>
+				</UTooltip>
+				<NuxtLink
+					v-if="tool.publications.length > 1"
+					:to="{
+						path: `/tool/${encodeURIComponent(tool.id)}`,
+						query: searchQuery ? { ...searchQuery, fromSearch: '1' } : undefined,
+						hash: '#citation',
+					}"
+					:title="`See ${tool.publications.length - 1} more publications`"
+				>
+					Other publications
+				</NuxtLink>
 			</div>
 		</article>
 		<FairIndicator v-if="tool.fairsoft" :fairsoft="tool.fairsoft" :name="tool.label" />
@@ -119,14 +132,25 @@ function safeUrl(value?: string) {
 	}
 }
 
+const latestPublication = computed(
+	() => [...props.tool.publications].sort((a, b) => Number(b.year || 0) - Number(a.year || 0))[0]
+);
+const publicationDescription = computed(() => {
+	const publication = latestPublication.value;
+	return [publication?.title, publication?.year, publication?.doi && `DOI: ${publication.doi}`]
+		.filter(Boolean)
+		.join(' · ');
+});
 const publicationUrl = computed(() => {
-	const publication = [...props.tool.publications].sort(
-		(a, b) => Number(b.year || 0) - Number(a.year || 0)
-	)[0];
+	const publication = latestPublication.value;
 	if (publication?.doi)
 		return `https://doi.org/${encodeURIComponent(publication.doi).replace(/%2F/gi, '/')}`;
+	if (publication?.pmcid)
+		return `https://pmc.ncbi.nlm.nih.gov/articles/${encodeURIComponent(publication.pmcid)}/`;
 	if (publication?.pmid)
 		return `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(publication.pmid)}/`;
+	if (publication?.title)
+		return `https://www.google.com/search?q=${encodeURIComponent(publication.title)}`;
 	return '';
 });
 </script>
