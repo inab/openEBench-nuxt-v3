@@ -28,259 +28,282 @@
   }
 */
 
-
 import { defineStore } from 'pinia';
 import { useNuxtApp } from 'nuxt/app';
 
 export const useMetadataStore = defineStore('metadata', {
-  state: () => ({
-    test: 'test',
-    toolMetadata: {},
-    toolMetadataJSONLD: {},
-    toolMetadataCFF: {},
-    loadedMetadata: false,
-    SPDXLicenses: [],
-    vocabulariesItems: {
-      EDAM: {
-        format: [],
-        datatype: [],
-        topic: [],
-        operation: [],
-      },
-    },
-  }),
+	state: () => ({
+		test: 'test',
+		toolMetadata: /** @type {any} */ ({}),
+		toolMetadataJSONLD: {},
+		toolMetadataCFF: '',
+		jsonldError: '',
+		cffError: '',
+		loadedMetadata: false,
+		SPDXLicenses: /** @type {any[]} */ ([]),
+		vocabulariesItems: {
+			EDAM: {
+				format: [],
+				datatype: [],
+				topic: [],
+				operation: [],
+			},
+		},
+	}),
 
-  getters: {
-    getToolName: (state) => state.toolMetadata.name,
-    getVocabulariesItems: (state) => state.vocabulariesItems,
-    getLoadedMetadata: (state) => state.loadedMetadata,
-    getToolMetadata: (state) => state.toolMetadata,
-    getSPDXLicenses: (state) => state.SPDXLicenses,
-    getToolMetadataJSONLD: (state) => state.toolMetadataJSONLD,
-    getToolMetadataCFF: (state) => state.toolMetadataCFF,
-  },
+	getters: {
+		getToolName: (state) => state.toolMetadata.name,
+		getVocabulariesItems: (state) => state.vocabulariesItems,
+		getLoadedMetadata: (state) => state.loadedMetadata,
+		getToolMetadata: (state) => state.toolMetadata,
+		getSPDXLicenses: (state) => state.SPDXLicenses,
+		getToolMetadataJSONLD: (state) => state.toolMetadataJSONLD,
+		getToolMetadataCFF: (state) => state.toolMetadataCFF,
+	},
 
-  actions: {
+	actions: {
+		setSPDXLicenses(SPDXLicenses) {
+			this.SPDXLicenses = SPDXLicenses;
+		},
 
-    setSPDXLicenses(SPDXLicenses) {
-      this.SPDXLicenses = SPDXLicenses;
-    },
+		setVocabulariesItems(payload) {
+			this.vocabulariesItems[payload.key] = payload.items;
+		},
 
-    setVocabulariesItems(payload) {
-      this.vocabulariesItems[payload.key] = payload.items;
-    },
+		async GET_URL(URL) {
+			const { $observatory } = useNuxtApp();
+			try {
+				const result = await $observatory(URL, { method: 'GET' });
+				return result;
+			} catch (error) {
+				console.error('Error fetching data from URL:', error);
+				throw error;
+			}
+		},
 
-    async GET_URL(URL) {
-      const { $observatory } = useNuxtApp();
-      try {
-        const result = await $observatory(URL, { method: "GET" });
-        return result;
-      } catch (error) {
-        console.error('Error fetching data from URL:', error);
-        throw error;
-      }
-    },
+		async POST_URL(payload) {
+			const { $observatory } = useNuxtApp();
+			try {
+				const result = await $observatory(payload.url, {
+					method: 'POST',
+					body: payload,
+					headers: {
+						'Content-Type': 'application/json',
+					},
+				});
 
-    async POST_URL (payload){
-      const { $observatory } = useNuxtApp();
-      try {
-        const result = await $observatory(payload.url, {
-          method: "POST",
-          body: payload,
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+				return result;
+			} catch (error) {
+				console.error('Error in POST_URL:', error);
+				throw error;
+			}
+		},
 
-        return result 
-      } catch (error) {
-        console.error("Error in POST_URL:", error);
-        throw error;
-      }
-    },
+		async fetchSPDXLicenses() {
+			const URL = '/api/spdx/SPDXLicenses';
 
-    async fetchSPDXLicenses() {
-      const URL = '/api/spdx/SPDXLicenses';
+			try {
+				const SPDXLicenses = await this.GET_URL(URL);
+				this.setSPDXLicenses(SPDXLicenses);
+			} catch (error) {
+				console.error('Error while fetching SPDX licenses:', error);
+			}
+		},
 
-      try {
-        const SPDXLicenses = await this.GET_URL(URL);
-        this.setSPDXLicenses(SPDXLicenses);
-      } catch (error) {
-        console.error('Error while fetching SPDX licenses:', error);
-      }
-    },
+		async fetchVocabulariesItems() {
+			const URL = '/api/edam/EDAMTerms';
 
-    async fetchVocabulariesItems() {
-      const URL = '/api/edam/EDAMTerms';
+			try {
+				const EDAMTerms = await this.GET_URL(URL);
+				const payload = {
+					key: 'EDAM', // type of term
+					items: EDAMTerms, // list of terms
+				};
+				this.setVocabulariesItems(payload);
+			} catch (error) {
+				console.error('Error while fetching vocabularies items:', error);
+			}
+		},
 
-      try {
-        const EDAMTerms = await this.GET_URL(URL);
-        const payload = {
-          key: 'EDAM', // type of term
-          items: EDAMTerms, // list of terms
-        };
-        this.setVocabulariesItems(payload);
-      } catch (error) {
-        console.error('Error while fetching vocabularies items:', error);
-      }
-    },
+		async transformToJSONLD() {
+			const payload = {
+				data: this.toolMetadata,
+				url: '/api/tools/jsonld',
+			};
+			this.toolMetadataJSONLD = {};
+			this.jsonldError = '';
+			try {
+				const result = await this.POST_URL(payload);
+				if (
+					!result ||
+					typeof result !== 'object' ||
+					Array.isArray(result) ||
+					!Object.keys(result).length
+				) {
+					throw new Error('The JSON-LD service returned an invalid response.');
+				}
+				this.updateToolMetadataJSONLD(result);
+			} catch (error) {
+				console.error('Error transforming metadata to JSON-LD:', error);
+				this.jsonldError = 'The JSON-LD file could not be generated. Please try again.';
+			}
+		},
 
-    async transformToJSONLD(){
-      // Transform the metadata to JSON-LD
-      const payload = {
-        data: this.toolMetadata,
-        url: '/api/tools/jsonld',
-      };
-      const result = await this.POST_URL(payload);
+		async transformToCFF() {
+			const payload = {
+				data: this.toolMetadata,
+				url: '/api/tools/cff',
+			};
+			this.toolMetadataCFF = '';
+			this.cffError = '';
+			try {
+				const result = await this.POST_URL(payload);
+				if (typeof result !== 'string') {
+					throw new Error('The citation service returned an invalid response.');
+				}
+				if (!result.trim()) {
+					this.cffError =
+						'The citation file could not be generated. Please ensure at least one author is provided.';
+					return;
+				}
+				this.updateToolMetadataCFF(result);
+			} catch (error) {
+				console.error('Error transforming metadata to CFF:', error);
+				this.cffError = 'The citation file could not be generated. Please try again.';
+			}
+		},
 
-      this.updateToolMetadataJSONLD(result)
-    },
+		// ----------------------------------------------------------------
+		// Other Functions
+		// ----------------------------------------------------------------
 
-    async transformToCFF(){
-      // Transform the metadata to CFF
-      const payload = {
-        data: this.toolMetadata,
-        url: '/api/tools/cff',
-      };
+		prepareMetadata(result) {
+			/* ---Modifications to the metadata are needed to make it compatible with the UI ---- */
+			result.source.push('observatory'); // add observatory as source
 
-      const result = await this.POST_URL(payload);
+			// Contribution policy and test data as arrays of strings
+			result.contribPolicy = [];
+			result.test = []; // Here we are missing the tests that were equal to true
 
-      console.debug(result);
-      this.updateToolMetadataCFF(result)
-    },
+			// New field registration as boolean
+			result.registration_not_mandatory = false; // Here we are missing the registrations that were equal to true
 
-    // ----------------------------------------------------------------
-    // Other Functions
-    // ----------------------------------------------------------------
+			// New field registries as array of strings (starting with sources)
+			const sourcesLabels = {
+				biotools: 'bio.tools',
+				bioconda: 'Bioconda',
+				bioconductor: 'Bioconductor',
+				sourceforge: 'SourceForge',
+				toolshed: 'ToolShed',
+			};
 
-    prepareMetadata(result){
-      /* ---Modifications to the metadata are needed to make it compatible with the UI ---- */
-      result.source.push('observatory') // add observatory as source
+			// Add result.source to registries as their value in sourcesLabels.
+			// If source not in sourcesLabels, do not add it
 
-      // Contribution policy and test data as arrays of strings
-      result.contribPolicy = [];
-      result.test = []; // Here we are missing the tests that were equal to true
+			result.registries = result.source.map((source) => {
+				if (source in sourcesLabels) {
+					return sourcesLabels[source];
+				} else {
+					return null;
+				}
+			});
+			// remove undefined values
+			result.registries = result.registries.filter(function (el) {
+				return el != null;
+			});
 
-      // New field registration as boolean
-		  result.registration_not_mandatory = false; // Here we are missing the registrations that were equal to true
+			// version as one string
+			result.other_versions = result.version.filter((val) => val != null);
+			result.version = result.version[0];
 
-      // New field registries as array of strings (starting with sources)
-      const sourcesLabels = {
-        biotools: 'bio.tools',
-        bioconda: 'Bioconda',
-        bioconductor: 'Bioconductor',
-        sourceforge: 'SourceForge',
-        toolshed: 'ToolShed',
-      };
+			// New filed e_infrastructures as array of strings
+			const eInfrastructures = {
+				galaxy: 'usegalaxy',
+			};
 
-      // Add result.source to registries as their value in sourcesLabels.
-		  // If source not in sourcesLabels, do not add it
+			result.e_infrastructures = result.source.map((source) => {
+				if (source in eInfrastructures) {
+					return eInfrastructures[source];
+				} else {
+					return null;
+				}
+			});
+			/// / remove undefined values
+			result.e_infrastructures = result.e_infrastructures.filter(function (el) {
+				return el != null;
+			});
 
-      result.registries = result.source.map((source) => {
-        if (source in sourcesLabels){
-          return sourcesLabels[source];
-        } else {
-          return null;
-        }
-      });
-      // remove undefined values
-      result.registries = result.registries.filter(function (el) {
-        return el != null;
-      });
+			/* ---------------------------------------------------------------------------------- */
 
-      // version as one string
-      result.other_versions = result.version.filter((val) => val != null);
-      result.version = result.version[0];
+			return result;
+		},
 
-      // New filed e_infrastructures as array of strings
-      const eInfrastructures = {
-        galaxy: 'usegalaxy',
-      };
+		updateToolMetadataJSONLD(payload) {
+			this.toolMetadataJSONLD = payload;
+		},
 
-      result.e_infrastructures = result.source.map((source) => {
-        if (source in eInfrastructures) {
-          return eInfrastructures[source];
-        } else {
-          return null;
-        }
-      });
-      /// / remove undefined values
-      result.e_infrastructures = result.e_infrastructures.filter(function (el) {
-        return el != null;
-      });
-  
-      /* ---------------------------------------------------------------------------------- */
-  
-      return result;
-    },
+		updateToolMetadataCFF(payload) {
+			this.toolMetadataCFF = payload;
+		},
 
-    updateToolMetadataJSONLD(payload) {
-      this.toolMetadataJSONLD = payload;
-    },
+		changeBooleanEntry(payload) {
+			this.toolMetadata.rerender = [];
+			this.toolMetadata[payload.field] = !this.toolMetadata[payload.field];
+			delete this.toolMetadata.rerender;
+		},
 
-    updateToolMetadataCFF(payload) {
-      this.toolMetadataCFF = payload;
-    },
+		changeEntry(payload) {
+			// remove item to force update of reactive properties depending on it
+			// this.toolMetadata[payload.field].splice(payload.index, 1);
+			// add the new value
 
-    changeBooleanEntry(payload) {
-      this.toolMetadata.rerender = [];
-      this.toolMetadata[payload.field] = !this.toolMetadata[payload.field];
-      delete this.toolMetadata.rerender;
-    },
+			this.toolMetadata[payload.field][payload.index] = payload.value;
+		},
 
-    changeEntry(payload) {
-      // remove item to force update of reactive properties depending on it
-      // this.toolMetadata[payload.field].splice(payload.index, 1);
-      // add the new value
-  
-      this.toolMetadata[payload.field][payload.index] = payload.value;
-    },
+		addEntry(payload) {
+			const field = payload.field;
+			const value = payload.value;
+			let id = 0;
 
-    addEntry(payload) {
-      const field = payload.field;
-      const value = payload.value;
-  		let id = 0;
+			// the id is needed for v_for loops to keep proper track of items
+			if (this.toolMetadata[field].length > 0) {
+				const lastIndex = this.toolMetadata[field].length - 1;
+				id = this.toolMetadata[field][lastIndex].id + 1;
+			}
+			const newItem = {
+				term: value,
+				id,
+			};
 
-      // the id is needed for v_for loops to keep proper track of items
-      if (this.toolMetadata[field].length > 0) {
-        const lastIndex = this.toolMetadata[field].length - 1;
-        id = this.toolMetadata[field][lastIndex].id + 1;
-      }
-      const newItem = {
-        term: value,
-        id,
-      };
+			// If the value is empty, it is not added
+			this.toolMetadata[field].push(newItem);
+		},
 
-      // If the value is empty, it is not added
-      this.toolMetadata[field].push(newItem);
-    },
+		removeEntry(payload) {
+			// remove item to force update of reactive properties depending on it
+			// remove only if index greater than 0?
 
-    removeEntry(payload) {
-		  // remove item to force update of reactive properties depending on it
-      // remove only if index greater than 0?
+			this.toolMetadata[payload.field].splice(payload.index, 1);
+		},
 
-      this.toolMetadata[payload.field].splice(payload.index, 1);
-    },
+		updateLoadedMetadata(payload) {
+			this.loadedMetadata = payload;
+		},
 
-    updateLoadedMetadata(payload) {
-      this.loadedMetadata = payload;
-    },
+		updateToolsMetadata(result) {
+			this.toolMetadata = {};
+			this.toolMetadata = result;
+		},
 
-    updateToolsMetadata(result){
-      this.toolMetadata = {};
-      this.toolMetadata = result;
-    },
+		updateSelectorEntry(payload) {
+			// changeSelectorEntry
+			this.toolMetadata[payload.field] = [];
+			this.toolMetadata[payload.field] = payload.value;
+		},
 
-    updateSelectorEntry(payload) {
-      // changeSelectorEntry
-      this.toolMetadata[payload.field] = [];
-      this.toolMetadata[payload.field] = payload.value;
-    },
-
-    submitVersionControl(versionControl) {
-      // setVersionControl
-      this.toolMetadata.version_control = versionControl
-    },
-
-  },
+		submitVersionControl(versionControl) {
+			// setVersionControl
+			this.toolMetadata.version_control = versionControl;
+		},
+	},
 });
