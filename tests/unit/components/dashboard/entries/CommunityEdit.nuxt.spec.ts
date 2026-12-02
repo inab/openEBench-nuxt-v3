@@ -22,7 +22,7 @@ vi.mock('#app', async () => {
 		...actual,
 		useRuntimeConfig: () => ({
 			public: {
-				SCIENTIFIC_SERVICE_URL_API: 'https://dev-openebench.bsc.es/api/scientific/staged/Metrics/',
+				SCIENTIFIC_SERVICE_URL: 'https://dev-openebench.bsc.es/api/scientific',
 			},
 		}),
 		$fetch: vi.fn(() => Promise.resolve()),

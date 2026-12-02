@@ -96,7 +96,10 @@ const fetchContacts = async (token: string): Promise<void> => {
 const fetchChallengeMetrics = async (token: string): Promise<void> => {
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Challenge/${challengeId}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/Challenge/${challengeId}`
+			),
 			{
 				headers: {
 					Authorization: `Bearer ${token}`,

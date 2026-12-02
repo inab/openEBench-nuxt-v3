@@ -717,7 +717,10 @@ async function updateBenchmarkingCommunity() {
 
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Challenge/${state.value._id}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/Challenge/${state.value._id}`
+			),
 			{
 				method: 'PATCH',
 				headers: {

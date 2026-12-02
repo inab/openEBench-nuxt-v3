@@ -26,7 +26,7 @@ export const useMetrics = defineStore('metrics', {
 
 		async fetchMetricsData(token: string) {
 			const response = await fetch(
-				`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Metrics`,
+				scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Metrics'),
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
@@ -57,7 +57,7 @@ export const useMetrics = defineStore('metrics', {
 
 		async fetchChallengesData(token: string) {
 			const response = await fetch(
-				`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Challenge`,
+				scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Challenge'),
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,

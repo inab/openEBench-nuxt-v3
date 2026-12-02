@@ -123,7 +123,10 @@ const routeArray = ref([
 const fetchUserCommunity = async (token: string): Promise<void> => {
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Community/${communityId}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/Community/${communityId}`
+			),
 			{
 				headers: {
 					Authorization: `Bearer ${token}`,

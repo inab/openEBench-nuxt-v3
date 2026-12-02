@@ -96,7 +96,7 @@ async function fetchContacts(token: string): Promise<Contact[]> {
 
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Contact`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Contact'),
 			{
 				method: 'GET',
 				headers: {

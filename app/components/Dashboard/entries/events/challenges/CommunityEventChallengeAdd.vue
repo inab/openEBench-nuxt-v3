@@ -615,7 +615,7 @@ async function createChallenge() {
 
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Challenge`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Challenge'),
 			{
 				method: 'POST',
 				headers: {

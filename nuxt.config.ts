@@ -100,14 +100,10 @@ export default defineNuxtConfig({
 		authSecret: '',
 		public: {
 			ENVIRONMENT: process.env.ENVIRONMENT || 'test-oeb2',
-			OEB_LEGACY_ANGULAR_URI:
-				process.env.OEB_LEGACY_ANGULAR_URI || 'https://legacy.dev-openebench.bsc.es',
 			VRE_URI: process.env.VRE_URI || 'https://openebench.bsc.es/vre/home',
 			OBSERVATORY_URI: process.env.OBSERVATORY_URI || 'https://observatory.openebench.bsc.es',
 			SCIENTIFIC_SERVICE_URL:
 				process.env.SCIENTIFIC_SERVICE_URL || 'https://openebench.bsc.es/api/scientific',
-			SCIENTIFIC_SERVICE_URL_API:
-				process.env.SCIENTIFIC_SERVICE_URL_API || 'https://openebench.bsc.es/api/scientific',
 			BENCH_EVENT_API_URL:
 				process.env.BENCH_EVENT_API_URL || 'https://openebench.bsc.es/rest/bench_event_api',
 			OBSERVATORY_API_URL:

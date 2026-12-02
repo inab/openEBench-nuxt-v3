@@ -310,7 +310,7 @@ async function fetchUserCommunitiesEvents(communityId: string) {
 	loadingEvent.value = true;
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/BenchmarkingEvent`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/BenchmarkingEvent'),
 			{
 				headers: {
 					Authorization: `Bearer ${token.value}`,

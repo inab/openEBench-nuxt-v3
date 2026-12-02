@@ -122,7 +122,10 @@ const eventPrivileges = computed(() => {
 const fetchUserCommunitiesEvents = async (token: string): Promise<void> => {
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/BenchmarkingEvent/${eventId}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/BenchmarkingEvent/${eventId}`
+			),
 			{
 				headers: {
 					Authorization: `Bearer ${token}`,
@@ -185,7 +188,10 @@ const routeArray = ref([
 const fetchCommunityContacts = async (toke: string, communityId: string): Promise<void> => {
 	try {
 		const contactsResponse = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}query/contacts/${communityId}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`query/contacts/${communityId}`
+			),
 			{
 				headers: {
 					Authorization: `Bearer ${token}`,

@@ -35,8 +35,9 @@ describe('dashboard event and challenge loading', () => {
 		expect(
 			(await store.fetchCommunitiesChallenge('token', 'OEBE1')).map((item) => item._id)
 		).toEqual(['OEBX1']);
-		expect(fetchMock.mock.calls[1]?.[0]).toContain('staged/BenchmarkingEvent/OEBE2');
-		expect(fetchMock.mock.calls[3]?.[0]).toContain('staged/Challenge/OEBX1');
+		const base = useRuntimeConfig().public.SCIENTIFIC_SERVICE_URL.replace(/\/+$/, '');
+		expect(fetchMock.mock.calls[1]?.[0]).toBe(`${base}/staged/BenchmarkingEvent/OEBE2`);
+		expect(fetchMock.mock.calls[3]?.[0]).toBe(`${base}/staged/Challenge/OEBX1`);
 	});
 
 	it('reports failure when a published record cannot be loaded from staged data', async () => {

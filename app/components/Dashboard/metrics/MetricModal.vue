@@ -287,7 +287,7 @@ async function fetchMetric(id: string): Promise<Metric | null> {
 	isSearchingMetric.value = true;
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Metrics/${id}`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, `staged/Metrics/${id}`),
 			{
 				method: 'GET',
 				headers: {

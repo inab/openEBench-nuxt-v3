@@ -370,7 +370,7 @@ interface StagedMetric {
 async function countTotalMetrics() {
 	try {
 		const response = await $fetch<StagedMetric[]>(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Metrics`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Metrics'),
 			{
 				headers: {
 					Authorization: `Bearer ${token.value}`,
@@ -392,7 +392,7 @@ async function countTotalMetrics() {
 async function countTotalTools() {
 	try {
 		const response = await $fetch<unknown[]>(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Tool`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Tool'),
 			{
 				headers: {
 					Authorization: `Bearer ${token.value}`,
@@ -412,7 +412,7 @@ async function countTotalTools() {
 async function countTotalCommunities() {
 	try {
 		const response = await $fetch<{ status?: string }[]>(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Community`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Community'),
 			{
 				headers: {
 					Authorization: `Bearer ${token.value}`,
@@ -440,7 +440,7 @@ async function countTotalCommunities() {
 async function countTotalContacts() {
 	try {
 		const response = await $fetch<unknown[]>(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Contact`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Contact'),
 			{
 				headers: {
 					Authorization: `Bearer ${token.value}`,

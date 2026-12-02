@@ -712,7 +712,10 @@ async function createCommunity() {
 	// call to exist community
 	try {
 		const res = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Community/${state.value._id}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/Community/${state.value._id}`
+			),
 			{
 				headers: {
 					Authorization: `Bearer ${token}`,
@@ -739,7 +742,7 @@ async function createCommunity() {
 
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Community`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Community'),
 			{
 				method: 'POST',
 				headers: {

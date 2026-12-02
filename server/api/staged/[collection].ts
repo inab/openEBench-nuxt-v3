@@ -1,5 +1,6 @@
 // /server/api/staged/[collection].ts
 import { defineEventHandler, getRequestHeader, getRouterParams, readBody } from 'h3';
+import { scientificServiceUrl } from '#shared/utils/scientificServiceUrl';
 
 export default defineEventHandler(async (event) => {
 	const runtimeConfig = { ...useRuntimeConfig(), public: usePublicConfig() };
@@ -20,7 +21,10 @@ export default defineEventHandler(async (event) => {
 		if (method === 'POST') {
 			console.log('Simulando respuesta para solicitud POST...');
 
-			const url = `${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/${collection}`;
+			const url = scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/${collection}`
+			);
 			console.log('URL:', url);
 
 			if (collection === 'Community') {

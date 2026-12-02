@@ -179,7 +179,10 @@ async function save() {
 		metadata['project:summary'] =
 			`data:text/markdown;charset=utf-8,${encodeURIComponent(savedSummary)}`;
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Community/${encodeURIComponent(props.id)}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/Community/${encodeURIComponent(props.id)}`
+			),
 			{
 				method: 'PATCH',
 				headers: {

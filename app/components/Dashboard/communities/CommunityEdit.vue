@@ -331,7 +331,10 @@ async function updateCommunity() {
 
 	try {
 		await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Community/${props.communityObj?._id}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/Community/${props.communityObj?._id}`
+			),
 			{
 				headers: {
 					Authorization: `Bearer ${token}`,

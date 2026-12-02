@@ -658,7 +658,10 @@ async function updateBenchmarkingEvent() {
 
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/BenchmarkingEvent/${state.value._id}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/BenchmarkingEvent/${state.value._id}`
+			),
 			{
 				method: 'PATCH',
 				headers: {

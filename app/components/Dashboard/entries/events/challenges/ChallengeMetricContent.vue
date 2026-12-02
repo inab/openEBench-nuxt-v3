@@ -185,7 +185,10 @@ const formatContact = (contact: string): string => {
 const fetchMetricData = async (): Promise<void> => {
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Metrics/${metricId.value}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/Metrics/${metricId.value}`
+			),
 			{
 				headers: {
 					Authorization: `Bearer ${token}`,

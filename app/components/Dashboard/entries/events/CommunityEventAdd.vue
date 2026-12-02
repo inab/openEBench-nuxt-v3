@@ -503,7 +503,7 @@ async function createBenchmarkingEvent() {
 
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/BenchmarkingEvent`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/BenchmarkingEvent'),
 			{
 				method: 'POST',
 				headers: {

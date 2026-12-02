@@ -345,7 +345,7 @@ async function fetchContact(id: string): Promise<Contact | null> {
 	isSearchingContact.value = true;
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Contact/${id}`,
+			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, `staged/Contact/${id}`),
 			{
 				headers: {
 					Authorization: `Bearer ${props.token}`,
@@ -394,7 +394,10 @@ const fetchUserCommunities = async (token: string): Promise<Community[]> => {
 const fetchAllPrivileges = async (_token: string): Promise<ContactPrivilege[]> => {
 	try {
 		const privilegesResponse = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}query/privileges/${props.contactId}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`query/privileges/${props.contactId}`
+			),
 			{
 				method: 'GET',
 				headers: {
@@ -535,7 +538,10 @@ async function updateContact() {
 
 	try {
 		const response = await fetch(
-			`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Contact/${props.contactId}`,
+			scientificServiceUrl(
+				runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+				`staged/Contact/${props.contactId}`
+			),
 			{
 				method: 'PATCH',
 				headers: {
@@ -550,7 +556,10 @@ async function updateContact() {
 		if (data.status >= 200 && data.status < 300) {
 			const privilegesObj = allCommunitiesPrivileges;
 			await fetch(
-				`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}query/privileges/${props.contactId}`,
+				scientificServiceUrl(
+					runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+					`query/privileges/${props.contactId}`
+				),
 				{
 					method: 'PATCH',
 					headers: {

@@ -89,7 +89,10 @@ async function fetchMissingStagedRecords<T extends { _id: string | number }>(
 	const missing = await Promise.all(
 		missingIds.map(async (id) => {
 			const response = await fetch(
-				`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/${resource}/${encodeURIComponent(id)}`,
+				scientificServiceUrl(
+					runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+					`staged/${resource}/${encodeURIComponent(id)}`
+				),
 				{
 					method: 'GET',
 					headers: {
@@ -174,13 +177,16 @@ export const useUser = defineStore('user', {
 
 		async fetchUserPrivileges(token: string) {
 			const runtimeConfig = useRuntimeConfig();
-			return await fetch(`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}query/privileges`, {
-				headers: {
-					Authorization: `Bearer ${token}`,
-					Accept: 'application/json',
-				},
-				method: 'GET',
-			})
+			return await fetch(
+				scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'query/privileges'),
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+						Accept: 'application/json',
+					},
+					method: 'GET',
+				}
+			)
 				.then((response) => response.json())
 				.then((data) => {
 					this.setUserCommunitiesRoles(data);
@@ -191,13 +197,16 @@ export const useUser = defineStore('user', {
 
 		async fetchCommunities(token: string) {
 			const runtimeConfig = useRuntimeConfig();
-			return await fetch(`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Community`, {
-				headers: {
-					Authorization: `Bearer ${token}`,
-					Accept: 'application/json',
-				},
-				method: 'GET',
-			})
+			return await fetch(
+				scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Community'),
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+						Accept: 'application/json',
+					},
+					method: 'GET',
+				}
+			)
 				.then((response) => response.json())
 				.then((data) => {
 					data = this.formatCommunityData(data);
@@ -211,7 +220,7 @@ export const useUser = defineStore('user', {
 		async fetchContacts(token: string) {
 			const runtimeConfig = useRuntimeConfig();
 			const response = await fetch(
-				`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Contact`,
+				scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Contact'),
 				{
 					method: 'GET',
 					headers: {
@@ -235,7 +244,10 @@ export const useUser = defineStore('user', {
 		async fetchCommunitiesEvents(token: string, community: string) {
 			const runtimeConfig = useRuntimeConfig();
 			const response = await fetch(
-				`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/BenchmarkingEvent`,
+				scientificServiceUrl(
+					runtimeConfig.public.SCIENTIFIC_SERVICE_URL,
+					'staged/BenchmarkingEvent'
+				),
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
@@ -276,7 +288,7 @@ export const useUser = defineStore('user', {
 		async fetchCommunitiesChallenge(token: string, event: string) {
 			const runtimeConfig = useRuntimeConfig();
 			const response = await fetch(
-				`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Challenge`,
+				scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Challenge'),
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,

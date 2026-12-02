@@ -115,13 +115,16 @@ const rows = computed(() => {
 
 async function fetchTools(token: string): Promise<Metric[]> {
 	isTableLoading.value = true;
-	const response = await fetch(`${runtimeConfig.public.SCIENTIFIC_SERVICE_URL_API}staged/Tool`, {
-		headers: {
-			Authorization: `Bearer ${token}`,
-			Accept: 'application/json',
-		},
-		method: 'GET',
-	});
+	const response = await fetch(
+		scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Tool'),
+		{
+			headers: {
+				Authorization: `Bearer ${token}`,
+				Accept: 'application/json',
+			},
+			method: 'GET',
+		}
+	);
 
 	const toolsData = await response.json();
 	if (!toolsData || !Array.isArray(toolsData)) {
