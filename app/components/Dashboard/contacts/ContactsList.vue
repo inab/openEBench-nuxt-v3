@@ -143,7 +143,7 @@
 </template>
 <script setup lang="ts">
 import AppPagination from '@/components/Common/AppPagination.vue';
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Community } from '~~/types/communities';
 import type { Contact } from '~~/types/contact';
 import { useUser } from '~~/stores/user.ts';
@@ -171,7 +171,9 @@ const contactIdOpen = ref('');
 const userStore = useUser();
 const communitiesSelected = ref<CommunityOption[]>([]);
 
-const pageFrom = computed(() => (Number(page.value) - 1) * Number(pageCount.value) + 1);
+const pageFrom = computed(() =>
+	_total.value === 0 ? 0 : (Number(page.value) - 1) * Number(pageCount.value) + 1
+);
 
 const pageTo = computed(() =>
 	Math.min(Number(page.value) * Number(pageCount.value), Number(_total.value))
@@ -329,13 +331,20 @@ function getCommunityColor(communityId?: string) {
 	return `${'status-' + row?.status}`;
 }
 
-onMounted(async () => {
-	if (props.token) {
-		await fetchUserCommunities().then((communities) => {
-			globalCommunities.value = communities;
+watch(
+	() => props.token,
+	async (token, _previous, onCleanup) => {
+		globalCommunities.value = [];
+		if (!token) return;
+		let cancelled = false;
+		onCleanup(() => {
+			cancelled = true;
 		});
-	}
-});
+		const communities = await fetchUserCommunities();
+		if (!cancelled) globalCommunities.value = communities;
+	},
+	{ immediate: true }
+);
 </script>
 
 <style lang="css" scoped>

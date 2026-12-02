@@ -37,7 +37,7 @@ function dismiss() {
 .cookie-notice {
 	position: fixed;
 	z-index: 10000;
-	bottom: 35px;
+	bottom: 0;
 	left: 0;
 	right: 0;
 	display: flex;

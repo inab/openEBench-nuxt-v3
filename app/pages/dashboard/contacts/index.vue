@@ -49,7 +49,14 @@
 				</UAccordion>
 				<div class="contacts__body">
 					<div class="dashboard__description text-gray-500"></div>
+					<div v-if="contactsError" class="alert alert-danger" role="alert">
+						<p>{{ contactsError }}</p>
+						<button type="button" class="btn btn-outline-primary" @click="retryContacts">
+							Try again
+						</button>
+					</div>
 					<ContactsList
+						v-else
 						:contacts-data="contactsList"
 						:token="token"
 						:is-loading="isLoadingContacts"
@@ -62,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted, watch } from 'vue';
 import ContactsList from '@/components/Dashboard/contacts/ContactsList.vue';
 import BreadcrumbsBar from '@/components/Common/BreadcrumbsBar.vue';
 import type { Contact } from '~~/types/contact';
@@ -91,59 +98,94 @@ const HEADER_ITEM = [
 	},
 ];
 
-const token = data.value?.accessToken as string;
+const token = computed(() => data.value?.accessToken ?? '');
 const isLoadingContacts = ref(false);
 const contactsList = ref<Contact[]>([]);
+const contactsError = ref('');
+const retryCount = ref(0);
 
-async function fetchContacts(token: string): Promise<Contact[]> {
-	isLoadingContacts.value = true;
-	try {
-		const response = await fetch(
-			scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Contact'),
-			{
-				method: 'GET',
-				headers: {
-					Authorization: `Bearer ${token}`,
-					Accept: 'application/json',
-				},
-			}
-		);
-		const data = await response.json();
-
-		data.sort((a: Contact, b: Contact) => {
-			if (a.surname < b.surname) {
-				return -1;
-			}
-			if (a.surname > b.surname) {
-				return 1;
-			}
-			return 0;
-		});
-
-		data.map((contact: Contact) => {
-			contact.fullName = `${contact.surname}, ${contact.givenName}`;
-			if (!contact.notes || contact.notes === 'Unknown') {
-				contact.notes = null;
-			}
-			const legacyContact = contact as Contact & { community_id?: string | string[] };
-			if (typeof legacyContact.community_id === 'string' && legacyContact.community_id) {
-				legacyContact.community_id = legacyContact.community_id.split(',');
-			}
-			return contact;
-		});
-		contactsList.value = data;
-		return data;
-	} catch {
-		return [];
-	} finally {
-		isLoadingContacts.value = false;
+async function fetchContacts(accessToken: string, signal: AbortSignal): Promise<Contact[]> {
+	const response = await fetch(
+		scientificServiceUrl(runtimeConfig.public.SCIENTIFIC_SERVICE_URL, 'staged/Contact'),
+		{
+			method: 'GET',
+			signal,
+			headers: {
+				Authorization: `Bearer ${accessToken}`,
+				Accept: 'application/json',
+			},
+		}
+	);
+	if (!response.ok) {
+		throw new Error(`Failed to load contacts (HTTP ${response.status})`);
 	}
+	const contacts: unknown = await response.json();
+	if (!Array.isArray(contacts)) {
+		throw new Error('Invalid contacts response: expected an array');
+	}
+
+	return contacts
+		.map((contact: Contact) => {
+			const rawEmail: unknown = contact.email;
+			const legacyContact = contact as Contact & { community_id?: string | string[] };
+			let email: string[];
+			if (typeof rawEmail === 'string') {
+				email = rawEmail.split(',');
+			} else if (rawEmail == null) {
+				email = [];
+			} else if (Array.isArray(rawEmail) && rawEmail.every((value) => typeof value === 'string')) {
+				email = rawEmail;
+			} else {
+				throw new Error('Invalid contacts response: expected email addresses');
+			}
+			return {
+				...legacyContact,
+				fullName: `${contact.surname}, ${contact.givenName}`,
+				email,
+				notes: !contact.notes || contact.notes === 'Unknown' ? null : contact.notes,
+				community_id:
+					typeof legacyContact.community_id === 'string' && legacyContact.community_id
+						? legacyContact.community_id.split(',')
+						: legacyContact.community_id,
+			};
+		})
+		.sort((a, b) => a.surname.localeCompare(b.surname));
 }
 
-onMounted(async () => {
-	if (token) {
-		await fetchContacts(token);
-	}
+function retryContacts() {
+	retryCount.value++;
+}
+
+onMounted(() => {
+	watch(
+		[status, token, retryCount],
+		async ([authStatus, accessToken], _previous, onCleanup) => {
+			contactsList.value = [];
+			contactsError.value = '';
+			isLoadingContacts.value = false;
+			if (authStatus !== 'authenticated') return;
+			if (!accessToken) {
+				contactsError.value = 'Your session has no access token. Please sign in again.';
+				return;
+			}
+
+			const controller = new AbortController();
+			onCleanup(() => controller.abort());
+			isLoadingContacts.value = true;
+			try {
+				const contacts = await fetchContacts(accessToken, controller.signal);
+				if (!controller.signal.aborted) contactsList.value = contacts;
+			} catch (error) {
+				if (!controller.signal.aborted) {
+					console.error('Error fetching contacts:', error);
+					contactsError.value = 'Contacts could not be loaded. Please try again.';
+				}
+			} finally {
+				if (!controller.signal.aborted) isLoadingContacts.value = false;
+			}
+		},
+		{ immediate: true }
+	);
 });
 </script>
 

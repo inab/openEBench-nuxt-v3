@@ -1,18 +1,18 @@
 <template>
-	<div>
+	<div class="site-layout">
 		<HeaderMenu />
 		<div :class="route.meta.compactHeader ? 'compact-header-spacer' : 'py-4 my-3'"></div>
 		<ScrollToTop />
-		<NuxtPage />
+		<div class="site-content">
+			<NuxtPage />
+		</div>
 		<TheFooter />
 		<CookieNotice />
-		<div>
-			<footer class="footer2 text-center py-1">
-				Made with
-				<font-awesome-icon :icon="['fas', 'heart']" style="color: #dc2626" />
-				in Barcelona.
-			</footer>
-		</div>
+		<footer class="footer2 text-center py-1">
+			Made with
+			<font-awesome-icon :icon="['fas', 'heart']" style="color: #dc2626" />
+			in Barcelona.
+		</footer>
 	</div>
 </template>
 
@@ -36,15 +36,20 @@ const route = useRoute();
 </script>
 
 <style scoped>
+.site-layout {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+.site-content {
+	flex: 1 0 auto;
+	min-width: 0;
+}
 .compact-header-spacer {
 	height: 65px;
 }
 .footer2 {
-	position: fixed;
-	left: 0px;
-	bottom: 0px;
-	height: 35px;
-	width: 100%;
+	min-height: 35px;
 	background-color: #f5f5f5;
 }
 </style>

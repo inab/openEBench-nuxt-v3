@@ -72,11 +72,11 @@
 
 				<!-- Col 3 -->
 				<div class="col-md-3 col-12 p-4 col-funding">
-					<div>
+					<div class="footer-social">
 						<a
 							href="mailto:openebench-support@bsc.es"
 							aria-label="Mail link for OpenEBench Support"
-							class="btn rounded-circle px-2 btn-f"
+							class="btn rounded-circle btn-f"
 						>
 							<font-awesome-icon :icon="['far', 'envelope']" size="lg" style="color: #ffffff" />
 						</a>
@@ -84,7 +84,7 @@
 							href="https://x.com/openebench"
 							target="_blank"
 							aria-label="Link to X Profile of OpenEBench"
-							class="btn rounded-circle p-2 btn-f"
+							class="btn rounded-circle btn-f"
 						>
 							<img
 								src="/assets/icons/twitter-x-64.png"
@@ -209,10 +209,27 @@ export default {
 
 .logo {
 	max-width: 150px;
+	/* Compensate for transparent padding at the top of the logo asset. */
+	margin-top: -10px;
 }
 
 .eu-logo {
 	max-width: 100%;
+}
+
+.footer-social {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.btn-f {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-start;
+	width: 28px;
+	height: 28px;
+	padding: 0;
 }
 
 .btn-f:hover {
