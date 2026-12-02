@@ -213,6 +213,14 @@ NPM_RUN="test -- --run" docker compose -f docker-compose.devci.yml run npm_run
 
 ## Known vulnerabilities
 
+On 2026-12-02, `npm audit` and `npm audit --omit=dev` reported two high-severity
+entries: `tar` and its dependent `@mapbox/node-pre-gyp`, reached through Nitro's
+build-time dependency tracing. The `tar` override is updated to 7.5.24, which
+fixes one advisory, but other advisories remain. Version 8 fixes those findings,
+but is outside `@mapbox/node-pre-gyp`'s supported range and removes archive APIs
+it uses. Revisit the override when upstream supports a patched version; do not
+assume the update to 7.5.24 clears the audit.
+
 Run `npm audit` with the Node.js and npm versions specified in [package.json](package.json) to check the current lockfile. On 2026-11-19, both `npm audit` and `npm audit --omit=dev` reported **0 vulnerabilities**.
 
 On 2026-11-18, the full audit reported 68 affected package entries, all tracing to the `picomatch` advisory [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), which GitHub withdrew later that day. Advisory databases change as reports are reviewed; a withdrawn advisory can disappear from audit results without an installed package changing. Zero findings are a point-in-time result, not a guarantee of security. Avoid exposing glob matching to untrusted input and restrict access to development tooling.
