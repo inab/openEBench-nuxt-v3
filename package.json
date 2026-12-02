@@ -50,14 +50,14 @@
     "@vueuse/core": "^15.1.0",
     "aos": "^2.3.4",
     "bootstrap": "5.3.9",
-    "ckeditor5": "^49.1.0",
+    "ckeditor5": "^49.2.0",
     "data-urls": "^8.0.0",
-    "dompurify": "^3.5.0",
+    "dompurify": "^3.5.1",
     "gsap": "^3.15.1",
     "js-yaml": "^5.5.0",
     "marked": "^18.4.0",
     "next-auth": "^4.24.15",
-    "nodemailer": "^10.6.2",
+    "nodemailer": "^10.6.3",
     "nuxt": "^4.7.1",
     "pinia": "^4.1.0",
     "plotly.js-dist": "^4.3.1",
@@ -80,7 +80,7 @@
     "@types/plotly.js": "^3.0.15",
     "@types/pluralize": "0.0.33",
     "@types/turndown": "^5.0.6",
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vitest/coverage-istanbul": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "@vue/test-utils": "2.6.0",
@@ -95,7 +95,7 @@
     "prettier": "^3.10.1",
     "sass": "^1.108.2",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14"
   },
@@ -103,7 +103,6 @@
     "glob": "14.0.6",
     "minimatch": "11.0.9",
     "rollup": "4.68.2",
-    "vue": "3.5.46",
     "tar": "7.5.24"
   }
 }

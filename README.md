@@ -16,7 +16,7 @@ npm ci
 cp .env.example .env
 
 # dev server with hot reload at http://localhost:3001
-npm run dev
+OEB_CONFIG_FILE=config/devci.json AUTH_ORIGIN=http://localhost:3001 npm run dev
 ```
 
 ### Useful scripts
@@ -105,8 +105,8 @@ docker run --rm -ti -e NUXT_AUTH_SECRET=<secret> \
 | Production    | `main`    | `:test2`      | [config/config.json](config/config.json) (built into the image, no mount needed)                               |
 | Preprod       | `preprod` | `:preprod`    | `preprod.json`: your own copy of [config/config.json](config/config.json) with preprod values, mounted over it |
 | Sandbox       | `sandbox` | `:sandbox`    | `sandbox.json`: your own copy of [config/config.json](config/config.json) with sandbox values, mounted over it |
-| Local compose | -         | built locally | [config/local.json](config/local.json)                                                                         |
-| Devci         | -         | built locally | [config/devci.json](config/devci.json) (via `OEB_CONFIG_FILE`)                                                 |
+| Local production compose | - | built locally | [config/local.json](config/local.json), via [docker-compose.yml](docker-compose.yml)                         |
+| Local dev compose / Devci | - | built locally | [config/devci.json](config/devci.json), via `OEB_CONFIG_FILE`                                               |
 
 Keep one file per environment next to the compose file on its VM, each with that environment's `BASE_URL`, `AUTH_ORIGIN`, Keycloak realm and API URLs.
 
@@ -141,6 +141,8 @@ If your editor saves by replacing the file and the container still shows the old
 # Local development with Docker (devci)
 
 [docker-compose.devci.yml](docker-compose.devci.yml) runs the dev server in a container with the repository mounted at `/app` (so edits are picked up by hot reload) and `node_modules` kept in a Docker volume.
+
+For the polling variant without nginx, use `docker compose -f docker-compose.local.yml up`. It uses the same localhost:3001 configuration as DevCI.
 
 Set `NUXT_AUTH_SECRET` in your environment or git-ignored `.env` to a unique value generated with `openssl rand -hex 32` before running Compose.
 
@@ -215,27 +217,31 @@ NPM_RUN="test -- --run" docker compose -f docker-compose.devci.yml run npm_run
 
 On 2026-12-02, `npm audit` and `npm audit --omit=dev` reported two high-severity
 entries: `tar` and its dependent `@mapbox/node-pre-gyp`, reached through Nitro's
-build-time dependency tracing. The `tar` override is updated to 7.5.24, which
-fixes one advisory, but other advisories remain. Version 8 fixes those findings,
-but is outside `@mapbox/node-pre-gyp`'s supported range and removes archive APIs
-it uses. Revisit the override when upstream supports a patched version; do not
-assume the update to 7.5.24 clears the audit.
+build-time dependency tracing. The `tar` 7.5.24 override fixes one advisory,
+but other findings remain. Version 8 addresses them but removes archive APIs
+used by `@mapbox/node-pre-gyp`. Its
+[maintainers](https://github.com/mapbox/node-pre-gyp) need to release a
+compatible version, and the dependency chain through
+[@vercel/nft](https://github.com/vercel/nft) and Nitro must adopt it. There is
+no guaranteed release date.
 
-Run `npm audit` with the Node.js and npm versions specified in [package.json](package.json) to check the current lockfile. On 2026-11-19, both `npm audit` and `npm audit --omit=dev` reported **0 vulnerabilities**.
-
-On 2026-11-18, the full audit reported 68 affected package entries, all tracing to the `picomatch` advisory [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), which GitHub withdrew later that day. Advisory databases change as reports are reviewed; a withdrawn advisory can disappear from audit results without an installed package changing. Zero findings are a point-in-time result, not a guarantee of security. Avoid exposing glob matching to untrusted input and restrict access to development tooling.
-
-The earlier `glob` and `minimatch` findings were cleared with the overrides in [package.json](package.json). Review proposed fixes before applying them: `npm audit fix --force` can introduce breaking dependency changes.
+The `glob` and `minimatch` overrides prevent other audit findings. Run
+`npm audit` regularly with the versions specified in [package.json](package.json)
+and review proposed fixes: `npm audit fix --force` can introduce breaking changes.
+Audit results are point-in-time reports, not a guarantee of security.
 
 ### Security notifications
 
-To follow upstream releases, select **Watch → Custom → Releases** on [micromatch/picomatch](https://github.com/micromatch/picomatch), and monitor the advisory above.
+To follow updates, select **Watch → Custom → Releases** on
+[mapbox/node-pre-gyp](https://github.com/mapbox/node-pre-gyp),
+[@vercel/nft](https://github.com/vercel/nft), and
+[micromatch/picomatch](https://github.com/micromatch/picomatch).
 
 ### Production image
 
 The production image uses Alpine and Node.js; npm and npx are used during the build but are not included in the running image. The Dockerfile upgrades Alpine packages at build time. Rebuild with `docker build --pull --no-cache -f Dockerfile.production .` to pick up current base-image and package updates.
 
-Rollup is overridden to 4.68.2 because 4.68.6 failed to parse Nitro modules during an Alpine build. Recheck and remove the pin when a newer Rollup version builds successfully on Alpine.
+Rollup is overridden to 4.68.2 because 4.68.6 failed to parse Nitro modules during an Alpine build. On 2026-12-02, 4.69.3 built the Alpine image successfully, but four dashboard-editor tests failed in two full-suite runs; those tests passed with 4.68.2. Keep the pin and recheck both the image build and full test suite before removing it.
 
 On 2026-11-18, the production image built successfully and its homepage and auth providers endpoint responded. A Trivy 0.76.2 vulnerability scan reported no findings in the Alpine packages or detected Node.js packages. This is a point-in-time scan, not a guarantee that the image is vulnerability-free: Trivy cannot fully identify dependencies bundled into application output. Continue to run `npm audit` separately and scan each rebuilt image, for example with `trivy image <image>`.
 
@@ -249,7 +255,7 @@ Docker editor warnings on `FROM` refer to the unmodified upstream base image, no
 
 ## Outdated dependencies
 
-`npm outdated` (checked 2026-11-19 with Node.js 26.13.1 and npm 12.2.2) lists:
+`npm outdated` (checked 2026-12-02 with Node.js 26.13.1 and npm 12.2.2) lists:
 
 | Package | Current | Wanted | Latest |
 | ------- | ------- | ------ | ------ |
