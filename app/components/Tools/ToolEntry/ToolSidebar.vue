@@ -7,6 +7,7 @@
 						class="nav-link"
 						:class="{ 'nav-link--active': item.id === activeId }"
 						:href="`#${item.id}`"
+						:aria-current="item.id === activeId ? 'location' : undefined"
 						@click.prevent="scrollToSection(item.id)"
 					>
 						{{ item.title }}
@@ -76,5 +77,6 @@ function scrollToSection(id: string) {
 .nav-link--active {
 	color: #0b579f;
 	background-color: rgba(11, 87, 159, 0.1);
+	font-weight: 700;
 }
 </style>

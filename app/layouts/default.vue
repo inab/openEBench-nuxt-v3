@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<HeaderMenu />
-		<div class="py-4 my-3"></div>
+		<div :class="route.meta.compactHeader ? 'compact-header-spacer' : 'py-4 my-3'"></div>
 		<ScrollToTop />
 		<NuxtPage />
 		<TheFooter />
@@ -19,6 +19,7 @@
 import HeaderMenu from '~/components/Header/HeaderMenu.vue';
 import ScrollToTop from '~/components/Common/ArrowUp.vue';
 import TheFooter from '~/components/TheFooter.vue';
+const route = useRoute();
 // useHead({
 //   title:
 //     "OpenEBench - The ELIXIR gateway to benchmarking communities, software monitoring, and quality metrics",
@@ -33,6 +34,9 @@ import TheFooter from '~/components/TheFooter.vue';
 </script>
 
 <style scoped>
+.compact-header-spacer {
+	height: 65px;
+}
 .footer2 {
 	position: fixed;
 	left: 0px;

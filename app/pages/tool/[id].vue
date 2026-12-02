@@ -166,17 +166,23 @@ const toolDescription = computed(() => {
 	return plainDescription(helpContent);
 });
 
-const routeArray = computed(() => [
-	{
-		label: 'Tools',
-		route: '/tool',
-		isActualRoute: false,
-	},
-	{
-		label: toolName.value,
-		isActualRoute: true,
-	},
-]);
+const routeArray = computed(() => {
+	const { fromSearch, ...searchQuery } = route.query;
+	const searchTerm = typeof searchQuery.q === 'string' ? searchQuery.q.trim() : '';
+	return [
+		{ label: 'Tools', route: '/tool', isActualRoute: false },
+		...(fromSearch === '1'
+			? [
+					{
+						label: searchTerm ? `Search: ${searchTerm}` : 'Search',
+						route: { path: '/tool/search', query: searchQuery },
+						isActualRoute: false,
+					},
+				]
+			: []),
+		{ label: toolName.value || 'Tool', isActualRoute: true },
+	];
+});
 
 const hasAvailability = computed(() => {
 	const availableTypes = ['web', 'rest', 'sparql', 'soap', 'workbench', 'suite'];
@@ -248,17 +254,34 @@ async function loadTool(toolParam: string) {
 	const tail = lastDash !== -1 ? toolParam.slice(lastDash + 1) : '';
 
 	if (OBJECT_ID_RE.test(tail)) {
-		await navigateTo(`/tool/${tail}`, { replace: true });
+		await navigateTo(
+			{ path: `/tool/${tail}`, query: route.query, hash: route.hash },
+			{ replace: true }
+		);
 		return;
 	}
 
-	const id = await toolEntryStore.resolveToolId({
-		name: toolParam,
-		source: 'biotools',
-	});
+	let id;
+	try {
+		id = await toolEntryStore.resolveToolId({
+			name: toolParam,
+			source: 'biotools',
+		});
+	} catch (error: unknown) {
+		showError(
+			createError({
+				statusCode: getErrorStatus(error),
+				statusMessage: 'Unable to load this tool',
+			})
+		);
+		return;
+	}
 
 	if (id) {
-		await navigateTo(`/tool/${id}`, { replace: true });
+		await navigateTo(
+			{ path: `/tool/${id}`, query: route.query, hash: route.hash },
+			{ replace: true }
+		);
 		return;
 	}
 
@@ -340,7 +363,7 @@ function updateActiveSection() {
 		return;
 	}
 
-	let current: string | null = null;
+	let current: string | null = visibleSections.value[0]?.id ?? null;
 
 	for (const section of visibleSections.value) {
 		const el = document.getElementById(section.id);

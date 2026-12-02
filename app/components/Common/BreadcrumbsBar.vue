@@ -30,13 +30,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
 
 const route = useRoute();
 
 interface Breadcrumb {
 	label: string | undefined;
 	isActualRoute?: boolean;
-	route?: string | undefined;
+	route?: RouteLocationRaw;
 	to?: string;
 }
 

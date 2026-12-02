@@ -155,7 +155,7 @@
 							<div class="nav-list-items-direct top-full hidden sm:flex">
 								<button
 									id="btn-benchmark"
-									class="text-primaryOeb-500 border-1 border-primaryOeb-800 hover:bg-primaryOeb-50 font-medium rounded-md text-base px-3 py-2 me-2"
+									class="text-primaryOeb-500 border-1 border-primaryOeb-800 hover:bg-primaryOeb-50 font-semibold rounded-md text-base px-4 py-2 me-2"
 								>
 									<a
 										:href="vreUri"
@@ -165,11 +165,7 @@
 										@click="closeMenu"
 									>
 										Benchmark your tool
-										<font-awesome-icon
-											:icon="['fas', 'arrow-up-right-from-square']"
-											size="sm"
-											class="ml-1"
-										/>
+										<font-awesome-icon :icon="['fas', 'arrow-up-right-from-square']" class="ml-1" />
 									</a>
 								</button>
 

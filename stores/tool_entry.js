@@ -140,8 +140,9 @@ export const useToolEntryStore = defineStore('tool_entry', {
 					}
 				);
 				return response?.id || response?.data?.id || null;
-			} catch {
-				return null;
+			} catch (error) {
+				if (error?.response?.status === 404) return null;
+				throw error;
 			}
 		},
 
