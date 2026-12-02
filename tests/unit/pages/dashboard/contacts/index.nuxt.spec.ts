@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import Contacts from '@/pages/dashboard/contacts/index.vue';
 import ContactsList from '@/components/Dashboard/contacts/ContactsList.vue';
@@ -47,6 +47,10 @@ describe('Dashboard Contacts', () => {
 					'<template #default><Suspense><template #default><slot /></template></Suspense></template>',
 			},
 		});
+	});
+
+	afterEach(() => {
+		wrapper.unmount();
 	});
 
 	it('renders BreadcrumbsBar and ContactsList components', () => {

@@ -17,6 +17,7 @@ function mountPage() {
 		global: {
 			stubs: {
 				ContactsList: contactsListStub,
+				DashboardContactsList: contactsListStub,
 				BreadcrumbsBar: true,
 				UAccordion: { template: '<div><slot name="contacts" /></div>' },
 				UIcon: true,

@@ -2,19 +2,17 @@ import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ProjectSummaryEditor from '@/components/Dashboard/entries/ProjectSummaryEditor.vue';
 
-const editorState = vi.hoisted(() => ({ currentData: null as string | null }));
+const editorState = { currentData: null as string | null };
 
-vi.mock('@ckeditor/ckeditor5-vue', () => ({
-	Ckeditor: {
-		props: ['modelValue', 'disabled', 'editor', 'config'],
-		emits: ['update:modelValue', 'ready'],
-		mounted() {
-			this.$emit('ready', { getData: () => editorState.currentData ?? this.modelValue });
-		},
-		template:
-			'<textarea :value="modelValue" :disabled="disabled" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+const editorStub = {
+	props: ['modelValue', 'disabled', 'editor', 'config'],
+	emits: ['update:modelValue', 'ready'],
+	mounted() {
+		this.$emit('ready', { getData: () => editorState.currentData ?? this.modelValue });
 	},
-}));
+	template:
+		'<textarea :value="modelValue" :disabled="disabled" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+};
 
 describe('project summary editor', () => {
 	afterEach(() => {
@@ -38,6 +36,7 @@ describe('project summary editor', () => {
 			},
 			global: {
 				stubs: {
+					CKEditor: editorStub,
 					UButton: {
 						emits: ['click'],
 						template: '<button @click="$emit(\'click\')"><slot /></button>',
@@ -63,6 +62,7 @@ describe('project summary editor', () => {
 			props: { id: 'OEBC1', metadata: {}, token: 'test-token', canEdit: true },
 			global: {
 				stubs: {
+					CKEditor: editorStub,
 					UButton: {
 						emits: ['click'],
 						template: '<button @click="$emit(\'click\')"><slot /></button>',
@@ -82,6 +82,7 @@ describe('project summary editor', () => {
 			props: { id: 'OEBC1', metadata: { project_summary: 'old' }, token: 'token', canEdit: true },
 			global: {
 				stubs: {
+					CKEditor: editorStub,
 					UButton: {
 						emits: ['click'],
 						template: '<button @click="$emit(\'click\')"><slot /></button>',
@@ -106,6 +107,7 @@ describe('project summary editor', () => {
 				token: '',
 				canEdit: true,
 			},
+			global: { stubs: { CKEditor: editorStub } },
 		});
 		await wrapper.findAll('button').at(0)!.trigger('click');
 		const source = wrapper.get('textarea');
@@ -125,6 +127,7 @@ describe('project summary editor', () => {
 				token: '',
 				canEdit: false,
 			},
+			global: { stubs: { CKEditor: editorStub } },
 		});
 		expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe(
 			'# Existing summary'
@@ -139,6 +142,7 @@ describe('project summary editor', () => {
 			props: { id: 'OEBC1', metadata: {}, token: 'test-token', canEdit: true },
 			global: {
 				stubs: {
+					CKEditor: editorStub,
 					UButton: {
 						emits: ['click'],
 						template: '<button @click="$emit(\'click\')"><slot /></button>',

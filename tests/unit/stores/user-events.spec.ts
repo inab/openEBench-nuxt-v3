@@ -1,14 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useUser } from '~~/stores/user';
-
-const { publishedIds } = vi.hoisted(() => ({ publishedIds: vi.fn() }));
-vi.mock('~~/app/utils/dashboardPublishedIds', () => ({ fetchPublishedIds: publishedIds }));
+import * as publishedIdsModule from '~~/app/utils/dashboardPublishedIds';
 
 describe('dashboard event and challenge loading', () => {
+	let publishedIds: Mock<typeof publishedIdsModule.fetchPublishedIds>;
+
 	beforeEach(() => {
 		setActivePinia(createPinia());
-		publishedIds.mockReset().mockResolvedValue([]);
+		publishedIds = vi.spyOn(publishedIdsModule, 'fetchPublishedIds').mockResolvedValue([]);
 	});
 
 	it('merges published identifiers with staged records without duplicating them', async () => {
@@ -54,6 +54,7 @@ describe('dashboard event and challenge loading', () => {
 
 	afterEach(() => {
 		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
 	});
 
 	it('keeps string identifiers and filters events and challenges by their parent', async () => {
