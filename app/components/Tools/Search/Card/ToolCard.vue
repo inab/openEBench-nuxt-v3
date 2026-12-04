@@ -214,9 +214,24 @@ const publicationUrl = computed(() => {
 	flex-wrap: wrap;
 }
 .tool-card__more {
+	display: inline-flex;
+	align-items: center;
+	margin: 0.25rem 0.25rem 0 0;
+	padding: 0.3rem 0.35rem;
+	border: 1px solid #0b579f;
+	border-radius: 0.25rem;
+	background: #f1f3f5;
 	color: #0b579f;
 	font-size: 0.8rem;
-	margin: 0.25rem;
+	line-height: 1.25rem;
+	cursor: pointer;
+}
+.tool-card__more:hover {
+	background: #e0eaf3;
+}
+.tool-card__more:focus-visible {
+	outline: 2px solid #0b579f;
+	outline-offset: 2px;
 }
 .tool-card__links {
 	display: flex;

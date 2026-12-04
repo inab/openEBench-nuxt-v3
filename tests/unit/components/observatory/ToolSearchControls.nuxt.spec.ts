@@ -101,6 +101,33 @@ describe('tool search controls', () => {
 		});
 	});
 
+	it('expands and collapses the topic tags using the more button', async () => {
+		const tool = {
+			id: 'tool',
+			label: 'Example',
+			name: 'Example',
+			description: '',
+			type: [],
+			topics: Array.from({ length: 8 }, (_, index) => ({ term: `Topic ${index}`, uri: '' })),
+			operations: [],
+			sourcesLabels: {},
+			publications: [],
+			license: [],
+			webpage: '',
+		};
+		const wrapper = mount(ToolCard, {
+			props: { tool },
+			global: { stubs: { UTooltip: { template: '<span><slot /></span>' }, UIcon: true } },
+		});
+		const button = wrapper.get('.tool-card__more');
+		expect(button.text()).toBe('+2 more');
+		await button.trigger('click');
+		expect(button.attributes('aria-expanded')).toBe('true');
+		expect(wrapper.text()).toContain('Topic 7');
+		await button.trigger('click');
+		expect(wrapper.text()).not.toContain('Topic 7');
+	});
+
 	it('opens FAIR scores on hover and uses the detail score colors', async () => {
 		const wrapper = mount(FairIndicator, {
 			props: { name: 'Example', fairsoft: { F: 0.8, A: 0.4, I: 0 } },
