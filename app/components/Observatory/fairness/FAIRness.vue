@@ -1,7 +1,8 @@
 <template>
 	<div>
+		<ObservatoryFailure v-if="allFailed" />
 		<!-- Main Content -->
-		<div class="content p-4">
+		<div v-show="!allFailed" class="content p-4">
 			<div class="row my-4">
 				<div class="col-8">
 					<h3 class="fw-bold">FAIRsoft Indicator Scoreboard</h3>
@@ -129,11 +130,11 @@
 						<div class="row">
 							<div class="col-12">
 								<!-- Loader -->
-								<USkeleton v-if="storeFairness.unLoaded.FAIRscores" class="h-52 mb-3 mx-10" />
-								<USkeleton
-									v-if="storeFairness.unLoaded.FAIRscores"
-									class="h-7 w-80 rounded-xl mb-5 mx-10"
-								/>
+								<PlotFailure v-if="hasScoreError" all-failed @retry="retryScores" />
+								<template v-else-if="scoresLoading">
+									<USkeleton class="h-52 mb-3 mx-10" />
+									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								</template>
 								<!-- Plot -->
 								<BubbleChart
 									v-else
@@ -209,11 +210,11 @@
 						<div class="row">
 							<div class="col-12">
 								<!-- Loader -->
-								<USkeleton v-if="storeFairness.unLoaded.FAIRscores" class="h-52 mb-3 mx-10" />
-								<USkeleton
-									v-if="storeFairness.unLoaded.FAIRscores"
-									class="h-7 w-80 rounded-xl mb-5 mx-10"
-								/>
+								<PlotFailure v-if="hasScoreError" all-failed @retry="retryScores" />
+								<template v-else-if="scoresLoading">
+									<USkeleton class="h-52 mb-3 mx-10" />
+									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								</template>
 								<!-- Plot -->
 								<BubbleChart
 									v-else
@@ -286,11 +287,11 @@
 						<div class="row">
 							<div class="col-12">
 								<!-- Loader -->
-								<USkeleton v-if="storeFairness.unLoaded.FAIRscores" class="h-52 mb-3 mx-10" />
-								<USkeleton
-									v-if="storeFairness.unLoaded.FAIRscores"
-									class="h-7 w-80 rounded-xl mb-5 mx-10"
-								/>
+								<PlotFailure v-if="hasScoreError" all-failed @retry="retryScores" />
+								<template v-else-if="scoresLoading">
+									<USkeleton class="h-52 mb-3 mx-10" />
+									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								</template>
 								<!-- Plot -->
 								<BubbleChart
 									v-else
@@ -374,11 +375,11 @@
 						<div class="row">
 							<div class="col-12">
 								<!-- Loader -->
-								<USkeleton v-if="storeFairness.unLoaded.FAIRscores" class="h-52 mb-3 mx-10" />
-								<USkeleton
-									v-if="storeFairness.unLoaded.FAIRscores"
-									class="h-7 w-80 rounded-xl mb-5 mx-10"
-								/>
+								<PlotFailure v-if="hasScoreError" all-failed @retry="retryScores" />
+								<template v-else-if="scoresLoading">
+									<USkeleton class="h-52 mb-3 mx-10" />
+									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								</template>
 								<!-- Plot -->
 								<BubbleChart
 									v-else
@@ -472,10 +473,26 @@ import collectionSelector from '@/components/Observatory/CollectionSelector.vue'
 import BubbleChart from './BubbleChart.vue';
 import PlotWOptions from '@/components/Observatory/PlotWOptions.vue';
 import { embedCodes } from '@/components/Observatory/visualizations/embedCodes.js';
+import ObservatoryFailure from '@/components/Observatory/ObservatoryFailure.vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 
 // Store Data
 const storeFairness = useFairness();
 const observatoryStore = useObservatory();
+const allFailed = computed(
+	() => storeFairness.errors.FAIRscores && storeFairness.errors.controlFAIRscores
+);
+const hasScoreError = computed(
+	() => storeFairness.errors.FAIRscores || storeFairness.errors.controlFAIRscores
+);
+const scoresLoading = computed(
+	() => storeFairness.unLoaded.FAIRscores || storeFairness.unLoaded.controlFAIRscores
+);
+
+function retryScores() {
+	if (storeFairness.errors.FAIRscores) void storeFairness.getFAIRscores();
+	if (storeFairness.errors.controlFAIRscores) void storeFairness.getControlFAIRscores();
+}
 
 // Fetch Data on Mount
 onMounted(async () => {

@@ -40,6 +40,7 @@ export const useFairness = defineStore('fairness', {
 			R: { fair_scores: [], id: 'R', labels: [] },
 		},
 		currentCollection: 'tools',
+		errors: { FAIRscores: false, controlFAIRscores: false },
 		unLoaded: {
 			FAIRscores: true,
 			controlFAIRscores: true,
@@ -76,6 +77,7 @@ export const useFairness = defineStore('fairness', {
 			const URL = `${BASE_URL}fair_scores_summary?collection=${collectionId}`;
 
 			try {
+				this.errors.FAIRscores = false;
 				this.setLoaded({ FAIRscores: true });
 				const FAIRscoresData = await $observatory(URL, { method: 'GET' });
 				if (observatoryStore.currentCollection !== collectionId) return;
@@ -98,6 +100,7 @@ export const useFairness = defineStore('fairness', {
 			} catch (error) {
 				if (observatoryStore.currentCollection !== collectionId) return;
 				console.error('Error fetching FAIRscores: ', error);
+				this.errors.FAIRscores = true;
 				this.setLoaded({ FAIRscores: false });
 			}
 		},
@@ -107,6 +110,7 @@ export const useFairness = defineStore('fairness', {
 			const URL = `${BASE_URL}fair_scores_summary?collection=tools`;
 
 			try {
+				this.errors.controlFAIRscores = false;
 				this.setLoaded({ controlFAIRscores: true });
 				const controlFAIRscoresData = await $observatory(URL, { method: 'GET' });
 
@@ -127,6 +131,7 @@ export const useFairness = defineStore('fairness', {
 				this.setLoaded({ controlFAIRscores: false });
 			} catch (error) {
 				console.error('Error fetching controlFAIRscores: ', error);
+				this.errors.controlFAIRscores = true;
 				this.setLoaded({ controlFAIRscores: false });
 			}
 		},
