@@ -160,9 +160,9 @@
 									<div class="w-100">
 										<UInput
 											id="entityId"
-											v-model="selectedSubmission.entityId"
+											v-model.number="selectedSubmission.entityId"
 											name="entityId"
-											type="text"
+											type="number"
 											class="form-control custom-entry-input"
 											placeholder="Entity ID"
 										/>
@@ -306,11 +306,11 @@ const mockSubmissions = ref<Submission[]>([
 ]);
 
 const closeModal = () => {
-	isModalOpen.value = true;
+	isModalOpen.value = false;
 };
 
 const openModal = (item: Submission) => {
-	selectedSubmission.value = item;
+	selectedSubmission.value = { ...item };
 	isModalOpen.value = true;
 };
 
@@ -364,6 +364,18 @@ async function onSubmissionUpdate(_event: FormSubmitEvent<Schema>) {
 </script>
 
 <style scoped lang="scss">
+.dashboard-contacts-modal {
+	z-index: 10001;
+}
+.dashboard-contacts-modal :deep(.modal-wrapper) {
+	width: min(600px, calc(100% - 2rem));
+}
+.dashboard-contacts-modal :deep(.modal-container) {
+	width: 100%;
+	max-height: calc(100dvh - 2rem);
+	margin: 0;
+	overflow-y: auto;
+}
 .dashboard-community-edit-header {
 	&__title {
 		padding-bottom: 20px;
