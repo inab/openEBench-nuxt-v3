@@ -39,7 +39,7 @@
 					<p v-if="!metric.metrics?.length" class="text-sm text-gray-500">
 						No metrics in this category.
 					</p>
-					<div class="challenge-metrics-categories__category__metrics row">
+					<div class="challenge-metrics-categories__category__metrics row g-3">
 						<div
 							v-for="(m, i) in metric.metrics"
 							:key="i"
@@ -83,9 +83,6 @@ defineProps<{
 			font-size: 15px;
 			span {
 				font-weight: bold;
-			}
-			.challenge-metric-item {
-				margin-bottom: 1rem;
 			}
 			&__title {
 				font-size: 15px;

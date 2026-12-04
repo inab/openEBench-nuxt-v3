@@ -92,8 +92,8 @@
 							</div>
 							<div class="form-card__row">
 								<div class="form-card__row__box w-100">
-									<div class="row">
-										<div class="col-4">
+									<div class="row g-3">
+										<div class="col-12 col-md-4">
 											<div class="form-group">
 												<label for="dates">
 													Challenge Start Date
@@ -105,7 +105,7 @@
 												></VueDatePicker>
 											</div>
 										</div>
-										<div class="col-4">
+										<div class="col-12 col-md-4">
 											<div class="form-group">
 												<label for="dates">
 													Challenge End Date
@@ -115,16 +115,20 @@
 												</VueDatePicker>
 											</div>
 										</div>
-										<div class="col-4">
+										<div class="col-12 col-md-4">
 											<div class="form-group">
-												<label for="dates">Is Automated Event</label>
-												<USelect
-													v-model="state.is_automated"
-													class="selector"
-													:items="automatedOptions"
-													label-key="label"
-													value-key="value"
-												/>
+												<label for="challenge-automated">Automated challenge</label>
+												<div class="w-100">
+													<USelect
+														id="challenge-automated"
+														v-model="state.is_automated"
+														class="w-full min-h-[38px] custom-select-input"
+														:items="automatedOptions"
+														label-key="label"
+														value-key="value"
+														:disabled="!challengePrivileges.challenge.create"
+													/>
+												</div>
 											</div>
 										</div>
 									</div>

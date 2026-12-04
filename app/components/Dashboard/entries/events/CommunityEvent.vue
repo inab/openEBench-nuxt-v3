@@ -82,8 +82,8 @@
 													</div>
 												</div>
 											</div>
-											<div class="row">
-												<div class="col-8">
+											<div class="row g-3">
+												<div class="col-12 col-md-8">
 													<div class="form-group">
 														<label for="name">
 															Name
@@ -99,16 +99,20 @@
 														/>
 													</div>
 												</div>
-												<div class="col-4">
+												<div class="col-12 col-md-4">
 													<div class="form-group">
-														<label for="dates">Is Automated Event</label>
-														<USelect
-															v-model="localAutomated"
-															class="selector"
-															:items="automatedOptions"
-															label-key="label"
-															value-key="value"
-														/>
+														<label for="event-automated">Automated event</label>
+														<div class="w-100">
+															<USelect
+																id="event-automated"
+																v-model="localAutomated"
+																class="w-full min-h-[38px] custom-select-input"
+																:items="automatedOptions"
+																label-key="label"
+																value-key="value"
+																:disabled="!eventPrivileges.update || isView"
+															/>
+														</div>
 													</div>
 												</div>
 											</div>
@@ -846,9 +850,7 @@ watch(
 			localReferences.value = newVal.references;
 		}
 
-		if (newVal && newVal.is_automated) {
-			localAutomated.value = Boolean(newVal.is_automated);
-		}
+		localAutomated.value = Boolean(newVal?.is_automated);
 		if (newVal && newVal.dates) {
 			localDates.value.dates = {
 				benchmark_start: new Date(newVal.dates.benchmark_start ?? Date.now()),

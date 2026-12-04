@@ -78,8 +78,8 @@
 											</div>
 										</div>
 									</div>
-									<div class="row">
-										<div class="col-8">
+									<div class="row g-3">
+										<div class="col-12 col-md-8">
 											<div class="form-group">
 												<label for="name">
 													Name
@@ -95,16 +95,20 @@
 												/>
 											</div>
 										</div>
-										<div class="col-4">
+										<div class="col-12 col-md-4">
 											<div class="form-group">
-												<label for="dates">Is Automated Event</label>
-												<USelect
-													v-model="state.is_automated"
-													class="selector"
-													:items="automatedOptions"
-													label-key="label"
-													value-key="value"
-												/>
+												<label for="event-automated">Automated event</label>
+												<div class="w-100">
+													<USelect
+														id="event-automated"
+														v-model="state.is_automated"
+														class="w-full min-h-[38px] custom-select-input"
+														:items="automatedOptions"
+														label-key="label"
+														value-key="value"
+														:disabled="!eventPrivileges.event.create"
+													/>
+												</div>
 											</div>
 										</div>
 									</div>
