@@ -55,8 +55,14 @@
 			</div>
 			<noDataAvailable
 				v-else-if="status === 'error'"
-				description="The project spaces could not be loaded. Please try again later."
-			/>
+				description="The project spaces could not be loaded."
+				contact-support
+				support-area="Projects"
+			>
+				<template #actions>
+					<UButton class="mt-4" @click="refresh()">Try again</UButton>
+				</template>
+			</noDataAvailable>
 			<div v-else-if="projects?.length" class="row g-4">
 				<div
 					v-for="project in sortedProjects"
@@ -70,6 +76,7 @@
 						:logo="project.logo"
 						:links="project.links"
 						:status="project.status"
+						:keywords="project.keywords"
 						:summary="project.summary"
 						:benchmarking-events="[]"
 						:reference-tools="[]"
@@ -100,7 +107,11 @@ const HEADER_ITEM = [
 	},
 ];
 
-const { data: projects, status } = useAsyncData('projects', async () => {
+const {
+	data: projects,
+	status,
+	refresh,
+} = useAsyncData('projects', async () => {
 	if (communitiesStore.getProjects && Object.keys(communitiesStore.getProjects).length > 0) {
 		return communitiesStore.getProjects;
 	}

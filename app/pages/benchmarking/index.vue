@@ -63,8 +63,14 @@
 			</div>
 			<noDataAvailable
 				v-else-if="statusRef === 'error'"
-				description="The benchmarking communities could not be loaded. Please try again later."
-			/>
+				description="The benchmarking communities could not be loaded."
+				contact-support
+				support-area="Communities"
+			>
+				<template #actions>
+					<UButton class="mt-4" @click="fetchCommunitiesData">Try again</UButton>
+				</template>
+			</noDataAvailable>
 			<div v-else-if="communities?.length" class="row g-4">
 				<div
 					v-for="community in sortedCommunities"
@@ -78,6 +84,7 @@
 						:logo="community.logo"
 						:links="community.links"
 						:status="community.status"
+						:keywords="community.keywords"
 						:benchmarking-events="community.benchmarkingEvents"
 						:summary="community.summary"
 						:reference-tools="[]"
@@ -108,6 +115,7 @@ interface BenchmarkCommunity {
 	status: string;
 	benchmarkingEvents: unknown[];
 	summary: string;
+	keywords?: string[] | null;
 }
 
 const communitiesStore = useCommunities();
@@ -124,6 +132,7 @@ const HEADER_ITEM = [
 ];
 
 const fetchCommunitiesData = async () => {
+	statusRef.value = 'pending';
 	try {
 		if (
 			communitiesStore.getCommunities &&

@@ -49,6 +49,15 @@
 						{{ pluralize('Tools', referenceTools.length) }}
 					</div>
 				</div>
+				<!-- Keyword display is pending a decision.
+				<div v-if="visibleKeywords.length" class="community-card__keywords">
+					<div class="community-card__keywords-label">Keywords</div>
+					<ul class="community-card__keywords-list" aria-label="Keywords">
+						<li v-for="(keyword, index) in visibleKeywords" :key="index">
+							{{ keyword }}
+						</li>
+					</ul>
+				</div> -->
 				<!-- Current Event -->
 				<div class="community-card__item__body__footer">
 					<NuxtLink
@@ -101,11 +110,16 @@ const props = defineProps<{
 	benchmarkingEvents: Array<unknown>;
 	referenceTools: Array<unknown>;
 	summary: string;
+	keywords?: string[] | null;
 	to: string;
 	actionLabel?: string;
 }>();
 
 const actionLabel = computed(() => props.actionLabel ?? 'Current Event');
+// Restore when the keyword display is enabled.
+// const visibleKeywords = computed(() =>
+// 	(props.keywords ?? []).map((keyword) => keyword.trim()).filter(Boolean)
+// );
 
 const itemsCommunityLinks = (props.links ?? []).filter((item) => item.comment !== '@logo');
 
@@ -302,6 +316,38 @@ const eventsChipLink = computed(() => {
 .community-card__tools-chip {
 	background-color: var(--color-gray-200);
 	color: var(--color-primaryOeb-950);
+}
+
+.community-card__keywords {
+	padding-bottom: 16px;
+}
+
+.community-card__keywords-label {
+	margin-bottom: 6px;
+	color: #687582;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.community-card__keywords-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		max-width: 100%;
+		padding: 3px 8px;
+		border-radius: 0.375rem;
+		background: #f1f5f9;
+		color: #34495e;
+		font-size: 0.75rem;
+		line-height: 1.3;
+		overflow-wrap: anywhere;
+	}
 }
 
 .community-card__item__dropdown {
