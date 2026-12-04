@@ -6,7 +6,7 @@
 		<div class="site-content">
 			<NuxtPage />
 		</div>
-		<TheFooter />
+		<TheFooter id="site-footer" />
 		<CookieNotice />
 		<footer class="footer2 text-center py-1">
 			Made with
@@ -37,19 +37,33 @@ const route = useRoute();
 
 <style scoped>
 .site-layout {
+	--footer-banner-height: 2.5rem;
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
+	padding-bottom: var(--footer-banner-height);
 }
 .site-content {
 	flex: 1 0 auto;
 	min-width: 0;
 }
+:deep(#site-footer) {
+	padding-right: 5rem;
+}
 .compact-header-spacer {
 	height: 65px;
 }
 .footer2 {
-	min-height: 35px;
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 90;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	height: var(--footer-banner-height);
 	background-color: #f5f5f5;
 }
 </style>

@@ -1,43 +1,29 @@
 <template>
-	<div>
+	<Transition name="arrow-up">
 		<button
-			v-if="isRendered"
+			v-if="isVisible"
 			class="fixed right-5 flex items-center justify-center w-12 h-12 rounded-full shadow-lg bg-primaryOeb-500 text-white hover:bg-secondaryOeb-500 transition-all"
-			:class="{ 'opacity-0 pointer-events-none': !isVisible, 'opacity-100': isVisible }"
-			style="bottom: 315px"
+			:style="{ bottom: `${bottomOffset}px` }"
 			aria-label="Scroll to top"
 			@click="scrollToTop"
 		>
 			<UIcon name="i-heroicons-chevron-up-solid" class="text-white text-2xl font-extrabold" />
 		</button>
-	</div>
+	</Transition>
 </template>
 
 <script lang="ts" setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 
 const isVisible = ref(false);
-const isRendered = ref(false);
+const bottomOffset = ref(315);
 
 const handleScroll = () => {
-	const scrollPosition = window.scrollY;
-
-	// Show the button after scrolling past 200px
-	if (scrollPosition > 200) {
-		if (!isRendered.value) {
-			isRendered.value = true;
-		}
-		setTimeout(() => {
-			isVisible.value = true;
-		}, 50);
-	} else {
-		isVisible.value = false;
-		setTimeout(() => {
-			if (!isVisible.value) {
-				isRendered.value = false;
-			}
-		}, 800);
-	}
+	const footerTop =
+		document.getElementById('site-footer')?.getBoundingClientRect().top ?? window.innerHeight;
+	const maxBottom = Math.max(0, window.innerHeight - 128);
+	bottomOffset.value = Math.min(Math.max(315, window.innerHeight - footerTop + 16), maxBottom);
+	isVisible.value = window.scrollY > 200;
 };
 
 const scrollToTop = () => {
@@ -46,31 +32,40 @@ const scrollToTop = () => {
 
 onMounted(() => {
 	window.addEventListener('scroll', handleScroll);
+	window.addEventListener('resize', handleScroll);
+	handleScroll();
 });
 
 onUnmounted(() => {
 	window.removeEventListener('scroll', handleScroll);
+	window.removeEventListener('resize', handleScroll);
 });
 </script>
 
 <style scoped>
 button {
 	transition:
-		opacity 0.8s ease,
+		opacity 0.2s ease,
 		transform 0.3s ease;
-	opacity: 0;
 	z-index: 2;
 }
 
-button.opacity-100 {
-	opacity: 1;
+.arrow-up-enter-from,
+.arrow-up-leave-to {
+	opacity: 0;
 }
 
-button.opacity-0 {
-	opacity: 0;
+.arrow-up-leave-active {
+	pointer-events: none;
 }
 
 button:hover {
 	transform: scale(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	button {
+		transition: none;
+	}
 }
 </style>
