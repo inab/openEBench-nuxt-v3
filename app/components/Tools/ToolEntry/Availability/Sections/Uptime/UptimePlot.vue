@@ -42,6 +42,8 @@ const props = withDefaults(
 );
 
 const plotElement = ref<HTMLDivElement | null>(null);
+let renderQueue = Promise.resolve();
+let unmounted = false;
 
 function isErrorCode(code: number | null) {
 	return ERROR_CODES.includes(Number(code));
@@ -237,13 +239,27 @@ async function renderPlot() {
 	await resizePlot(element, Plotly);
 }
 
-onMounted(renderPlot);
-watch(() => [props.dataItems, props.dtick, props.width, props.height], renderPlot, { deep: true });
+function scheduleRender() {
+	renderQueue = renderQueue
+		.then(async () => {
+			if (!unmounted) await renderPlot();
+		})
+		.catch((error) => {
+			console.error('Unable to render uptime plot:', error);
+		});
+}
+
+onMounted(scheduleRender);
+watch(() => [props.dataItems, props.dtick, props.width, props.height], scheduleRender, {
+	deep: true,
+});
 
 onBeforeUnmount(() => {
-	if (plotElement.value?.classList.contains('js-plotly-plot')) {
-		Plotly.purge(plotElement.value);
-	}
+	unmounted = true;
+	const element = plotElement.value;
+	void renderQueue.then(() => {
+		if (element?.classList.contains('js-plotly-plot')) Plotly.purge(element);
+	});
 });
 </script>
 

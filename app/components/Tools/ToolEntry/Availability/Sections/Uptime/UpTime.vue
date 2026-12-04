@@ -84,7 +84,7 @@ interface UptimeTool {
 
 interface AvailabilityItem {
 	date?: string;
-	code?: number | string;
+	code?: number | string | null;
 }
 
 interface AvailabilityRange {
@@ -238,8 +238,12 @@ watch(
 	{ immediate: true }
 );
 
-const activeAvailabilityItems = computed(() =>
-	availabilityItemsByRange(activeRangeKey.value)
+const statusRange = computed(
+	() => availableRanges.value[availableRanges.value.length - 1]?.key || ''
+);
+
+const sortedAvailabilityItems = computed(() =>
+	availabilityItemsByRange(statusRange.value)
 		.slice()
 		.sort((a, b) => {
 			const firstDate = Date.parse(a?.date || '');
@@ -250,24 +254,38 @@ const activeAvailabilityItems = computed(() =>
 );
 
 function statusForItem(item?: AvailabilityItem): AvailabilityStatus {
+	if (item?.code == null || item.code === '') return 'UNKNOWN';
 	const code = Number(item?.code);
 	if (!Number.isFinite(code)) return 'UNKNOWN';
 	return code >= 200 && code < 400 ? 'UP' : 'DOWN';
 }
 
 const latestAvailabilityItem = computed(
-	() => activeAvailabilityItems.value[activeAvailabilityItems.value.length - 1]
+	() => sortedAvailabilityItems.value[sortedAvailabilityItems.value.length - 1]
 );
 const status = computed(() => statusForItem(latestAvailabilityItem.value));
 const statusDays = computed(() => {
 	if (!latestAvailabilityItem.value) return 0;
 
-	let days = 0;
-	for (let index = activeAvailabilityItems.value.length - 1; index >= 0; index -= 1) {
-		if (statusForItem(activeAvailabilityItems.value[index]) !== status.value) break;
-		days += 1;
+	const day = 86_400_000;
+	const latestDay = Math.floor(Date.parse(latestAvailabilityItem.value.date || '') / day);
+	if (!Number.isFinite(latestDay)) {
+		console.error('Unable to calculate uptime status days: latest record has an invalid date.');
+		return 0;
 	}
-	return days;
+	let oldestDay = latestDay;
+	for (let index = sortedAvailabilityItems.value.length - 1; index >= 0; index -= 1) {
+		const item = sortedAvailabilityItems.value[index];
+		const itemDay = Math.floor(Date.parse(item?.date || '') / day);
+		if (!Number.isFinite(itemDay)) {
+			console.error('Unable to calculate uptime status days: record has an invalid date.');
+			break;
+		}
+		const itemStatus = statusForItem(item);
+		if (itemStatus !== status.value && itemStatus !== 'UNKNOWN') break;
+		oldestDay = itemDay;
+	}
+	return latestDay - oldestDay + 1;
 });
 
 function shortUrl(url: string) {
