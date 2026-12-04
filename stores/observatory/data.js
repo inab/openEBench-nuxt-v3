@@ -23,6 +23,7 @@ export const useData = defineStore('data', {
 		},
 		types: /** @type {any} */ ({}),
 		typesControl: /** @type {any} */ ({}),
+		errors: /** @type {Record<string, boolean>} */ ({}),
 		unLoaded: {
 			countsPerSource: true,
 			totalCount: true,
@@ -110,6 +111,7 @@ export const useData = defineStore('data', {
 			const URL = `${BASE_URL}count_per_source?collection=${collectionId}`;
 
 			try {
+				this.errors.countsPerSource = false;
 				this.setLoaded({ countsPerSource: true });
 				const result = await $observatory(URL, {
 					method: 'GET',
@@ -127,6 +129,7 @@ export const useData = defineStore('data', {
 			} catch (error) {
 				if (observatoryStore.currentCollection !== collectionId) return;
 				console.error('Error fetching Counts Per Source:', error);
+				this.errors.countsPerSource = true;
 				this.setLoaded({ countsPerSource: true });
 			}
 		},
@@ -138,6 +141,7 @@ export const useData = defineStore('data', {
 			const URL = `${BASE_URL}count_total?collection=${collectionId}`;
 
 			try {
+				this.errors.totalCount = false;
 				this.setLoaded({ totalCount: true });
 				const resources = await $observatory(URL, {
 					method: 'GET',
@@ -152,6 +156,7 @@ export const useData = defineStore('data', {
 			} catch (error) {
 				if (observatoryStore.currentCollection !== collectionId) return;
 				console.error('Error fetching Total Count:', error);
+				this.errors.totalCount = true;
 				this.setLoaded({ totalCount: false });
 			}
 		},
@@ -165,6 +170,7 @@ export const useData = defineStore('data', {
 			const URLLabels = `${BASE_URL}features_dots`;
 			const URLControl = `${BASE_URL}features?collection=tools`;
 			try {
+				this.errors.features = false;
 				this.setLoaded({ features: true });
 
 				const [result, resultLabels, resultControl] = await Promise.all([
@@ -184,6 +190,7 @@ export const useData = defineStore('data', {
 			} catch (error) {
 				if (observatoryStore.currentCollection !== collectionId) return;
 				console.error('Error fetching Features:', error);
+				this.errors.features = true;
 				this.setLoaded({ features: true });
 			}
 		},
@@ -195,6 +202,7 @@ export const useData = defineStore('data', {
 			const URL = `${BASE_URL}coverage_sources?collection=${collectionId}`;
 
 			try {
+				this.errors.coverageSources = false;
 				this.setLoaded({ coverageSources: true });
 				const result = await $observatory(URL, {
 					method: 'GET',
@@ -213,6 +221,7 @@ export const useData = defineStore('data', {
 			} catch (error) {
 				if (observatoryStore.currentCollection !== collectionId) return;
 				console.error('Error fetching Coverage Source: ', error);
+				this.errors.coverageSources = true;
 				this.setLoaded({ coverageSources: true });
 			}
 		},
@@ -229,6 +238,7 @@ export const useData = defineStore('data', {
 			const URLDistributionFeaturesControl = `${BASE_URL}distribution_features?collection=tools`;
 
 			try {
+				this.errors.completeness = false;
 				this.setLoaded({ completeness: true });
 
 				// Realiza todas las llamadas en paralelo
@@ -269,6 +279,7 @@ export const useData = defineStore('data', {
 			} catch (error) {
 				if (observatoryStore.currentCollection !== currentCollection) return;
 				console.error('Error fetching Completeness: ', error);
+				this.errors.completeness = true;
 				this.setLoaded({ completeness: true });
 			}
 		},
@@ -282,6 +293,7 @@ export const useData = defineStore('data', {
 			const URLControl = `${BASE_URL}types_count?collection=tools`;
 
 			try {
+				this.errors.types = false;
 				this.setLoaded({ types: true });
 
 				// Make both requests in parallel
@@ -305,6 +317,7 @@ export const useData = defineStore('data', {
 			} catch (error) {
 				if (observatoryStore.currentCollection !== currentCollection) return;
 				console.error('Error fetching Types: ', error);
+				this.errors.types = true;
 				this.setLoaded({ types: true });
 			}
 		},

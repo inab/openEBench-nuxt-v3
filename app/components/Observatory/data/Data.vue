@@ -1,6 +1,7 @@
 <template>
 	<div>
-		<div class="content p-4">
+		<ObservatoryFailure v-if="allFailed" />
+		<div v-show="!allFailed" class="content p-4">
 			<div class="row my-4">
 				<h3 class="fw-bold">Data integration at the Software Observatory</h3>
 			</div>
@@ -32,9 +33,11 @@
 						<div class="row">
 							<div class="col-lg-9 col-12">
 								<!-- v-if -->
-								<USkeleton v-if="store.unLoaded.features" class="h-52 mb-3 mx-10" />
-								<USkeleton v-if="store.unLoaded.features" class="h-7 w-80 rounded-xl mb-5 mx-10" />
-								<!-- v-else -->
+								<p v-if="store.errors.features" role="status">Chart data is unavailable.</p>
+								<template v-else-if="store.unLoaded.features">
+									<USkeleton class="h-52 mb-3 mx-10" />
+									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								</template>
 								<PlotOverview v-else />
 							</div>
 							<div class="col-lg-3 col-12">
@@ -65,11 +68,11 @@
 						<div class="row">
 							<div class="col-lg-8 col-12 min-w-0">
 								<!-- v-if -->
-								<USkeleton v-if="store.unLoaded.coverageSources" class="h-52 mb-3 mx-10" />
-								<USkeleton
-									v-if="store.unLoaded.coverageSources"
-									class="h-7 w-80 rounded-xl mb-5 mx-10"
-								/>
+								<p v-if="store.errors.coverageSources" role="status">Chart data is unavailable.</p>
+								<template v-else-if="store.unLoaded.coverageSources">
+									<USkeleton class="h-52 mb-3 mx-10" />
+									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								</template>
 								<!-- v-else -->
 								<PlotSources v-else :small="isSmallViewport" />
 							</div>
@@ -100,11 +103,11 @@
 						<h5 class="text-center mt-6 mb-4 text-2xl font-semibold">(Meta)data completeness</h5>
 						<div class="row flex-grow-1">
 							<div class="col-12">
-								<USkeleton v-if="store.unLoaded.completeness" class="h-52 mb-3 mx-10" />
-								<USkeleton
-									v-if="store.unLoaded.completeness"
-									class="h-7 w-80 rounded-xl mb-5 mx-10"
-								/>
+								<p v-if="store.errors.completeness" role="status">Chart data is unavailable.</p>
+								<template v-else-if="store.unLoaded.completeness">
+									<USkeleton class="h-52 mb-3 mx-10" />
+									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								</template>
 								<CompletenessPlot v-else />
 							</div>
 							<div class="col-12 flex-grow-1">
@@ -130,8 +133,11 @@
 						<h5 class="text-center mt-6 mb-4 text-2xl font-semibold">Types of software</h5>
 						<div class="row flex-grow-1">
 							<div class="col-12">
-								<USkeleton v-if="store.unLoaded.types" class="h-52 mb-3 mx-10" />
-								<USkeleton v-if="store.unLoaded.types" class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								<p v-if="store.errors.types" role="status">Chart data is unavailable.</p>
+								<template v-else-if="store.unLoaded.types">
+									<USkeleton class="h-52 mb-3 mx-10" />
+									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
+								</template>
 								<PlotTypes v-else />
 							</div>
 							<div class="col-12 flex-grow-1">
@@ -154,7 +160,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useData } from '~~/stores/observatory/data.js';
 import collectionSelector from '@/components/Observatory/CollectionSelector.vue';
 import MainCards from './CountCards/MainCards.vue';
@@ -162,9 +168,19 @@ import PlotOverview from './PlotOverview.vue';
 import PlotSources from './PlotSources.vue';
 import PlotTypes from './PlotTypes.vue';
 import CompletenessPlot from './CompletenessPlot.vue';
+import ObservatoryFailure from '@/components/Observatory/ObservatoryFailure.vue';
 
 // Store Data
 const store = useData();
+const requestKeys = [
+	'countsPerSource',
+	'totalCount',
+	'features',
+	'coverageSources',
+	'completeness',
+	'types',
+];
+const allFailed = computed(() => requestKeys.every((key) => store.errors[key]));
 
 store.getCountsPerSource();
 store.getTotalCount();

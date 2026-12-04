@@ -1,7 +1,8 @@
 <template>
 	<div class="container px-3 pb-4">
 		<!-- loading -->
-		<div v-if="dataStore.unLoaded.countsPerSource">
+		<p v-if="dataStore.errors.countsPerSource" role="status">Source counts are unavailable.</p>
+		<div v-else-if="dataStore.unLoaded.countsPerSource">
 			<div class="flex flex-wrap justify-around items-center">
 				<div v-for="card in 8" :key="card" class="my-4">
 					<div class="source-card pt-3 px-3 rounded-sm">
@@ -31,7 +32,8 @@
 		<div class="row mt-5 align-items-center">
 			<div class="col-12 col-md-4"></div>
 			<div class="col-12 col-md-4 flex items-center justify-center">
-				<TotalCard :count="totalC" />
+				<p v-if="dataStore.errors.totalCount" role="status">Total count is unavailable.</p>
+				<TotalCard v-else :count="totalC" />
 			</div>
 			<div class="col-12 col-md-4 flex items-center justify-center pt-3 pt-md-2">
 				<!-- eslint-disable-next-line vue/no-v-html -- content sanitized with DOMPurify -->
@@ -51,10 +53,6 @@ import TotalCard from '@/components/Observatory/data/CountCards/TotalCard.vue';
 // STORE
 const dataStore = useData();
 const observatoryStore = useObservatory();
-
-// Call the actions to load the data when mounting the component
-dataStore.getTotalCount();
-dataStore.getCountsPerSource();
 
 // Computed
 const totalC = computed(() => dataStore.totalCount ?? 0);
