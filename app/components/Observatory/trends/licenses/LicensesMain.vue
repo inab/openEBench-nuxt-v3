@@ -16,7 +16,8 @@
 		<div class="grid grid-cols-12 gap-6 mt-6 pt-3 pb-4">
 			<!-- Sunburst Chart -->
 			<div class="col-span-4 flex justify-center items-center">
-				<div v-if="isLicensesSunburstLoading" class="w-full">
+				<p v-if="store.errors.licensesSunburst" role="status">Chart data is unavailable.</p>
+				<div v-else-if="isLicensesSunburstLoading" class="w-full">
 					<USkeleton class="h-52 mx-10" />
 				</div>
 				<Suspense v-else>
@@ -32,7 +33,8 @@
 
 			<!-- Bar Chart -->
 			<div class="col-span-8 flex justify-center items-center">
-				<div v-if="isLicensesOpenSourceLoading" class="w-full">
+				<p v-if="store.errors.licensesOpenSource" role="status">Chart data is unavailable.</p>
+				<div v-else-if="isLicensesOpenSourceLoading" class="w-full">
 					<USkeleton class="h-52 mx-10" />
 				</div>
 				<Suspense v-else>

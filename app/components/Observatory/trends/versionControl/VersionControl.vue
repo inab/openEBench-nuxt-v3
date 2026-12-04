@@ -34,7 +34,8 @@
 				<!-- Right Column: Stats Card -->
 				<div class="lg:w-1/4 flex items-center lg:h-full ml-5">
 					<!-- Loader -->
-					<USkeleton v-if="isversionControlCountLoading" class="h-full w-full" />
+					<p v-if="trendsStore.errors.versionControlCount" role="status">Data is unavailable.</p>
+					<USkeleton v-else-if="isversionControlCountLoading" class="h-full w-full" />
 
 					<!-- Card with Percentage -->
 					<div
@@ -51,7 +52,10 @@
 		</div>
 
 		<!-- Plot Section -->
-		<div v-if="versionControlVisible" class="row justify-center mt-4">
+		<p v-if="trendsStore.errors.versionControlRepositories" role="status" class="mt-4">
+			Chart data is unavailable.
+		</p>
+		<div v-else-if="versionControlVisible" class="row justify-center mt-4">
 			<div class="col-lg-10 col-md-12">
 				<USkeleton v-if="isversionControlRepositoriesLoading" class="mb-5 mx-auto" />
 				<Suspense v-else>
@@ -111,7 +115,9 @@ const percentage = computed(() => {
 });
 
 // Methods
-const versionControlVisible = computed(() => control_counts.value?.['version control'] > 0);
+const versionControlVisible = computed(
+	() => trendsStore.errors.versionControlCount || control_counts.value?.['version control'] > 0
+);
 
 // Fetch Data on Mount
 onBeforeMount(async () => {

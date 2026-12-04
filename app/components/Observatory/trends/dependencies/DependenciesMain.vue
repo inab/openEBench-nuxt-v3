@@ -15,7 +15,8 @@
 			<div class="row mt-4">
 				<!-- Percentage -->
 				<div class="col-lg-3 col-12 mb-4 mb-lg-0">
-					<USkeleton v-if="isDependenciesCountLoading" class="h-40" />
+					<p v-if="trendsStore.errors.dependenciesCount" role="status">Data is unavailable.</p>
+					<USkeleton v-else-if="isDependenciesCountLoading" class="h-40" />
 
 					<div
 						v-else
@@ -50,7 +51,8 @@
 
 		<!-- Plot -->
 		<div class="mt-5 mb-5">
-			<div v-if="isDependenciesLoading">
+			<p v-if="trendsStore.errors.dependencies" role="status">Chart data is unavailable.</p>
+			<div v-else-if="isDependenciesLoading">
 				<USkeleton class="h-80 mb-3 mx-10" />
 			</div>
 
@@ -109,7 +111,7 @@ const isDependenciesLoading = computed(() => trendsStore.Loaded.dependencies);
 const isDependenciesCountLoading = computed(() => trendsStore.Loaded.dependenciesCount);
 
 const percentage = computed(() => {
-	const pct = dependenciesCount.value?.data.percentage;
+	const pct = dependenciesCount.value?.data?.percentage;
 
 	return typeof pct === 'number' ? pct * 100 : 0;
 });

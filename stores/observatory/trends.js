@@ -26,6 +26,7 @@ export const useTrends = defineStore('trends', {
 		inputFormats: /** @type {any} */ ({}),
 		outputFormats: /** @type {any} */ ({}),
 		formatsCount: /** @type {any} */ ({}),
+		errors: /** @type {Record<string, boolean>} */ ({}),
 
 		unLoaded: {
 			licensesSunburst: true,
@@ -83,6 +84,7 @@ export const useTrends = defineStore('trends', {
 			const URL = `${BASE_URL}${endpoint}?collection=${collectionId}`;
 
 			try {
+				this.errors[key] = false;
 				this.setLoaded(key, true);
 
 				const result = await $observatory(URL, { method: 'GET' });
@@ -96,6 +98,7 @@ export const useTrends = defineStore('trends', {
 			} catch (error) {
 				if (observatoryStore.currentCollection !== collectionId) return;
 				console.error(`Error fetching ${key}:`, error);
+				this.errors[key] = true;
 				this.setLoaded(key, false);
 			}
 		},

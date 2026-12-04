@@ -21,7 +21,8 @@
 			</p>
 		</div>
 		<div class="mt-4 mb-2">
-			<div v-if="isPublicationsLoading">
+			<p v-if="trendsStore.errors.publications" role="status">Chart data is unavailable.</p>
+			<div v-else-if="isPublicationsLoading">
 				<USkeleton class="h-52 mb-3 mx-10" />
 			</div>
 			<div v-else>

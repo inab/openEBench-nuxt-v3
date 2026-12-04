@@ -1,7 +1,8 @@
 <template>
 	<div>
+		<ObservatoryFailure v-if="allFailed" />
 		<!-- Main Content -->
-		<div class="content p-4">
+		<div v-show="!allFailed" class="content p-4">
 			<div class="row my-4">
 				<h3 class="fw-bold mb-3">FAIRness Trends Analysis</h3>
 				<p style="line-height: 1.9" class="mb-2 mt-0">
@@ -104,6 +105,27 @@ import PublicationsMain from './publications/PublicationsMain.vue';
 import DocumentationMain from './documentation/DocumentationMain.vue';
 import DependenciesMain from './dependencies/DependenciesMain.vue';
 import FormatsMain from './formats/FormatsMain.vue';
+import { computed } from 'vue';
+import { useTrends } from '~~/stores/observatory/trends';
+import ObservatoryFailure from '@/components/Observatory/ObservatoryFailure.vue';
+
+const trendsStore = useTrends();
+const requestKeys = [
+	'licensesSunburst',
+	'licensesOpenSource',
+	'semanticVersioning',
+	'versionControlCount',
+	'versionControlRepositories',
+	'publications',
+	'dependencies',
+	'dependenciesCount',
+	'documentation',
+	'documentationCount',
+	'inputFormats',
+	'outputFormats',
+	'formatsCount',
+];
+const allFailed = computed(() => requestKeys.every((key) => trendsStore.errors[key]));
 </script>
 
 <style scoped>

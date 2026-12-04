@@ -13,7 +13,8 @@
 			</p>
 		</div>
 		<div>
-			<div v-if="isSemanticVersioningLoading">
+			<p v-if="store.errors.semanticVersioning" role="status">Chart data is unavailable.</p>
+			<div v-else-if="isSemanticVersioningLoading">
 				<USkeleton class="h-52 mb-3 mx-10" />
 			</div>
 			<Suspense v-else-if="dataVersioningLabels.length && dataVersioningValues.length">

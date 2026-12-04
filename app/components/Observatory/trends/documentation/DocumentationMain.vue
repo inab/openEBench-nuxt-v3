@@ -32,7 +32,8 @@
 
 				<!-- Percentage -->
 				<div class="col-lg-3 col-12 mt-lg-0">
-					<USkeleton v-if="isDocumentationCountLoading" class="h-40" />
+					<p v-if="trendsStore.errors.documentationCount" role="status">Data is unavailable.</p>
+					<USkeleton v-else-if="isDocumentationCountLoading" class="h-40" />
 					<div
 						v-else
 						class="doc-percentage-card text-center d-flex flex-column justify-content-center align-items-center h-100"
@@ -49,7 +50,8 @@
 
 		<!-- Plot -->
 		<div class="mt-5 mb-5">
-			<div v-if="isDocumentationLoading">
+			<p v-if="trendsStore.errors.documentation" role="status">Chart data is unavailable.</p>
+			<div v-else-if="isDocumentationLoading">
 				<USkeleton class="h-80 mb-3 mx-10" />
 			</div>
 
@@ -99,7 +101,7 @@ const isDocumentationLoading = computed(() => trendsStore.Loaded.documentation);
 const isDocumentationCountLoading = computed(() => trendsStore.Loaded.documentationCount);
 
 const percentage = computed(() => {
-	const pct = documentationCount.value?.data.percentage;
+	const pct = documentationCount.value?.data?.percentage;
 
 	return typeof pct === 'number' ? pct * 100 : 0;
 });

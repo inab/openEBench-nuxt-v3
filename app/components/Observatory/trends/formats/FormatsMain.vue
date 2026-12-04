@@ -31,7 +31,8 @@
 
 				<!-- Percentage -->
 				<div class="col-lg-3 col-12 mt-lg-0">
-					<USkeleton v-if="isFormatsCountLoading" class="h-40" />
+					<p v-if="trendsStore.errors.formatsCount" role="status">Data is unavailable.</p>
+					<USkeleton v-else-if="isFormatsCountLoading" class="h-40" />
 
 					<div
 						v-else
@@ -52,7 +53,8 @@
 		<div class="row mt-5 mb-5">
 			<!-- Input formats -->
 			<div class="col-lg-6 col-12 mb-4 mb-lg-0">
-				<div v-if="isInputFormatsLoading">
+				<p v-if="trendsStore.errors.inputFormats" role="status">Chart data is unavailable.</p>
+				<div v-else-if="isInputFormatsLoading">
 					<USkeleton class="h-80 mb-3 mx-10" />
 				</div>
 
@@ -76,7 +78,8 @@
 
 			<!-- Output formats -->
 			<div class="col-lg-6 col-12">
-				<div v-if="isOutputFormatsLoading">
+				<p v-if="trendsStore.errors.outputFormats" role="status">Chart data is unavailable.</p>
+				<div v-else-if="isOutputFormatsLoading">
 					<USkeleton class="h-80 mb-3 mx-10" />
 				</div>
 
@@ -140,7 +143,7 @@ const isOutputFormatsLoading = computed(() => trendsStore.Loaded.outputFormats);
 const isFormatsCountLoading = computed(() => trendsStore.Loaded.formatsCount);
 
 const percentage = computed(() => {
-	const pct = formatsCount.value?.data.percentage;
+	const pct = formatsCount.value?.data?.percentage;
 
 	return typeof pct === 'number' ? pct * 100 : 0;
 });

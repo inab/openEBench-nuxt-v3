@@ -12,6 +12,7 @@ const plots = vi.hoisted(() => {
 
 vi.mock('~~/stores/observatory/trends', () => ({
 	useTrends: () => ({
+		errors: {},
 		Loaded: { licensesSunburst: false, licensesOpenSource: false },
 		LicensesSunburst: { data: { ids: [], parents: [], v: [], text: [] } },
 		LicensesOpenSource: { data: {} },
