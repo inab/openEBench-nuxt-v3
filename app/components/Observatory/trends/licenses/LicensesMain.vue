@@ -13,10 +13,16 @@
 		</div>
 
 		<!-- Visualizations -->
-		<div class="grid grid-cols-12 gap-6 mt-6 pt-3 pb-4">
+		<PlotFailure
+			v-if="store.errors.licensesSunburst && store.errors.licensesOpenSource"
+			class="mt-4"
+			all-failed
+			@retry="retryLicenses"
+		/>
+		<div v-else class="grid grid-cols-12 gap-6 mt-6 pt-3 pb-4">
 			<!-- Sunburst Chart -->
 			<div class="col-span-4 flex justify-center items-center">
-				<p v-if="store.errors.licensesSunburst" role="status">Chart data is unavailable.</p>
+				<PlotFailure v-if="store.errors.licensesSunburst" @retry="store.getLicensesSunburst()" />
 				<div v-else-if="isLicensesSunburstLoading" class="w-full">
 					<USkeleton class="h-52 mx-10" />
 				</div>
@@ -33,7 +39,10 @@
 
 			<!-- Bar Chart -->
 			<div class="col-span-8 flex justify-center items-center">
-				<p v-if="store.errors.licensesOpenSource" role="status">Chart data is unavailable.</p>
+				<PlotFailure
+					v-if="store.errors.licensesOpenSource"
+					@retry="store.getLicensesOpenSource()"
+				/>
 				<div v-else-if="isLicensesOpenSourceLoading" class="w-full">
 					<USkeleton class="h-52 mx-10" />
 				</div>
@@ -58,6 +67,7 @@ import { onBeforeMount, computed, defineAsyncComponent } from 'vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 import { embedCodes } from '~/components/Observatory/visualizations/embedCodes.js';
 
 const PlotLicensesPie = defineAsyncComponent(() => import('./PlotLicensesPie.vue'));
@@ -86,6 +96,11 @@ const licensesData = computed(() => store.LicensesOpenSource.data.licenses_data 
 // Loading States
 const isLicensesSunburstLoading = computed(() => store.Loaded.licensesSunburst);
 const isLicensesOpenSourceLoading = computed(() => store.Loaded.licensesOpenSource);
+
+function retryLicenses() {
+	void store.getLicensesSunburst();
+	void store.getLicensesOpenSource();
+}
 
 // Fetch Data on Mount
 onBeforeMount(async () => {

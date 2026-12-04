@@ -32,7 +32,11 @@
 
 				<!-- Percentage -->
 				<div class="col-lg-3 col-12 mt-lg-0">
-					<p v-if="trendsStore.errors.documentationCount" role="status">Data is unavailable.</p>
+					<PlotFailure
+						v-if="trendsStore.errors.documentationCount"
+						message="Data is unavailable."
+						@retry="trendsStore.getDocumentationCount()"
+					/>
 					<USkeleton v-else-if="isDocumentationCountLoading" class="h-40" />
 					<div
 						v-else
@@ -50,7 +54,11 @@
 
 		<!-- Plot -->
 		<div class="mt-5 mb-5">
-			<p v-if="trendsStore.errors.documentation" role="status">Chart data is unavailable.</p>
+			<PlotFailure
+				v-if="trendsStore.errors.documentation"
+				all-failed
+				@retry="trendsStore.getDocumentation()"
+			/>
 			<div v-else-if="isDocumentationLoading">
 				<USkeleton class="h-80 mb-3 mx-10" />
 			</div>
@@ -75,6 +83,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, computed, defineAsyncComponent } from 'vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import noDataAvailable from '@/layouts/noDataAvailableImg.vue';

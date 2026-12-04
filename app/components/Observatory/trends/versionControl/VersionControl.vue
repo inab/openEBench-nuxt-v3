@@ -34,7 +34,11 @@
 				<!-- Right Column: Stats Card -->
 				<div class="lg:w-1/4 flex items-center lg:h-full ml-5">
 					<!-- Loader -->
-					<p v-if="trendsStore.errors.versionControlCount" role="status">Data is unavailable.</p>
+					<PlotFailure
+						v-if="trendsStore.errors.versionControlCount"
+						message="Data is unavailable."
+						@retry="trendsStore.getVersionControlCount()"
+					/>
 					<USkeleton v-else-if="isversionControlCountLoading" class="h-full w-full" />
 
 					<!-- Card with Percentage -->
@@ -52,9 +56,12 @@
 		</div>
 
 		<!-- Plot Section -->
-		<p v-if="trendsStore.errors.versionControlRepositories" role="status" class="mt-4">
-			Chart data is unavailable.
-		</p>
+		<PlotFailure
+			v-if="trendsStore.errors.versionControlRepositories"
+			class="mt-4"
+			all-failed
+			@retry="trendsStore.getVersionControlRepositories()"
+		/>
 		<div v-else-if="versionControlVisible" class="row justify-center mt-4">
 			<div class="col-lg-10 col-md-12">
 				<USkeleton v-if="isversionControlRepositoriesLoading" class="mb-5 mx-auto" />
@@ -79,6 +86,7 @@
 
 <script setup lang="ts">
 import { onBeforeMount, computed, defineAsyncComponent } from 'vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index';
 import noDataAvailable from '@/layouts/noDataAvailableImg.vue';

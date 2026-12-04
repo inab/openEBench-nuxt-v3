@@ -21,7 +21,11 @@
 			</p>
 		</div>
 		<div class="mt-4 mb-2">
-			<p v-if="trendsStore.errors.publications" role="status">Chart data is unavailable.</p>
+			<PlotFailure
+				v-if="trendsStore.errors.publications"
+				all-failed
+				@retry="trendsStore.getPublications()"
+			/>
 			<div v-else-if="isPublicationsLoading">
 				<USkeleton class="h-52 mb-3 mx-10" />
 			</div>
@@ -49,6 +53,7 @@
 
 <script setup lang="ts">
 import { onMounted, computed, defineAsyncComponent } from 'vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import noDataAvailable from '@/layouts/noDataAvailableImg.vue';

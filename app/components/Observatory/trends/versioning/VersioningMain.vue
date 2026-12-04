@@ -13,7 +13,11 @@
 			</p>
 		</div>
 		<div>
-			<p v-if="store.errors.semanticVersioning" role="status">Chart data is unavailable.</p>
+			<PlotFailure
+				v-if="store.errors.semanticVersioning"
+				all-failed
+				@retry="store.getSemanticVersioning()"
+			/>
 			<div v-else-if="isSemanticVersioningLoading">
 				<USkeleton class="h-52 mb-3 mx-10" />
 			</div>
@@ -54,6 +58,7 @@
 
 <script setup lang="ts">
 import { onBeforeMount, computed, defineAsyncComponent } from 'vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';

@@ -31,7 +31,11 @@
 
 				<!-- Percentage -->
 				<div class="col-lg-3 col-12 mt-lg-0">
-					<p v-if="trendsStore.errors.formatsCount" role="status">Data is unavailable.</p>
+					<PlotFailure
+						v-if="trendsStore.errors.formatsCount"
+						message="Data is unavailable."
+						@retry="trendsStore.getFormatsCount()"
+					/>
 					<USkeleton v-else-if="isFormatsCountLoading" class="h-40" />
 
 					<div
@@ -50,10 +54,19 @@
 		</div>
 
 		<!-- Plots -->
-		<div class="row mt-5 mb-5">
+		<PlotFailure
+			v-if="trendsStore.errors.inputFormats && trendsStore.errors.outputFormats"
+			class="my-5"
+			all-failed
+			@retry="retryFormats"
+		/>
+		<div v-else class="row mt-5 mb-5">
 			<!-- Input formats -->
 			<div class="col-lg-6 col-12 mb-4 mb-lg-0">
-				<p v-if="trendsStore.errors.inputFormats" role="status">Chart data is unavailable.</p>
+				<PlotFailure
+					v-if="trendsStore.errors.inputFormats"
+					@retry="trendsStore.getInputFormats()"
+				/>
 				<div v-else-if="isInputFormatsLoading">
 					<USkeleton class="h-80 mb-3 mx-10" />
 				</div>
@@ -78,7 +91,10 @@
 
 			<!-- Output formats -->
 			<div class="col-lg-6 col-12">
-				<p v-if="trendsStore.errors.outputFormats" role="status">Chart data is unavailable.</p>
+				<PlotFailure
+					v-if="trendsStore.errors.outputFormats"
+					@retry="trendsStore.getOutputFormats()"
+				/>
 				<div v-else-if="isOutputFormatsLoading">
 					<USkeleton class="h-80 mb-3 mx-10" />
 				</div>
@@ -116,12 +132,18 @@
 <script setup lang="ts">
 import { computed, onMounted, defineAsyncComponent } from 'vue';
 import PlotWOptions from '~/components/Observatory/PlotWOptions.vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 import noDataAvailable from '@/layouts/noDataAvailableImg.vue';
 import { useTrends } from '~~/stores/observatory/trends';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import { embedCodes } from '~/components/Observatory/visualizations/embedCodes.js';
 
 const FormatsPlot = defineAsyncComponent(() => import('./FormatsPlot.vue'));
+
+function retryFormats() {
+	void trendsStore.getInputFormats();
+	void trendsStore.getOutputFormats();
+}
 
 // Store
 const trendsStore = useTrends();
