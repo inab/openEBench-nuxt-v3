@@ -33,7 +33,7 @@
 						<div class="row">
 							<div class="col-lg-9 col-12">
 								<!-- v-if -->
-								<p v-if="store.errors.features" role="status">Chart data is unavailable.</p>
+								<PlotFailure v-if="store.errors.features" all-failed @retry="store.getFeatures()" />
 								<template v-else-if="store.unLoaded.features">
 									<USkeleton class="h-52 mb-3 mx-10" />
 									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
@@ -68,7 +68,11 @@
 						<div class="row">
 							<div class="col-lg-8 col-12 min-w-0">
 								<!-- v-if -->
-								<p v-if="store.errors.coverageSources" role="status">Chart data is unavailable.</p>
+								<PlotFailure
+									v-if="store.errors.coverageSources"
+									all-failed
+									@retry="store.getCoverageSources()"
+								/>
 								<template v-else-if="store.unLoaded.coverageSources">
 									<USkeleton class="h-52 mb-3 mx-10" />
 									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
@@ -103,7 +107,11 @@
 						<h5 class="text-center mt-6 mb-4 text-2xl font-semibold">(Meta)data completeness</h5>
 						<div class="row flex-grow-1">
 							<div class="col-12">
-								<p v-if="store.errors.completeness" role="status">Chart data is unavailable.</p>
+								<PlotFailure
+									v-if="store.errors.completeness"
+									all-failed
+									@retry="store.getCompleteness()"
+								/>
 								<template v-else-if="store.unLoaded.completeness">
 									<USkeleton class="h-52 mb-3 mx-10" />
 									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
@@ -133,7 +141,7 @@
 						<h5 class="text-center mt-6 mb-4 text-2xl font-semibold">Types of software</h5>
 						<div class="row flex-grow-1">
 							<div class="col-12">
-								<p v-if="store.errors.types" role="status">Chart data is unavailable.</p>
+								<PlotFailure v-if="store.errors.types" all-failed @retry="store.getTypes()" />
 								<template v-else-if="store.unLoaded.types">
 									<USkeleton class="h-52 mb-3 mx-10" />
 									<USkeleton class="h-7 w-80 rounded-xl mb-5 mx-10" />
@@ -169,6 +177,7 @@ import PlotSources from './PlotSources.vue';
 import PlotTypes from './PlotTypes.vue';
 import CompletenessPlot from './CompletenessPlot.vue';
 import ObservatoryFailure from '@/components/Observatory/ObservatoryFailure.vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 
 // Store Data
 const store = useData();

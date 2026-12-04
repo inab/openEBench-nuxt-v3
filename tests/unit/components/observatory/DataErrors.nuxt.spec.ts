@@ -36,6 +36,12 @@ describe('Observatory data failures', () => {
 				plugins: [pinia],
 				stubs: {
 					ObservatoryFailure: { template: '<div>Contact support</div>' },
+					SupportContact: { template: '<div>Plot support</div>' },
+					UButton: {
+						emits: ['click'],
+						template: '<button @click="$emit(\'click\')"><slot /></button>',
+					},
+					UIcon: true,
 					collectionSelector: true,
 					MainCards: true,
 					PlotOverview: { template: '<div>Features chart</div>' },
@@ -45,10 +51,13 @@ describe('Observatory data failures', () => {
 				},
 			},
 		});
-		expect(wrapper.text()).toContain('Chart data is unavailable.');
+		expect(wrapper.text()).toContain('The chart data in this section could not be loaded.');
+		expect(wrapper.text()).toContain('Plot support');
 		expect(wrapper.text()).toContain('Coverage chart');
 		expect(wrapper.text()).not.toContain('Features chart');
 		expect(wrapper.text()).not.toContain('Contact support');
+		await wrapper.get('button').trigger('click');
+		expect(store.getFeatures).toHaveBeenCalledTimes(2);
 
 		for (const key of Object.keys(store.unLoaded)) store.errors[key] = true;
 		await nextTick();

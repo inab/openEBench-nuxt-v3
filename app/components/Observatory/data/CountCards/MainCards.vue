@@ -1,7 +1,11 @@
 <template>
 	<div class="container px-3 pb-4">
 		<!-- loading -->
-		<p v-if="dataStore.errors.countsPerSource" role="status">Source counts are unavailable.</p>
+		<PlotFailure
+			v-if="dataStore.errors.countsPerSource"
+			message="Source counts are unavailable."
+			@retry="dataStore.getCountsPerSource()"
+		/>
 		<div v-else-if="dataStore.unLoaded.countsPerSource">
 			<div class="flex flex-wrap justify-around items-center">
 				<div v-for="card in 8" :key="card" class="my-4">
@@ -32,7 +36,11 @@
 		<div class="row mt-5 align-items-center">
 			<div class="col-12 col-md-4"></div>
 			<div class="col-12 col-md-4 flex items-center justify-center">
-				<p v-if="dataStore.errors.totalCount" role="status">Total count is unavailable.</p>
+				<PlotFailure
+					v-if="dataStore.errors.totalCount"
+					message="Total count is unavailable."
+					@retry="dataStore.getTotalCount()"
+				/>
 				<TotalCard v-else :count="totalC" />
 			</div>
 			<div class="col-12 col-md-4 flex items-center justify-center pt-3 pt-md-2">
@@ -49,6 +57,7 @@ import { useData } from '~~/stores/observatory/data';
 import { useObservatory } from '~~/stores/observatory/index.js';
 import SourceCard from '@/components/Observatory/data/CountCards/SourceCard.vue';
 import TotalCard from '@/components/Observatory/data/CountCards/TotalCard.vue';
+import PlotFailure from '@/components/Observatory/PlotFailure.vue';
 
 // STORE
 const dataStore = useData();
