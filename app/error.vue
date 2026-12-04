@@ -15,6 +15,7 @@
 				<UButton v-if="isToolRoute" class="ms-2" variant="outline" @click="handleToolError">
 					Browse all tools
 				</UButton>
+				<SupportContact v-if="isToolRoute && error?.statusCode !== 404" area="Tools" class="mt-4" />
 			</div>
 
 			<div class="col-12 col-sm-12 col-md-6">
@@ -29,6 +30,7 @@
 import type { NuxtError } from '#app';
 import CommunityImg from '@/assets/images/illustrations/chart-person.svg?component';
 import ToolNotFoundImg from '@/assets/images/illustrations/404.svg?component';
+import SupportContact from '@/components/Common/SupportContact.vue';
 
 defineProps({
 	error: { type: Object as () => NuxtError, required: true },

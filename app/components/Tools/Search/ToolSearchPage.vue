@@ -109,9 +109,9 @@
 				</p>
 				<details
 					v-for="group in filterGroups"
-					:key="group.param"
+					:key="`${group.param}-${Boolean(toolStore.error)}`"
 					class="filter-group"
-					:open="group.options.length > 0"
+					:open="!toolStore.error && group.options.length > 0"
 				>
 					<summary>
 						{{ group.label === 'Type' ? 'Type of tool' : group.label }}
@@ -139,9 +139,16 @@
 					/>
 				</div>
 				<template v-else>
-					<div v-if="toolStore.error" class="tools-list__error" role="alert">
-						{{ toolStore.error }}
-						<button type="button" @click="retry">Try again</button>
+					<div v-if="toolStore.error" class="tools-list__empty tools-list__error">
+						<UIcon
+							name="i-mdi-alert-circle-outline"
+							class="tools-list__empty-icon"
+							aria-hidden="true"
+						/>
+						<h2 role="alert">{{ toolStore.error }}</h2>
+						<p>Please check your connection or contact support.</p>
+						<UButton class="mt-3" @click="retry">Try again</UButton>
+						<SupportContact area="Tools" class="tools-list__support mt-3" />
 					</div>
 					<div v-if="!toolStore.tools.length && !toolStore.error" class="tools-list__empty">
 						<UIcon name="i-mdi-magnify-close" class="tools-list__empty-icon" aria-hidden="true" />
@@ -182,6 +189,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import BreadcrumbsBar from '@/components/Common/BreadcrumbsBar.vue';
+import SupportContact from '@/components/Common/SupportContact.vue';
 import FilterOptions from './FilterOptions.vue';
 import ToolCard from './Card/ToolCard.vue';
 import { EDAMDict } from '@/static/dictionaries/EDAM';
@@ -523,8 +531,7 @@ onMounted(() => {
 	border-top: 1px solid #e0e0e0;
 	padding: 1rem 0.75rem;
 }
-.tools-filters__heading button,
-.tools-list__error button {
+.tools-filters__heading button {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.3rem;
@@ -639,8 +646,11 @@ onMounted(() => {
 	font-size: 0.9rem;
 	margin: 0;
 }
-.tools-list__error {
-	color: #a32020;
+.tools-list__support {
+	width: min(100%, 24rem);
+}
+.tools-list__error :deep(.support-form) {
+	text-align: left;
 }
 .tools-list__load-more {
 	align-self: center;

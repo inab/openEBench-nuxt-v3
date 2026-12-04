@@ -171,7 +171,7 @@ export const useToolStore = defineStore('tool', {
 			} catch (error) {
 				if (requestId !== this.requestId) return;
 				console.error('Error fetching tools:', error);
-				this.error = 'Unable to load tools. Please try again.';
+				this.error = 'Unable to load tools.';
 			} finally {
 				if (requestId === this.requestId) this.loading = false;
 			}
@@ -202,7 +202,7 @@ export const useToolStore = defineStore('tool', {
 			} catch (error) {
 				if (requestId !== this.requestId) return;
 				console.error('Error loading more tools:', error);
-				this.error = 'Unable to load more tools. Please try again.';
+				this.error = 'Unable to load more tools.';
 			} finally {
 				if (requestId === this.requestId) this.loadingMore = false;
 			}
