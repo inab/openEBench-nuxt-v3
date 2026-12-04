@@ -1,11 +1,9 @@
 <template>
 	<div class="my-5">
-		<UAlert
-			v-if="resultsStore.evaluationError"
-			color="error"
-			variant="soft"
-			:description="resultsStore.evaluationError"
-		/>
+		<div v-if="resultsStore.evaluationError">
+			<UAlert color="error" variant="soft" :description="resultsStore.evaluationError" />
+			<SupportContact area="Observatory" class="mt-3" />
+		</div>
 		<div v-else-if="!results" class="grid grid-cols-1 md:grid-cols-2 gap-6">
 			<USkeleton v-for="index in 4" :key="index" class="h-64 w-full" />
 		</div>
@@ -36,6 +34,7 @@ import { computed } from 'vue';
 import { useResultStore } from '~~/stores/observatory/evaluation/results';
 import ResultsCardExpansible from './ResultsCardExpansible.vue';
 import { findability, accessibility, interoperability, reusability } from './indicatorsTableItems';
+import SupportContact from '@/components/Common/SupportContact.vue';
 
 const resultsStore = useResultStore();
 const results = computed<Record<string, number> | null>(() => resultsStore.fAIRIndicatorsTool);

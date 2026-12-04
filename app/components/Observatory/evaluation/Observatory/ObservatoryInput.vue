@@ -13,6 +13,16 @@
 						<USkeleton class="h-12 w-full rounded-md" />
 					</div>
 
+					<div v-else-if="observatoryStore.autocompleteError" role="alert">
+						Could not load the Observatory tool list.
+						<UButton
+							type="button"
+							variant="outline"
+							@click="observatoryStore.getObservatoryToolsNameTypeSources()"
+						>
+							Try again
+						</UButton>
+					</div>
 					<div v-else class="form-group relative">
 						<label v-if="selectedTool" :class="labelClasses">Tool</label>
 						<div class="flex items-center gap-2 mt-2">
@@ -121,6 +131,11 @@
 				</div>
 			</div>
 		</form>
+		<SupportContact
+			v-if="observatoryStore.autocompleteError || loadError"
+			area="Observatory"
+			class="mt-3"
+		/>
 	</div>
 </template>
 
@@ -129,6 +144,7 @@ import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { useStepperStore } from '~~/stores/observatory/evaluation/index';
 import { useObservatoryStore } from '~~/stores/observatory/evaluation/observatory';
 import { useMetadataStore } from '~~/stores/observatory/evaluation/metadata';
+import SupportContact from '@/components/Common/SupportContact.vue';
 
 const observatoryStore = useObservatoryStore();
 const stepperStore = useStepperStore();

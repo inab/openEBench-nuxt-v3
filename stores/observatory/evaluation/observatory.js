@@ -12,6 +12,7 @@ export const useObservatoryStore = defineStore('observatoryData', {
 	state: () => ({
 		observatoryToolsNameTypeSources: /** @type {any[]} */ ([]),
 		loadingAutocomplete: false,
+		autocompleteError: false,
 		loading: false,
 		importationResult: null,
 	}),
@@ -28,6 +29,7 @@ export const useObservatoryStore = defineStore('observatoryData', {
 		async getObservatoryToolsNameTypeSources() {
 			const { $observatory } = useNuxtApp();
 			this.loadingAutocomplete = true;
+			this.autocompleteError = false;
 
 			try {
 				const result = await $observatory('/api/tools/names_type_labels', {
@@ -42,10 +44,14 @@ export const useObservatoryStore = defineStore('observatoryData', {
 					return result; // Return the correct data to the component
 				} else {
 					console.error('Invalid API response:', result);
+					this.autocompleteError = true;
+					this.observatoryToolsNameTypeSources = [];
 					return [];
 				}
 			} catch (err) {
 				console.error('Error fetching tool names/types', err);
+				this.autocompleteError = true;
+				this.observatoryToolsNameTypeSources = [];
 				return [];
 			} finally {
 				this.loadingAutocomplete = false;
