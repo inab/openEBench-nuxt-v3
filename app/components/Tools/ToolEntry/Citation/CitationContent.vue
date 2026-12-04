@@ -316,8 +316,11 @@ watch(
 	text-decoration: none;
 }
 
-a.publication-title:hover {
+a.publication-title {
 	color: #0b579f;
+}
+
+a.publication-title:hover {
 	text-decoration: underline;
 }
 

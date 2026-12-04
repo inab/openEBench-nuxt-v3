@@ -163,6 +163,11 @@ const renderedDescription = computed(() =>
 	gap: 4px;
 }
 
+.entry-intro__description :deep(a) {
+	color: #0b579f;
+	text-decoration: underline;
+}
+
 .entry-intro__version-chip {
 	padding: 2px 6px;
 	border: 1px solid var(--color-primary, #0b579f);

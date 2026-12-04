@@ -401,7 +401,7 @@ function nextPage() {
 .similar-title {
 	max-width: 100%;
 	overflow: hidden;
-	color: rgb(0 0 0 / 87%);
+	color: #0b579f;
 	font-size: 0.92rem;
 	font-weight: 600;
 	line-height: 1.4;
@@ -436,6 +436,11 @@ function nextPage() {
 	font-size: 0.875rem;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 6;
+}
+
+.similar-description :deep(a) {
+	color: #0b579f;
+	text-decoration: underline;
 }
 
 .similar-sources,

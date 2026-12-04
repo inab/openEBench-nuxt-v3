@@ -1,16 +1,27 @@
 <template>
 	<div class="bioconductor-install">
 		This software is available in
-		<a href="https://bioconductor.org/" target="_blank" rel="noopener noreferrer">Bioconductor</a>.
-		To install it, start R and enter:
+		<a
+			class="evaluator-link"
+			href="https://bioconductor.org/"
+			target="_blank"
+			rel="noopener noreferrer"
+			>Bioconductor</a
+		>. To install it, start R and enter:
 		<div class="bioconductor-install__code">
 			<CodeBlock :code="code" />
 		</div>
 
 		Detailed installation instructions can be found
-		<a :href="biocUrl" target="_blank" rel="noopener noreferrer">here</a>. Instructions on how to
-		install Bioconductor can be found
-		<a href="https://bioconductor.org/install/" target="_blank" rel="noopener noreferrer"> here </a
+		<a class="evaluator-link" :href="biocUrl" target="_blank" rel="noopener noreferrer">here</a>.
+		Instructions on how to install Bioconductor can be found
+		<a
+			class="evaluator-link"
+			href="https://bioconductor.org/install/"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			here </a
 		>.
 	</div>
 </template>
