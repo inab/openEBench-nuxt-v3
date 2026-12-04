@@ -48,6 +48,11 @@
 							</h2>
 							<component :is="section.component" />
 						</section>
+						<ReportToolData
+							:key="String(route.params.id)"
+							:tool-name="toolName"
+							:tool-id="String(route.params.id)"
+						/>
 					</div>
 				</div>
 
@@ -69,6 +74,7 @@ import EntryIntro from '@/components/Tools/ToolEntry/EntryIntro.vue';
 import ToolBrief from '@/components/Tools/ToolEntry/ToolBrief.vue';
 import FAIRScores from '@/components/Tools/ToolEntry/FAIR/FAIRScores.vue';
 import ToolSidebar from '@/components/Tools/ToolEntry/ToolSidebar.vue';
+import ReportToolData from '@/components/Tools/ToolEntry/ReportToolData.vue';
 
 import DocumentationContent from '@/components/Tools/ToolEntry/Documentation/DocumentationContent.vue';
 import AvailabilityContent from '@/components/Tools/ToolEntry/Availability/AvailabilityContent.vue';
